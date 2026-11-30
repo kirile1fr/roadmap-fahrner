@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Road Map">
+<meta name="theme-color" content="#3C3C3B">
+<title>Road Map — Opérations | Fahrner Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+
+:root{
+  --fahrner-red:#E63329;
+  --fahrner-charcoal:#3C3C3B;
+  --fahrner-gray:#ADADAD;
+  --fahrner-dgray:#6B6B6B;
+  --fahrner-light:#F5F5F5;
+  --fahrner-navy:#1C2D50;
+  --fahrner-white:#FFFFFF;
+  --font-primary:'Montserrat','Arial',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font-primary);background:var(--fahrner-light);color:var(--fahrner-charcoal);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--fahrner-charcoal);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;flex-shrink:0}
+.logo{font-weight:700;font-size:20px;letter-spacing:.5px;white-space:nowrap}
+.logo .f{color:var(--fahrner-red)}
+.logo small{font-weight:300;font-size:12px;color:#ddd;margin-left:4px}
+header h1{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:1px;border-left:3px solid var(--fahrner-red);padding-left:14px;flex:1;min-width:200px}
+.filestate{font-size:12px;color:#ccc;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--fahrner-gray);display:inline-block}
+.dot.ok{background:#4F9D5D}
+main{max-width:1500px;margin:0 auto;padding:16px;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+main>.card{flex-shrink:0}
+.btn{font-family:var(--font-primary);font-weight:600;border:none;border-radius:4px;padding:10px 18px;cursor:pointer;font-size:13px;transition:opacity .15s}
+.btn:hover{opacity:.88}
+.btn-red{background:var(--fahrner-red);color:#fff}
+.btn-dark{background:var(--fahrner-charcoal);color:#fff}
+.btn-ghost{background:#fff;color:var(--fahrner-charcoal);border:1px solid var(--fahrner-gray)}
+.btn:disabled{background:var(--fahrner-gray);cursor:not-allowed;opacity:.6}
+.card{background:#fff;border:1px solid #e2e2e2;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+/* Welcome */
+#welcome{max-width:680px;margin:40px auto;padding:36px;text-align:center}
+#welcome h2{color:var(--fahrner-red);text-transform:uppercase;font-size:18px;margin-bottom:10px}
+#welcome p{color:var(--fahrner-dgray);margin-bottom:8px;line-height:1.5}
+#welcome .btn{margin-top:18px;font-size:15px;padding:13px 26px}
+#welcome .hint{font-size:12px;margin-top:16px;color:var(--fahrner-gray)}
+.warnbox{background:#FFF6F5;border-left:4px solid var(--fahrner-red);padding:10px 14px;margin-top:18px;text-align:left;font-size:12.5px;line-height:1.5;border-radius:0 6px 6px 0}
+/* Toolbar */
+#toolbar{display:none;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;margin-bottom:14px}
+#toolbar input[type=search]{flex:1;min-width:160px;padding:9px 12px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:13px}
+#toolbar select{padding:9px 8px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:12.5px;background:#fff;max-width:170px}
+#count{font-size:12px;color:var(--fahrner-dgray);white-space:nowrap}
+/* Table desktop : entête noire figée, seules les lignes défilent */
+#tablewrap{display:none;overflow:auto;flex:1 1 auto;min-height:0}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:8px}
+th{background:var(--fahrner-charcoal);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:10px 8px;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:2}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{background:#525251}
+th.sortable.asc::after{content:' \25B2';font-size:9px;color:var(--fahrner-red)}
+th.sortable.desc::after{content:' \25BC';font-size:9px;color:var(--fahrner-red)}
+td{padding:9px 8px;border-bottom:1px solid #ececec;font-size:12.5px;vertical-align:top;line-height:1.45}
+tbody tr:nth-child(even){background:var(--fahrner-light)}
+tbody tr:hover{background:#fdeceb;cursor:pointer}
+td.action-cell{min-width:260px;max-width:420px}
+td.comment-cell{min-width:200px;max-width:380px;color:var(--fahrner-dgray)}
+td.levier-cell{min-width:170px;max-width:260px}
+/* Hauteur de ligne constante : texte tronqué à 3 lignes (fiche œil pour le texte intégral) */
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+/* Boutons d'action par ligne */
+td.rowbtns{white-space:nowrap;width:1%}
+.ibtn{background:#fff;border:1px solid var(--fahrner-gray);border-radius:4px;width:28px;height:28px;cursor:pointer;color:var(--fahrner-dgray);display:inline-flex;align-items:center;justify-content:center;margin-right:4px;vertical-align:middle;padding:0}
+.ibtn:hover{border-color:var(--fahrner-red);color:var(--fahrner-red)}
+.ibtn svg{pointer-events:none}
+/* Fiche de visualisation */
+#voverlay{display:none;position:fixed;inset:0;background:rgba(60,60,59,.55);z-index:49;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 10px}
+#vmodal{background:#fff;border-radius:8px;max-width:760px;width:100%;margin:auto}
+#vbody{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vitem .vlabel{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--fahrner-dgray);margin-bottom:4px}
+.vitem .vval{font-size:13.5px;white-space:pre-line;line-height:1.5}
+.vitem.full{grid-column:1/-1}
+.vitem.accent{border-left:4px solid var(--fahrner-red);padding-left:10px}
+.vfoot{padding:0 20px 20px;display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:820px){#vbody{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-haute{background:var(--fahrner-red);color:#fff}
+.b-moyenne{background:#fff;color:var(--fahrner-charcoal);border:1.5px solid var(--fahrner-charcoal)}
+.b-basse{background:#fff;color:var(--fahrner-dgray);border:1.5px solid var(--fahrner-gray)}
+.s-nc{background:#EDEDED;color:var(--fahrner-dgray)}
+.s-ec{background:var(--fahrner-red);color:#fff}
+.s-te{background:#4F9D5D;color:#fff}
+.s-an{background:#EDEDED;color:var(--fahrner-gray);text-decoration:line-through}
+/* Cards mobile */
+#cards{display:none;flex-direction:column;gap:10px}
+.acard{padding:14px;border-left:4px solid var(--fahrner-red);cursor:pointer}
+.acard .top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.acard .meta{font-size:11.5px;color:var(--fahrner-dgray);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.acard .act{font-size:13.5px;line-height:1.45;white-space:pre-line;margin-bottom:6px}
+.acard .sub{font-size:12px;color:var(--fahrner-dgray);line-height:1.4}
+.acard .sub b{color:var(--fahrner-charcoal)}
+/* Modal */
+#overlay{display:none;position:fixed;inset:0;background:rgba(60,60,59,.55);z-index:50;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 10px}
+#modal{background:#fff;border-radius:8px;max-width:760px;width:100%;margin:auto}
+#modal .mhead{background:var(--fahrner-charcoal);color:#fff;padding:14px 20px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+#modal .mhead h3{font-size:14px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+#modal .mhead h3 span{color:var(--fahrner-red)}
+#vmodal .mhead{background:var(--fahrner-charcoal);color:#fff;padding:14px 20px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+#vmodal .mhead h3{font-size:14px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+#vmodal .mhead h3 span{color:var(--fahrner-red)}
+#mclose,#vclose{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+#modal form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--fahrner-dgray)}
+.field label .req{color:var(--fahrner-red)}
+.field input,.field select,.field textarea{padding:9px 10px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:13px;width:100%}
+.field textarea{resize:vertical;line-height:1.45}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--fahrner-red);outline-offset:-1px;border-color:var(--fahrner-red)}
+.mfoot{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid #ececec;padding-top:16px;flex-wrap:wrap;align-items:center}
+.mfoot .rowinfo{margin-right:auto;font-size:11.5px;color:var(--fahrner-gray)}
+/* Toast */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--fahrner-charcoal);color:#fff;padding:12px 22px;border-radius:6px;font-size:13px;display:none;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw}
+#toast.err{background:var(--fahrner-red)}
+#toast.ok{border-left:4px solid #4F9D5D}
+/* Pending banner (fallback mode) */
+#pending{display:none;background:#FFF6F5;border:1px solid var(--fahrner-red);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;align-items:center;gap:12px;flex-wrap:wrap}
+#pending b{color:var(--fahrner-red)}
+/* Help */
+#helpbox{display:none;padding:20px;margin-bottom:14px;font-size:13px;line-height:1.6}
+#helpbox h3{color:var(--fahrner-red);text-transform:uppercase;font-size:13px;margin-bottom:8px}
+#helpbox p{margin-bottom:8px}
+#helpbox .sq{color:var(--fahrner-red);font-weight:700}
+footer{text-align:center;padding:10px;font-size:11px;color:var(--fahrner-gray);flex-shrink:0}
+@media(max-width:820px){
+  #modal form{grid-template-columns:1fr}
+  header h1{font-size:12px}
+  .logo{font-size:16px}
+}
+/* ===== v2 : connexion, rôles, membres ===== */
+#login{max-width:460px;margin:40px auto;padding:32px;text-align:center}
+#login h2{color:var(--fahrner-red);text-transform:uppercase;font-size:17px;margin-bottom:10px}
+#login p{color:var(--fahrner-dgray);line-height:1.5;margin-bottom:14px;font-size:13px}
+#login input{width:100%;padding:12px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:15px;margin-bottom:12px}
+#login .btn{width:100%;font-size:15px;padding:13px}
+#loginMsg{margin-top:14px;font-size:13px;line-height:1.5}
+#noaccess{display:none;max-width:520px;margin:40px auto;padding:32px;text-align:center;line-height:1.6}
+#noaccess h2{color:var(--fahrner-red);text-transform:uppercase;font-size:16px;margin-bottom:10px}
+.userbox{display:none;align-items:center;gap:10px;font-size:12px;color:#ddd}
+.userbox .role{background:var(--fahrner-red);color:#fff;border-radius:10px;padding:2px 8px;font-size:10.5px;font-weight:600;text-transform:uppercase}
+.userbox .role.contrib{background:#6B6B6B}
+.hbtn{background:none;border:1px solid #777;color:#fff;border-radius:4px;padding:5px 10px;font-family:var(--font-primary);font-size:11.5px;cursor:pointer}
+.hbtn:hover{border-color:var(--fahrner-red)}
+.ibtn.locked{opacity:.35;cursor:not-allowed}
+.btn-danger{background:#fff;color:var(--fahrner-red);border:1px solid var(--fahrner-red);margin-right:auto}
+.vmeta{grid-column:1/-1;font-size:11px;color:var(--fahrner-gray);border-top:1px solid #eee;padding-top:10px}
+.livedot{width:8px;height:8px;border-radius:50%;background:var(--fahrner-gray);display:inline-block}
+.livedot.on{background:#4F9D5D}
+/* Panneau membres */
+#moverlay{display:none;position:fixed;inset:0;background:rgba(60,60,59,.55);z-index:48;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 10px}
+#mmodal{background:#fff;border-radius:8px;max-width:820px;width:100%;margin:auto}
+#mmodal .mhead{background:var(--fahrner-charcoal);color:#fff;padding:14px 20px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+#mmodal .mhead h3{font-size:14px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+#mmodal .mhead h3 span{color:var(--fahrner-red)}
+#mmclose{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+#mbody{padding:20px}
+#mbody h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--fahrner-red);margin:4px 0 10px}
+.minv{display:grid;grid-template-columns:2fr 1.5fr 1fr auto;gap:8px;margin-bottom:18px}
+.minv input,.minv select{padding:9px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:13px;width:100%}
+.mtable{width:100%;border-collapse:collapse;margin-bottom:18px}
+.mtable th{position:static;background:var(--fahrner-light);color:var(--fahrner-charcoal);font-size:10.5px}
+.mtable td{font-size:12.5px;padding:8px;vertical-align:middle}
+.mtable select,.mtable input{padding:6px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:12px;max-width:170px}
+.mnote{font-size:12px;color:var(--fahrner-dgray);line-height:1.5;background:var(--fahrner-light);padding:10px 12px;border-left:4px solid var(--fahrner-red);border-radius:0 6px 6px 0}
+@media(max-width:820px){.minv{grid-template-columns:1fr}.userbox .who{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="f">F</span>AHRNER<small>industries</small></div>
+  <h1>Road Map — Opérations</h1>
+  <div class="userbox" id="userbox">
+    <span class="livedot" id="livedot" title="Synchronisation temps réel"></span>
+    <span class="who" id="who"></span>
+    <span class="role" id="roleBadge"></span>
+    <button class="hbtn" id="membersBtn" style="display:none">Membres</button>
+    <button class="hbtn" id="logoutBtn">Déconnexion</button>
+  </div>
+</header>
+<main>
+
+  <!-- Connexion par code à usage unique -->
+  <div id="login" class="card" style="display:none">
+    <h2>Connexion</h2>
+    <form id="loginForm">
+      <p>Saisis ton adresse email : tu vas recevoir un <b>email de connexion</b> (sans mot de passe).</p>
+      <input type="email" id="loginEmail" placeholder="prenom.nom@entreprise.com" required autocomplete="email">
+      <button type="submit" class="btn btn-red" id="loginBtn">Recevoir mon email de connexion</button>
+    </form>
+    <form id="codeForm" style="display:none">
+      <p>Email envoyé à <b id="codeEmail"></b>.<br><b>Clique sur le lien</b> qu'il contient, depuis cet appareil : tu arriveras connecté sur cette page.<br><span style="font-size:12px">Vérifie aussi tes courriers indésirables.</span></p>
+      <p style="font-size:12.5px;border-top:1px solid #eee;padding-top:12px;margin-bottom:8px">Si l'email contient un code chiffré, saisis-le ici :</p>
+      <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code (facultatif)" style="text-align:center;font-size:18px;letter-spacing:4px">
+      <button type="submit" class="btn btn-red" id="otpBtn">Se connecter</button>
+      <p style="margin-top:14px;margin-bottom:0"><a href="#" id="backEmail" style="color:var(--fahrner-dgray);font-size:12.5px">← Changer d'email ou renvoyer un email</a></p>
+    </form>
+    <div id="loginMsg"></div>
+  </div>
+
+  <!-- Accès non autorisé -->
+  <div id="noaccess" class="card">
+    <h2>Accès en attente</h2>
+    <p>Ton compte <b id="naEmail"></b> est bien créé, mais il n'a pas encore été autorisé.<br>Demande à l'administrateur de la Road Map de t'ajouter comme membre, puis recharge cette page.</p>
+    <button class="btn btn-ghost" id="naReload" style="margin-top:14px">Recharger</button>
+  </div>
+
+  <!-- Aide -->
+  <div id="helpbox" class="card">
+    <h3>Aide</h3>
+    <p><span class="sq">■</span> <b>Visualiser</b> : œil ou clic sur la ligne. <b>Modifier</b> : stylo (grisé si l'action ne t'est pas attribuée). <b>Créer</b> : « + Nouvelle action ». <b>Trier</b> : clic sur l'entête de colonne.</p>
+    <p><span class="sq">■</span> Les données sont enregistrées en ligne et <b>partagées en temps réel</b> avec tous les membres (point vert en haut = synchronisation active).</p>
+    <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
+    <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — génère un fichier .xlsx à jour (pour TCD, revues, archivage).</p>
+    <p><span class="sq">■</span> <b>iPhone</b> : dans Safari, Partager &gt; « Sur l'écran d'accueil » pour l'utiliser comme une application.</p>
+  </div>
+
+  <!-- Barre d'outils -->
+  <div id="toolbar" class="card">
+    <button class="btn btn-red" id="newBtn">+ Nouvelle action</button>
+    <input type="search" id="q" placeholder="Rechercher (action, pilote, levier...)">
+    <select id="fSite"><option value="">Site : tous</option></select>
+    <select id="fDept"><option value="">Département : tous</option></select>
+    <select id="fStatut"><option value="">Statut : tous</option></select>
+    <select id="fPrio"><option value="">Priorité : toutes</option></select>
+    <select id="fPilote"><option value="">Pilote : tous</option></select>
+    <span id="count"></span>
+    <button class="btn btn-ghost" id="exportBtn" title="Exporter en Excel">&#10515; Excel</button>
+    <button class="btn btn-ghost" id="reloadBtn" title="Recharger les données">&#8635;</button>
+    <button class="btn btn-ghost" id="helpBtn">?</button>
+  </div>
+
+  <!-- Tableau (ordinateur) -->
+  <div id="tablewrap" class="card">
+    <table>
+      <thead><tr>
+        <th></th>
+        <th class="sortable" data-key="priorite">Priorité</th>
+        <th class="sortable" data-key="site">Site</th>
+        <th class="sortable" data-key="departement">Département</th>
+        <th class="sortable" data-key="levier">Levier de progrès</th>
+        <th class="sortable" data-key="action">Actions</th>
+        <th class="sortable" data-key="pilote">Pilote</th>
+        <th class="sortable" data-key="date_initiale">Date initiale</th>
+        <th class="sortable" data-key="date_nouvelle">Date nouvelle</th>
+        <th class="sortable" data-key="statut">Statut</th>
+        <th class="sortable" data-key="commentaires">Commentaires</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Cartes (téléphone) -->
+  <div id="cards"></div>
+</main>
+
+<!-- Fenêtre édition -->
+<div id="overlay">
+  <div id="modal">
+    <div class="mhead"><h3 id="mtitle"><span>■</span> Nouvelle action</h3><button type="button" id="mclose">&times;</button></div>
+    <form id="aform">
+      <div class="field"><label>Priorité</label><select id="i_priorite"></select></div>
+      <div class="field"><label>Statut <span class="req">*</span></label><select id="i_statut" required></select></div>
+      <div class="field"><label>Site <span class="req">*</span></label><select id="i_site" required></select></div>
+      <div class="field"><label>Département <span class="req">*</span></label><select id="i_departement" required></select></div>
+      <div class="field full"><label>Levier de progrès</label><textarea id="i_levier" rows="2"></textarea></div>
+      <div class="field full"><label>Action <span class="req">*</span></label><textarea id="i_action" rows="3" required></textarea></div>
+      <div class="field"><label>Pilote</label><input id="i_pilote" list="pilotes" autocomplete="off"><datalist id="pilotes"></datalist></div>
+      <div class="field"><label>&nbsp;</label><span id="piloteHint" style="font-size:11.5px;color:var(--fahrner-gray)"></span></div>
+      <div class="field"><label>Date initiale</label><input type="date" id="i_date_initiale"></div>
+      <div class="field"><label>Date nouvelle</label><input type="date" id="i_date_nouvelle"></div>
+      <div class="field full"><label>Commentaires</label><textarea id="i_commentaires" rows="4"></textarea></div>
+      <div class="mfoot">
+        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">Supprimer</button>
+        <span class="rowinfo" id="rowinfo"></span>
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Annuler</button>
+        <button type="submit" class="btn btn-red" id="saveBtn">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fiche de visualisation -->
+<div id="voverlay">
+  <div id="vmodal">
+    <div class="mhead"><h3><span>■</span> Détail de l'action</h3><button type="button" id="vclose">&times;</button></div>
+    <div id="vbody"></div>
+    <div class="vfoot">
+      <button type="button" class="btn btn-ghost" id="vcloseBtn">Fermer</button>
+      <button type="button" class="btn btn-red" id="veditBtn">&#9998; Modifier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gestion des membres (admin) -->
+<div id="moverlay">
+  <div id="mmodal">
+    <div class="mhead"><h3><span>■</span> Membres de la Road Map</h3><button type="button" id="mmclose">&times;</button></div>
+    <div id="mbody">
+      <h4>Inviter un membre</h4>
+      <form class="minv" id="invForm">
+        <input type="email" id="invEmail" placeholder="email professionnel" required>
+        <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Rocco V.)" autocomplete="off">
+        <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select>
+        <button type="submit" class="btn btn-red">Inviter</button>
+      </form>
+      <div class="mnote" style="margin-bottom:18px">Le <b>nom pilote</b> doit être écrit exactement comme dans la colonne Pilote des actions : c'est lui qui donne au membre le droit de modifier ses actions. Envoie ensuite au membre l'adresse de cette page : il se connecte avec son email, l'accès est immédiat.</div>
+      <h4>Membres et invitations</h4>
+      <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Email</th><th>Nom pilote</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<footer>Fahrner Industries — Road Map Opérations · v2.2 · Le savoir-faire plastique au service de votre réussite</footer>
+<script>
+/* ===================== Configuration Supabase ===================== */
+var SUPABASE_URL = 'https://narhdfhlvgurohilawfe.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé publique (sécurité assurée par les règles RLS)
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit' }
+  });
+
+  var FIELDS = ['priorite','site','departement','levier','action','pilote','date_initiale','date_nouvelle','statut','commentaires'];
+  var state = { uid:null, profil:null, listes:{site:[],departement:[],priorite:[],statut:[]}, actions:[], editId:null, channel:null };
+
+  /* ===================== Utilitaires ===================== */
+  function escH(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fdate(iso){ if(!iso) return ''; var p = String(iso).slice(0,10).split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+  function fdt(ts){ if(!ts) return ''; var d = new Date(ts); return d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+  function uniq(arr){ return Array.from(new Set(arr.filter(Boolean))).sort(function(a,b){ return a.localeCompare(b,'fr'); }); }
+  var toastTimer;
+  function toast(msg, cls){
+    var t = $('toast'); t.textContent = msg; t.className = cls || ''; t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, cls === 'err' ? 8000 : 4000);
+  }
+  function isAdmin(){ return !!state.profil && state.profil.role === 'admin'; }
+  function canEdit(a){
+    if(!state.profil) return false;
+    if(state.profil.role === 'admin') return true;
+    return state.profil.role === 'contributeur' && !!state.profil.nom_pilote && a.pilote === state.profil.nom_pilote;
+  }
+  function errMsg(e){
+    var m = (e && e.message) || String(e);
+    if(/row-level security|violates row-level/i.test(m)) return "Droits insuffisants : tu ne peux modifier que les actions dont tu es pilote.";
+    if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Connexion internet indisponible.";
+    if(/rate limit/i.test(m)) return "Trop de demandes de code en peu de temps : patiente quelques minutes avant de réessayer.";
+    return m;
+  }
+
+  /* ===================== Écrans ===================== */
+  function show(screen){
+    $('login').style.display = screen === 'login' ? 'block' : 'none';
+    $('noaccess').style.display = screen === 'noaccess' ? 'block' : 'none';
+    var app = screen === 'app';
+    $('toolbar').style.display = app ? 'flex' : 'none';
+    $('userbox').style.display = (screen === 'app' || screen === 'noaccess') ? 'flex' : 'none';
+    if(!app){ $('tablewrap').style.display = 'none'; $('cards').style.display = 'none'; $('helpbox').style.display = 'none'; }
+  }
+
+  /* ===================== Authentification ===================== */
+  (function(){
+    var h = new URLSearchParams(location.hash.replace(/^#/,''));
+    if(h.get('error_description')){
+      setTimeout(function(){
+        $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Le lien de connexion est invalide ou a expiré. Demande un nouveau lien.</span>';
+      }, 50);
+      history.replaceState(null, '', location.pathname);
+    }
+  })();
+
+  var otpEmail = null;
+  $('loginForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var email = $('loginEmail').value.trim().toLowerCase();
+    if(!email) return;
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Envoi…';
+    $('loginMsg').innerHTML = '';
+    var res = await sb.auth.signInWithOtp({ email: email, options:{ emailRedirectTo: location.origin + location.pathname } });
+    $('loginBtn').disabled = false; $('loginBtn').textContent = 'Recevoir mon email de connexion';
+    if(res.error){ $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">'+escH(errMsg(res.error))+'</span>'; return; }
+    otpEmail = email;
+    $('codeEmail').textContent = email;
+    $('loginForm').style.display = 'none';
+    $('codeForm').style.display = 'block';
+    $('otpCode').value = '';
+    $('otpCode').focus();
+  });
+  $('codeForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var code = $('otpCode').value.replace(/\D/g,'');
+    if(code.length < 6){ $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Le code contient au moins 6 chiffres.</span>'; return; }
+    $('otpBtn').disabled = true; $('otpBtn').textContent = 'Vérification…';
+    var r = await sb.auth.verifyOtp({ email: otpEmail, token: code, type: 'email' });
+    $('otpBtn').disabled = false; $('otpBtn').textContent = 'Se connecter';
+    if(r.error){
+      $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Code invalide ou expiré. Vérifie le dernier email reçu, ou demande un nouveau code.</span>';
+      return;
+    }
+    $('loginMsg').innerHTML = '';
+    $('codeForm').style.display = 'none'; $('loginForm').style.display = 'block';
+  });
+  $('backEmail').addEventListener('click', function(e){
+    e.preventDefault();
+    $('codeForm').style.display = 'none'; $('loginForm').style.display = 'block'; $('loginMsg').innerHTML = '';
+  });
+
+  $('logoutBtn').addEventListener('click', async function(){
+    if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
+    await sb.auth.signOut();
+  });
+  $('naReload').addEventListener('click', function(){ location.reload(); });
+
+  sb.auth.onAuthStateChange(function(ev, session){
+    setTimeout(function(){ handleSession(session); }, 0); // différé : pas d'appel Supabase dans ce callback
+  });
+
+  async function handleSession(session){
+    if(!session){
+      state.uid = null; state.profil = null;
+      if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
+      show('login');
+      return;
+    }
+    if(state.uid === session.user.id && state.profil) return;
+    state.uid = session.user.id;
+    if(location.hash.indexOf('access_token') !== -1) history.replaceState(null, '', location.pathname);
+    $('who').textContent = session.user.email;
+    var p = null;
+    for(var i = 0; i < 3 && !p; i++){
+      var r = await sb.from('profils').select('*').eq('id', session.user.id).maybeSingle();
+      p = r.data;
+      if(!p) await new Promise(function(ok){ setTimeout(ok, 600); });
+    }
+    state.profil = p;
+    if(!p || p.role === 'aucun'){
+      $('naEmail').textContent = session.user.email;
+      $('roleBadge').textContent = 'sans accès'; $('roleBadge').className = 'role contrib';
+      $('membersBtn').style.display = 'none';
+      show('noaccess');
+      return;
+    }
+    $('roleBadge').textContent = p.role === 'admin' ? 'Admin' : 'Contributeur';
+    $('roleBadge').className = 'role' + (p.role === 'admin' ? '' : ' contrib');
+    $('membersBtn').style.display = p.role === 'admin' ? 'inline-block' : 'none';
+    show('app');
+    await loadAll();
+    subscribeRealtime();
+  }
+
+  /* ===================== Données ===================== */
+  async function loadAll(){
+    var r1 = await sb.from('listes').select('type,valeur,ordre').order('type').order('ordre');
+    var r2 = await sb.from('actions').select('*').order('ordre', {ascending:true});
+    if(r1.error || r2.error){ toast('Erreur de chargement : ' + errMsg(r1.error || r2.error), 'err'); return; }
+    state.listes = {site:[],departement:[],priorite:[],statut:[]};
+    r1.data.forEach(function(l){ if(state.listes[l.type]) state.listes[l.type].push(l.valeur); });
+    state.actions = r2.data;
+    buildFilters(); buildFormLists(); render();
+  }
+  $('reloadBtn').addEventListener('click', async function(){ await loadAll(); toast('Données rechargées.', 'ok'); });
+
+  function subscribeRealtime(){
+    if(state.channel) sb.removeChannel(state.channel);
+    state.channel = sb.channel('roadmap-actions')
+      .on('postgres_changes', {event:'*', schema:'public', table:'actions'}, function(payload){
+        if(payload.eventType === 'DELETE'){
+          state.actions = state.actions.filter(function(a){ return a.id !== payload.old.id; });
+        } else {
+          var n = payload.new, i = state.actions.findIndex(function(a){ return a.id === n.id; });
+          if(i >= 0) state.actions[i] = n; else state.actions.push(n);
+          if(state.editId === n.id && $('overlay').style.display === 'flex' && n.updated_by !== state.uid)
+            toast("Attention : cette action vient d'être modifiée par un autre utilisateur.", 'err');
+        }
+        buildFilters(); render();
+      })
+      .subscribe(function(status){ $('livedot').classList.toggle('on', status === 'SUBSCRIBED'); });
+  }
+
+  /* ===================== Filtres & tri ===================== */
+  function fill(sel, opts, label){
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">'+label+'</option>' + opts.map(function(o){ return '<option value="'+escH(o)+'">'+escH(o)+'</option>'; }).join('');
+    sel.value = cur;
+  }
+  function col(k){ return state.actions.map(function(a){ return a[k]; }); }
+  function buildFilters(){
+    fill($('fSite'), uniq(state.listes.site.concat(col('site'))), 'Site : tous');
+    fill($('fDept'), uniq(state.listes.departement.concat(col('departement'))), 'Département : tous');
+    fill($('fStatut'), uniq(state.listes.statut.concat(col('statut'))), 'Statut : tous');
+    fill($('fPrio'), uniq(state.listes.priorite.concat(col('priorite'))), 'Priorité : toutes');
+    fill($('fPilote'), uniq(col('pilote')), 'Pilote : tous');
+  }
+  ['q','fSite','fDept','fStatut','fPrio','fPilote'].forEach(function(id){ $(id).addEventListener('input', render); });
+
+  var sortState = {key:null, dir:1};
+  function applySort(list){
+    var k = sortState.key; if(!k) return list;
+    var dir = sortState.dir;
+    return list.slice().sort(function(x,y){
+      var a = String(k === 'date_nouvelle' ? (x.date_nouvelle || x.date_initiale || '') : (x[k] || '')).toLowerCase();
+      var b = String(k === 'date_nouvelle' ? (y.date_nouvelle || y.date_initiale || '') : (y[k] || '')).toLowerCase();
+      if(a === '' && b !== '') return 1;
+      if(b === '' && a !== '') return -1;
+      return a.localeCompare(b, 'fr') * dir;
+    });
+  }
+  document.querySelectorAll('th.sortable').forEach(function(th){
+    th.addEventListener('click', function(){
+      var k = th.getAttribute('data-key');
+      if(sortState.key === k) sortState.dir = -sortState.dir; else { sortState.key = k; sortState.dir = 1; }
+      document.querySelectorAll('th.sortable').forEach(function(t){
+        t.classList.remove('asc','desc');
+        if(t.getAttribute('data-key') === sortState.key) t.classList.add(sortState.dir === 1 ? 'asc' : 'desc');
+      });
+      render();
+    });
+  });
+
+  function visibleActions(){
+    var q = $('q').value.toLowerCase();
+    var f = {site:$('fSite').value, departement:$('fDept').value, statut:$('fStatut').value, priorite:$('fPrio').value, pilote:$('fPilote').value};
+    var list = state.actions.slice().sort(function(a,b){ return (a.ordre||0) - (b.ordre||0); }).filter(function(a){
+      for(var k in f){ if(f[k] && a[k] !== f[k]) return false; }
+      if(q){
+        var blob = [a.action,a.pilote,a.levier,a.commentaires,a.site,a.departement].join(' ').toLowerCase();
+        if(blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    return applySort(list);
+  }
+
+  /* ===================== Rendu ===================== */
+  function prioBadge(p){
+    if(!p) return '';
+    var cls = p.indexOf('1') === 0 ? 'b-haute' : p.indexOf('2') === 0 ? 'b-moyenne' : 'b-basse';
+    return '<span class="badge '+cls+'">'+escH(p)+'</span>';
+  }
+  function statutBadge(s){
+    if(!s) return '';
+    var cls = /^non/i.test(s) ? 's-nc' : /^encours|^en cours/i.test(s) ? 's-ec' : /^termin/i.test(s) ? 's-te' : 's-an';
+    return '<span class="badge '+cls+'">'+escH(s)+'</span>';
+  }
+  var ICON_EYE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var ICON_PEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
+  function btns(a){
+    var ok = canEdit(a);
+    return '<button type="button" class="ibtn" data-view="'+a.id+'" title="Visualiser">'+ICON_EYE+'</button>'
+         + '<button type="button" class="ibtn'+(ok?'':' locked')+'" data-edit="'+a.id+'" title="'+(ok?'Modifier':'Modification réservée au pilote ou à l\'admin')+'">'+ICON_PEN+'</button>';
+  }
+  function render(){
+    if(!state.profil || state.profil.role === 'aucun') return;
+    var list = visibleActions();
+    $('count').textContent = list.length + ' / ' + state.actions.length + ' actions';
+    var isMobile = window.innerWidth < 900;
+    $('tablewrap').style.display = isMobile ? 'none' : 'block';
+    $('cards').style.display = isMobile ? 'flex' : 'none';
+    if(isMobile){
+      $('cards').innerHTML = list.map(function(a){
+        return '<div class="card acard" data-row="'+a.id+'">'
+          + '<div class="top">'+prioBadge(a.priorite)+statutBadge(a.statut)+'<span class="meta">'+escH(a.site)+' · '+escH(a.departement)+'</span><span style="margin-left:auto">'+btns(a)+'</span></div>'
+          + '<div class="act clamp">'+escH(a.action)+'</div>'
+          + '<div class="sub">'
+          + (a.levier ? '<b>Levier :</b> '+escH(a.levier)+'<br>' : '')
+          + (a.pilote ? '<b>Pilote :</b> '+escH(a.pilote)+' · ' : '')
+          + (a.date_initiale || a.date_nouvelle ? '<b>Échéance :</b> '+fdate(a.date_nouvelle || a.date_initiale) : '')
+          + '</div></div>';
+      }).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--fahrner-gray)">Aucune action</div>';
+    } else {
+      $('tbody').innerHTML = list.map(function(a){
+        return '<tr data-row="'+a.id+'">'
+          + '<td class="rowbtns">'+btns(a)+'</td>'
+          + '<td>'+prioBadge(a.priorite)+'</td><td>'+escH(a.site)+'</td><td>'+escH(a.departement)+'</td>'
+          + '<td class="levier-cell"><div class="clamp">'+escH(a.levier)+'</div></td>'
+          + '<td class="action-cell"><div class="clamp">'+escH(a.action)+'</div></td>'
+          + '<td>'+escH(a.pilote)+'</td><td>'+fdate(a.date_initiale)+'</td><td>'+fdate(a.date_nouvelle)+'</td>'
+          + '<td>'+statutBadge(a.statut)+'</td>'
+          + '<td class="comment-cell"><div class="clamp">'+escH(a.commentaires)+'</div></td></tr>';
+      }).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--fahrner-gray);padding:24px">Aucune action</td></tr>';
+    }
+  }
+  window.addEventListener('resize', function(){ render(); });
+
+  function findA(id){ return state.actions.find(function(x){ return x.id === id; }); }
+  document.addEventListener('click', function(e){
+    if($('overlay').style.display === 'flex' || $('moverlay').style.display === 'flex') return;
+    var ed = e.target.closest('[data-edit]');
+    if(ed){
+      var a = findA(+ed.getAttribute('data-edit'));
+      if(a && !canEdit(a)){ toast("Modification réservée au pilote de l'action (" + (a.pilote || 'non attribuée') + ") ou à l'admin.", 'err'); return; }
+      closeView(); openModal(+ed.getAttribute('data-edit')); return;
+    }
+    var vw = e.target.closest('[data-view]');
+    if(vw){ openView(+vw.getAttribute('data-view')); return; }
+    var el = e.target.closest('[data-row]');
+    if(el && $('voverlay').style.display !== 'flex') openView(+el.getAttribute('data-row'));
+  });
+
+  /* ===================== Fiche de visualisation ===================== */
+  var viewId = null;
+  function openView(id){
+    var a = findA(id); if(!a) return;
+    viewId = id;
+    function item(label, val, cls){
+      return '<div class="vitem '+(cls||'')+'"><div class="vlabel">'+label+'</div><div class="vval">'+(val ? escH(val) : '<span style="color:var(--fahrner-gray)">—</span>')+'</div></div>';
+    }
+    $('vbody').innerHTML =
+        '<div class="vitem"><div class="vlabel">Priorité / Statut</div><div class="vval">'+prioBadge(a.priorite)+' '+statutBadge(a.statut)+'</div></div>'
+      + item('Site / Département', (a.site||'') + ' — ' + (a.departement||''))
+      + item('Levier de progrès', a.levier, 'full')
+      + item('Action', a.action, 'full accent')
+      + item('Pilote', a.pilote)
+      + item('Échéances', (a.date_initiale ? 'Initiale : '+fdate(a.date_initiale) : '') + (a.date_initiale && a.date_nouvelle ? '\n' : '') + (a.date_nouvelle ? 'Nouvelle : '+fdate(a.date_nouvelle) : ''))
+      + item('Commentaires', a.commentaires, 'full')
+      + '<div class="vmeta">Créée le '+fdt(a.created_at)+' · Dernière modification le '+fdt(a.updated_at)+'</div>';
+    $('veditBtn').style.display = canEdit(a) ? 'inline-block' : 'none';
+    $('voverlay').style.display = 'flex';
+  }
+  function closeView(){ $('voverlay').style.display = 'none'; }
+  $('vclose').addEventListener('click', closeView);
+  $('vcloseBtn').addEventListener('click', closeView);
+  $('veditBtn').addEventListener('click', function(){ var id = viewId; closeView(); if(id) openModal(id); });
+  $('voverlay').addEventListener('mousedown', function(e){ if(e.target === $('voverlay')) closeView(); });
+
+  /* ===================== Formulaire ===================== */
+  function selOpts(sel, opts){
+    sel.innerHTML = opts.map(function(o){ return '<option value="'+escH(o)+'">'+(o === '' ? '—' : escH(o))+'</option>'; }).join('');
+  }
+  function buildFormLists(){
+    var L = state.listes;
+    selOpts($('i_priorite'), [''].concat(L.priorite));
+    selOpts($('i_site'), [''].concat(L.site));
+    selOpts($('i_departement'), [''].concat(L.departement));
+    selOpts($('i_statut'), L.statut.length ? L.statut : ['Non commencée','Encours','Terminée','Annulée']);
+    $('pilotes').innerHTML = uniq(col('pilote')).map(function(p){ return '<option value="'+escH(p)+'">'; }).join('');
+  }
+  function formData(){
+    var d = {};
+    FIELDS.forEach(function(f){ var v = $('i_'+f).value; d[f] = (typeof v === 'string' ? v.trim() : v) || null; });
+    return d;
+  }
+  function setForm(d){
+    FIELDS.forEach(function(f){ $('i_'+f).value = (d && d[f]) ? String(d[f]).slice(0, f.indexOf('date') === 0 ? 10 : undefined) : ''; });
+    if(!$('i_statut').value) $('i_statut').value = 'Non commencée';
+  }
+  var openSnapshot = null, draft = null, editOrig = null;
+  function isDirtyForm(){ return openSnapshot !== null && JSON.stringify(formData()) !== openSnapshot; }
+
+  $('newBtn').addEventListener('click', function(){ openModal(null); });
+  function openModal(id){
+    state.editId = id;
+    var a = id ? findA(id) : null;
+    editOrig = a ? Object.assign({}, a) : null;
+    $('mtitle').innerHTML = id ? '<span>■</span> Modifier l\'action' : '<span>■</span> Nouvelle action';
+    $('rowinfo').textContent = a ? 'Modifiée le ' + fdt(a.updated_at) : '';
+    setForm(a || {});
+    // Contributeur : il reste pilote de ses actions (sinon il perdrait le droit de les modifier)
+    var contrib = !isAdmin();
+    if(contrib && !a) $('i_pilote').value = state.profil.nom_pilote || '';
+    $('i_pilote').readOnly = contrib;
+    $('piloteHint').textContent = contrib ? "Seul l'admin peut réattribuer le pilote." : 'Doit correspondre au nom pilote du membre.';
+    $('deleteBtn').style.display = (a && isAdmin()) ? 'inline-block' : 'none';
+    openSnapshot = JSON.stringify(formData());
+    if(!id && draft){ setForm(draft); if(contrib) $('i_pilote').value = state.profil.nom_pilote || ''; toast('Brouillon restauré : ta saisie précédente a été récupérée.', 'ok'); }
+    $('overlay').style.display = 'flex';
+    if(window.innerWidth >= 900) $('i_action').focus();
+  }
+  function hideModal(){ $('overlay').style.display = 'none'; openSnapshot = null; state.editId = null; }
+  function closeModal(force){
+    if(!force && isDirtyForm()){
+      var msg = state.editId === null
+        ? 'Fermer la fenêtre ?\nTa saisie sera conservée en brouillon et restaurée à la prochaine ouverture de « + Nouvelle action ».'
+        : 'Des modifications non enregistrées seront perdues.\nFermer quand même ?';
+      if(!confirm(msg)) return;
+    }
+    hideModal();
+  }
+  $('aform').addEventListener('input', function(){
+    if($('overlay').style.display === 'flex' && state.editId === null) draft = formData();
+  });
+  $('aform').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+  });
+  $('mclose').addEventListener('click', function(){ closeModal(false); });
+  $('cancelBtn').addEventListener('click', function(){
+    var wasNew = (state.editId === null);
+    if(isDirtyForm() && !confirm('Abandonner cette saisie ? Elle sera définitivement supprimée.')) return;
+    if(wasNew) draft = null;
+    hideModal();
+  });
+  var downOnBackdrop = false;
+  $('overlay').addEventListener('mousedown', function(e){ downOnBackdrop = (e.target === $('overlay')); });
+  $('overlay').addEventListener('mouseup', function(e){
+    if(downOnBackdrop && e.target === $('overlay')) closeModal(false);
+    downOnBackdrop = false;
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if($('overlay').style.display === 'flex') closeModal(false);
+    else if($('voverlay').style.display === 'flex') closeView();
+    else if($('moverlay').style.display === 'flex') $('moverlay').style.display = 'none';
+  });
+
+  $('aform').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var data = formData();
+    if(!data.action){ toast("Le champ Action est obligatoire.", 'err'); return; }
+    $('saveBtn').disabled = true; $('saveBtn').textContent = 'Enregistrement…';
+    try{
+      var res;
+      if(state.editId === null){
+        res = await sb.from('actions').insert(data).select().single();
+        if(res.error) throw res.error;
+        if(!findA(res.data.id)) state.actions.push(res.data);
+        draft = null;
+      } else {
+        // Verrou optimiste : refus si quelqu'un a modifié l'action depuis l'ouverture
+        res = await sb.from('actions').update(data).eq('id', state.editId).eq('updated_at', editOrig.updated_at).select();
+        if(res.error) throw res.error;
+        if(!res.data || !res.data.length){
+          var chk = await sb.from('actions').select('id').eq('id', state.editId).maybeSingle();
+          throw new Error(chk.data
+            ? "Cette action a été modifiée par quelqu'un d'autre pendant ta saisie. Copie ton texte, recharge (↻) puis refais ta modification."
+            : "Cette action a été supprimée entre-temps.");
+        }
+        var i = state.actions.findIndex(function(a){ return a.id === state.editId; });
+        if(i >= 0) state.actions[i] = res.data[0];
+      }
+      hideModal();
+      buildFilters(); buildFormLists(); render();
+      toast('✓ Enregistré — visible immédiatement par tous les membres', 'ok');
+    }catch(err){
+      toast('Échec : ' + errMsg(err) + ' Ta saisie reste affichée.', 'err');
+    }
+    $('saveBtn').disabled = false; $('saveBtn').textContent = 'Enregistrer';
+  });
+
+  $('deleteBtn').addEventListener('click', async function(){
+    if(!isAdmin() || state.editId === null) return;
+    if(!confirm("Supprimer définitivement cette action ?\nCette opération est irréversible (pense à faire un export Excel régulier).")) return;
+    var id = state.editId;
+    var res = await sb.from('actions').delete().eq('id', id);
+    if(res.error){ toast('Échec : ' + errMsg(res.error), 'err'); return; }
+    state.actions = state.actions.filter(function(a){ return a.id !== id; });
+    hideModal(); buildFilters(); render();
+    toast('Action supprimée.', 'ok');
+  });
+
+  /* ===================== Export Excel ===================== */
+  $('exportBtn').addEventListener('click', function(){
+    if(typeof XLSX === 'undefined'){ toast("Module d'export indisponible (connexion ?).", 'err'); return; }
+    function dt(v){ if(!v) return null; var p = String(v).slice(0,10).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+    var rows = visibleActions().map(function(a){
+      return {'Priorité':a.priorite||'', 'Site':a.site||'', 'Département':a.departement||'', 'Levier de progrès':a.levier||'',
+              'Actions':a.action||'', 'Pilote':a.pilote||'', 'Date Initiale':dt(a.date_initiale), 'Date Nouvelle':dt(a.date_nouvelle),
+              'Statut':a.statut||'', 'Commentaires':a.commentaires||'', 'Dernière modification':a.updated_at ? new Date(a.updated_at) : null};
+    });
+    var ws = XLSX.utils.json_to_sheet(rows, {cellDates:true, dateNF:'dd/mm/yyyy'});
+    ws['!cols'] = [{wch:11},{wch:12},{wch:16},{wch:45},{wch:60},{wch:15},{wch:12},{wch:12},{wch:14},{wch:80},{wch:18}];
+    ws['!autofilter'] = {ref: ws['!ref']};
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Road Map');
+    var d = new Date(), stamp = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    XLSX.writeFile(wb, 'Road Map_Operations_' + stamp + '.xlsx');
+    toast('Export Excel généré (' + rows.length + ' actions, filtres actifs appliqués).', 'ok');
+  });
+
+  /* ===================== Gestion des membres (admin) ===================== */
+  $('membersBtn').addEventListener('click', function(){ $('moverlay').style.display = 'flex'; loadMembers(); });
+  $('mmclose').addEventListener('click', function(){ $('moverlay').style.display = 'none'; });
+  $('moverlay').addEventListener('mousedown', function(e){ if(e.target === $('moverlay')) $('moverlay').style.display = 'none'; });
+
+  async function loadMembers(){
+    var r1 = await sb.from('invitations').select('*').order('email');
+    var r2 = await sb.from('profils').select('*').order('email');
+    if(r1.error || r2.error){ toast('Erreur : ' + errMsg(r1.error || r2.error), 'err'); return; }
+    var byEmail = {};
+    r1.data.forEach(function(i){ byEmail[i.email] = {email:i.email, nom_pilote:i.nom_pilote, role:i.role, invite:true, compte:false}; });
+    r2.data.forEach(function(p){
+      var m = byEmail[p.email] || (byEmail[p.email] = {email:p.email, nom_pilote:p.nom_pilote, role:p.role, invite:false});
+      m.compte = true; m.id = p.id; if(!m.invite){ m.role = p.role; m.nom_pilote = p.nom_pilote; }
+    });
+    var rows = Object.keys(byEmail).sort().map(function(k){ return byEmail[k]; });
+    $('mlist').innerHTML = rows.map(function(m){
+      var self = m.id === state.uid;
+      var etat = m.compte ? (m.role === 'aucun' ? '<span style="color:var(--fahrner-red)">Sans accès</span>' : 'Connecté') : 'Invité (pas encore connecté)';
+      return '<tr data-email="'+escH(m.email)+'">'
+        + '<td>'+escH(m.email)+(self ? ' <b>(toi)</b>' : '')+'</td>'
+        + '<td><input class="m_pilote" list="pilotes" value="'+escH(m.nom_pilote||'')+'"></td>'
+        + '<td><select class="m_role"'+(self?' disabled':'')+'>'
+        +   '<option value="contributeur"'+(m.role==='contributeur'?' selected':'')+'>Contributeur</option>'
+        +   '<option value="admin"'+(m.role==='admin'?' selected':'')+'>Admin</option>'
+        +   (m.role==='aucun' ? '<option value="aucun" selected>— à autoriser —</option>' : '')
+        + '</select></td>'
+        + '<td>'+etat+'</td>'
+        + '<td style="white-space:nowrap"><button type="button" class="btn btn-ghost m_save" style="padding:6px 10px">Enregistrer</button> '
+        + (self ? '' : '<button type="button" class="btn btn-ghost m_del" style="padding:6px 10px;color:var(--fahrner-red)">Retirer</button>')
+        + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="color:var(--fahrner-gray)">Aucun membre.</td></tr>';
+  }
+
+  async function upsertMember(email, nom, role){
+    var res = await sb.from('invitations').upsert({email: email.toLowerCase(), nom_pilote: nom || null, role: role}, {onConflict:'email'});
+    if(res.error) throw res.error;
+  }
+  $('invForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    try{
+      await upsertMember($('invEmail').value.trim(), $('invPilote').value.trim(), $('invRole').value);
+      toast('Membre invité. Envoie-lui l\'adresse de cette page.', 'ok');
+      $('invEmail').value = ''; $('invPilote').value = '';
+      loadMembers();
+    }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
+  });
+  $('mlist').addEventListener('click', async function(e){
+    var tr = e.target.closest('tr[data-email]'); if(!tr) return;
+    var email = tr.getAttribute('data-email');
+    try{
+      if(e.target.classList.contains('m_save')){
+        var role = tr.querySelector('.m_role').value;
+        if(role === 'aucun'){ toast('Choisis un rôle (Contributeur ou Admin) pour autoriser ce membre.', 'err'); return; }
+        await upsertMember(email, tr.querySelector('.m_pilote').value.trim(), role);
+        // Mise à jour de son propre nom pilote (admin) : rechargement du profil
+        if(tr.querySelector('.m_role').disabled){
+          var r = await sb.from('profils').select('*').eq('id', state.uid).maybeSingle();
+          if(r.data) state.profil = r.data;
+          render();
+        }
+        toast('Membre mis à jour.', 'ok'); loadMembers();
+      }
+      if(e.target.classList.contains('m_del')){
+        if(!confirm('Retirer l\'accès de ' + email + ' ?')) return;
+        if(tr.querySelector('.m_role').value === 'admin'){ toast('Passe d\'abord ce membre en Contributeur avant de le retirer.', 'err'); return; }
+        var d = await sb.from('invitations').delete().eq('email', email);
+        if(d.error) throw d.error;
+        toast('Accès retiré.', 'ok'); loadMembers();
+      }
+    }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
+  });
+
+  /* ===================== Divers ===================== */
+  $('helpBtn').addEventListener('click', function(){
+    var h = $('helpbox'); h.style.display = h.style.display === 'block' ? 'none' : 'block';
+  });
+})();
+</script>
+</body>
+</html>
