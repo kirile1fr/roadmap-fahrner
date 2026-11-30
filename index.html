@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABnUlEQVR42u3cwQ2CMBSAYSWPCB4cxBVkA4dwFVbxKIlHVnEMjmIiMS7gVVPb71sAWv68nui66w4r+KSyBYgDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA7EgTgQB4gDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA7EgTjIXuSxjOPyOD3vqb3VpW6v0ZocOFYQB4gDcSAOxIE4EAfiQByIgxJEaQu+VdFvdj68yYE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHIgDxIE4EAfiQBwkp7g/3vavZZinHzzoXG/HaEwOHCuIA8SBOBAH4kAciANxIA7EQSFcNYnJgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOBAH4kAciAPEgTgQB+JAHIgDcSAOxIE4IJcrGMZo/v2icZMDcSAOxIE4QByIA3EgDsSBOBAH4kAciAPEgTgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHIiDlMQwT3YBkwNxIA7EgTgQB+JAHIgDcYA4EAfi4FvewJMVPiMaSh0AAAAASUVORK5CYII=">
+<meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="Road Map">
 <meta name="theme-color" content="#3C3C3B">
 <title>Road Map — Opérations | Fahrner Industries</title>
@@ -11,7 +12,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-
 :root{
   --fahrner-red:#E63329;
   --fahrner-charcoal:#3C3C3B;
@@ -80,7 +80,7 @@ td.rowbtns{white-space:nowrap;width:1%}
 #vmodal{background:#fff;border-radius:8px;max-width:760px;width:100%;margin:auto}
 #vbody{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .vitem .vlabel{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--fahrner-dgray);margin-bottom:4px}
-.vitem .vval{font-size:13.5px;white-space:pre-line;line-height:1.5}
+.vitem .vval{font-size:13.5px;white-space:pre-line;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
 .vitem.full{grid-column:1/-1}
 .vitem.accent{border-left:4px solid var(--fahrner-red);padding-left:10px}
 .vfoot{padding:0 20px 20px;display:flex;gap:10px;justify-content:flex-end}
@@ -119,8 +119,59 @@ td.rowbtns{white-space:nowrap;width:1%}
 .field input,.field select,.field textarea{padding:9px 10px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:13px;width:100%}
 .field textarea{resize:vertical;line-height:1.45}
 .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--fahrner-red);outline-offset:-1px;border-color:var(--fahrner-red)}
+.donebox{width:18px;height:18px;accent-color:var(--fahrner-red);cursor:pointer;margin:0 6px 0 0;vertical-align:middle;flex:0 0 auto}
+.acard.done .act{opacity:.5;text-decoration:line-through}
+tr.done .action-cell .clamp{opacity:.5;text-decoration:line-through}
+.badge.actchip{background:var(--fahrner-light);color:var(--fahrner-charcoal);border:1px solid var(--fahrner-gray)}
+.checklist{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.citem{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:13.5px;line-height:1.4}
+.citem .clabel{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.citem.done .clabel{opacity:.5;text-decoration:line-through}
+.citem .donebox{margin-top:1px}
+.citem .clabel{cursor:text}
+.citem .clabel:hover{text-decoration:underline dotted;text-underline-offset:2px}
+.citem.done .clabel:hover{text-decoration-line:underline line-through}
+.cedit{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--fahrner-red);border-radius:4px;font-family:var(--font-primary);font-size:13.5px}
+.cedit:focus{outline:2px solid var(--fahrner-red);outline-offset:-1px}
+.citem .cbody{flex:1;min-width:0}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ctag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--fahrner-light);border:1px solid #e2e2e2;color:var(--fahrner-dgray);cursor:pointer;white-space:nowrap}
+.ctag:hover{border-color:var(--fahrner-red);color:var(--fahrner-red)}
+.ctag.empty{background:none;border-style:dashed;color:var(--fahrner-gray)}
+.ctag.late{background:var(--fahrner-red);color:#fff;border-color:var(--fahrner-red);font-weight:600}
+.ctag.late:hover{color:#fff}
+.citem.done .ctag{opacity:.5}
+.ceditrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.cedit.small{flex:1 1 130px;min-width:0;font-size:12.5px}
+.cbtn{border:1px solid var(--fahrner-gray);background:#fff;border-radius:4px;width:32px;height:32px;cursor:pointer;font-size:15px;line-height:1;color:var(--fahrner-dgray);flex:0 0 auto;font-family:var(--font-primary)}
+.cbtn.ok{border-color:var(--fahrner-red);color:var(--fahrner-red);font-weight:700}
+.badge.actchip.late{background:var(--fahrner-red);color:#fff;border-color:var(--fahrner-red)}
+.syntax-hint{font-size:11.5px;color:var(--fahrner-gray);line-height:1.5;margin-top:-2px}
+.addrow{display:flex;gap:8px;margin-top:4px}
+.addrow input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:13px}
+.addrow input:focus{outline:2px solid var(--fahrner-red);outline-offset:-1px;border-color:var(--fahrner-red)}
+.muted-note{font-size:12.5px;color:var(--fahrner-dgray);font-style:italic;margin-bottom:8px}
 .mfoot{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid #ececec;padding-top:16px;flex-wrap:wrap;align-items:center}
 .mfoot .rowinfo{margin-right:auto;font-size:11.5px;color:var(--fahrner-gray)}
+/* Etat de connexion / sauvegarde */
+#syncstate{font-size:11.5px;color:#ccc;white-space:nowrap}
+#savestate{font-size:11.5px;color:var(--fahrner-dgray);margin-right:auto;display:flex;align-items:center;gap:6px}
+#savestate .sdot{width:8px;height:8px;border-radius:50%;background:var(--fahrner-gray);flex:0 0 auto}
+#savestate.pending .sdot{background:#E6A23C}
+#savestate.saving .sdot{background:#E6A23C;animation:pulse 1s infinite}
+#savestate.saved .sdot{background:#4F9D5D}
+#savestate.error{color:var(--fahrner-red);font-weight:600}
+#savestate.error .sdot{background:var(--fahrner-red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+#conflict{display:none;background:#FFF6F5;border:2px solid var(--fahrner-red);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.6;flex-direction:column;gap:8px}
+#conflict .chead{font-weight:700;color:var(--fahrner-red);text-transform:uppercase;letter-spacing:.5px;font-size:12px}
+#conflict ul{margin:0 0 0 18px}
+#conflict li{margin-bottom:3px}
+#conflict .cact{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+#concurrent{display:none;background:#FFF8EC;border:1px solid #E6A23C;border-radius:8px;padding:10px 16px;margin-bottom:14px;font-size:13px;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.5}
+#concurrent b{color:#B36B00}
+#reconnect{display:none;background:#FFF6F5;border:1px solid var(--fahrner-red);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.5}
+#reconnect b{color:var(--fahrner-red)}
 /* Toast */
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--fahrner-charcoal);color:#fff;padding:12px 22px;border-radius:6px;font-size:13px;display:none;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw}
 #toast.err{background:var(--fahrner-red)}
@@ -128,6 +179,56 @@ td.rowbtns{white-space:nowrap;width:1%}
 /* Pending banner (fallback mode) */
 #pending{display:none;background:#FFF6F5;border:1px solid var(--fahrner-red);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;align-items:center;gap:12px;flex-wrap:wrap}
 #pending b{color:var(--fahrner-red)}
+/* ===== Vue consolidee par levier de progres ===== */
+tr.grow>td{background:var(--fahrner-navy);color:#fff;padding:10px 12px;border-bottom:none}
+tr.grow .ghead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+tr.grow .gmain{flex:1;min-width:220px}
+tr.grow .gmeta{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#aebbd0;margin-bottom:3px}
+tr.grow .glev{font-size:13.5px;font-weight:600;line-height:1.35;white-space:pre-line}
+tr.grow .gctx{font-size:12px;color:#cdd6e4;font-style:italic;margin-top:5px;white-space:pre-line;line-height:1.4}
+tr.grow .gright{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.gcom{font-size:11.5px;color:#dbe2ec;margin-top:6px;line-height:1.45;white-space:pre-line;max-height:4.4em;overflow:hidden}
+.gcom b{color:#fff;font-weight:600}
+.gchip{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+.gchip.full{background:#4F9D5D}
+.gchip.late{background:var(--fahrner-red)}
+.gbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:4px;padding:5px 11px;font-family:var(--font-primary);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.gbtn:hover{background:var(--fahrner-red);border-color:var(--fahrner-red)}
+tr.arow>td{border-bottom:1px solid #ececec;background:#fff}
+tr.arow>td:first-child{border-left:3px solid var(--fahrner-red);padding-left:13px}
+tr.arow:hover>td{background:#fdeceb}
+tr.arow.done>td{background:#F7F9F7}
+tr.arow.done .alabel{opacity:.5;text-decoration:line-through}
+.alabel{white-space:pre-line;line-height:1.45}
+td.pil-cell,td.date-cell{white-space:nowrap;font-size:12.5px}
+.cellval{display:inline-block;min-width:56px;padding:2px 5px;border-radius:4px;cursor:pointer;border:1px dashed transparent}
+.cellval:hover{border-color:var(--fahrner-red);color:var(--fahrner-red)}
+.cellval.empty{color:var(--fahrner-gray);font-style:italic}
+.cellval.late{background:var(--fahrner-red);color:#fff;font-weight:600;border-radius:10px;padding:2px 9px}
+.cellval.late:hover{color:#fff;border-color:#fff}
+.cellinp{width:130px;padding:4px 6px;border:1px solid var(--fahrner-red);border-radius:4px;font-family:var(--font-primary);font-size:12.5px}
+.cellinp:focus{outline:2px solid var(--fahrner-red);outline-offset:-1px}
+tr.addr>td{background:#FAFAFA;border-bottom:2px solid #e2e2e2;padding:9px 12px 11px 13px}
+tr.addr .arow-form{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+tr.addr input[type=text],tr.addr input[type=date]{padding:7px 9px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:12.5px}
+tr.addr input.lbl{flex:1 1 280px;min-width:180px}
+tr.addr input.pil{flex:0 1 150px}
+tr.addr input:focus{outline:2px solid var(--fahrner-red);outline-offset:-1px;border-color:var(--fahrner-red)}
+.addhint{font-size:11px;color:var(--fahrner-gray);margin-top:5px}
+/* Blocs levier - mobile */
+.gcard{padding:0;overflow:hidden;border-left:4px solid var(--fahrner-navy)}
+.gcard .ghd{background:var(--fahrner-navy);color:#fff;padding:11px 13px}
+.gcard .gbody{padding:4px 13px 12px}
+.gitem{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #ececec}
+.gitem.last{border-bottom:none}
+.gitem .gtxt{flex:1;min-width:0}
+.gitem .glbl{font-size:13.5px;line-height:1.45;white-space:pre-line}
+.gitem.done .glbl{opacity:.5;text-decoration:line-through}
+.gitem .gsub{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.gaddm{display:flex;flex-direction:column;gap:7px;padding-top:10px;border-top:1px dashed var(--fahrner-gray)}
+.gaddm input{padding:8px 10px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:13px;width:100%}
+.gaddm .gaddrow{display:flex;gap:7px}
+.gaddm .gaddrow input{flex:1;min-width:0}
 /* Help */
 #helpbox{display:none;padding:20px;margin-bottom:14px;font-size:13px;line-height:1.6}
 #helpbox h3{color:var(--fahrner-red);text-transform:uppercase;font-size:13px;margin-bottom:8px}
@@ -175,6 +276,83 @@ footer{text-align:center;padding:10px;font-size:11px;color:var(--fahrner-gray);f
 .mtable select,.mtable input{padding:6px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary);font-size:12px;max-width:170px}
 .mnote{font-size:12px;color:var(--fahrner-dgray);line-height:1.5;background:var(--fahrner-light);padding:10px 12px;border-left:4px solid var(--fahrner-red);border-radius:0 6px 6px 0}
 @media(max-width:820px){.minv{grid-template-columns:1fr}.userbox .who{display:none}}
+#reconnect,#conflict,#concurrent,#pending,#welcome{display:none!important}
+
+
+.nform{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--fahrner-light);padding:14px;border-radius:6px}
+.nform .nchk{grid-column:1/-1;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.nform .nchk input{width:20px;height:20px;accent-color:var(--fahrner-red)}
+.nform .nbtns{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.nhint{font-size:11.5px;color:var(--fahrner-dgray)}
+.psans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px dashed var(--fahrner-red);border-radius:6px;margin-bottom:8px;font-size:13px}
+.psans b{min-width:110px}
+.psans input{flex:1 1 200px;padding:8px;border:1px solid var(--fahrner-gray);border-radius:4px;font-family:var(--font-primary)}
+.st-ok{color:#4F9D5D;font-weight:600}.st-ko{color:var(--fahrner-red);font-weight:600}.st-wait{color:var(--fahrner-dgray)}
+@media(max-width:899px){.nform{grid-template-columns:1fr}}
+/* ===================== v3.1 — adaptation iPhone ===================== */
+header{padding-top:max(14px, env(safe-area-inset-top))}
+.gtog{display:none}
+#filtBtn{display:none}
+.btn.on{background:var(--fahrner-charcoal);color:#fff;border-color:var(--fahrner-charcoal)}
+@media (max-width:899px){
+  html,body{height:auto;min-height:100%}
+  body{overflow:auto;-webkit-text-size-adjust:100%}
+  main{overflow:visible;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:40;padding:10px 12px;padding-top:max(10px, env(safe-area-inset-top));gap:8px;flex-wrap:nowrap}
+  .logo{font-size:15px}.logo small{display:none}
+  header h1{font-size:11px;letter-spacing:.5px;padding-left:9px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .userbox{gap:6px}.userbox .who{display:none}
+  .userbox .role{display:none}
+  .hbtn{padding:7px 9px;font-size:11px}
+  footer{display:none}
+  /* iOS zoome sur tout champ < 16px : on passe à 16px */
+  input,select,textarea,.cellinp,.cedit,.cedit.small{font-size:16px!important}
+  /* Barre d'outils compacte (non collante : l'écran reste aux actions) */
+  .hl,.nl{display:none}
+  #toolbar{padding:8px;gap:6px;margin-bottom:10px}
+  #toolbar #newBtn{order:1;flex:0 0 auto;padding:11px 12px}
+  #toolbar #q{order:2;flex:1 1 calc(100% - 110px);min-width:0;padding:10px}
+  #toolbar #mineBtn,#toolbar #filtBtn,#toolbar #exportBtn,#toolbar #reloadBtn,#toolbar #helpBtn{display:inline-block;order:3;padding:9px 4px;white-space:nowrap;font-size:12.5px}
+  #toolbar #mineBtn,#toolbar #filtBtn{flex:1 1 90px;min-width:0}
+  #toolbar #exportBtn,#toolbar #reloadBtn,#toolbar #helpBtn{flex:0 0 42px}
+  #toolbar #exportBtn .tl{display:none}
+  #toolbar #count{order:4;flex:1 1 100%;text-align:center;font-size:11.5px}
+  #toolbar select,#toolbar #viewBtn{display:none;order:5;flex:1 1 calc(50% - 3px);max-width:none}
+  #toolbar.open select,#toolbar.open #viewBtn{display:block}
+  /* Entête de levier (cartes) */
+  .gcard .gmeta{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#aebbd0;margin-bottom:3px}
+  .gcard .glev{font-size:14.5px;font-weight:600;line-height:1.35}
+  .gcard .gctx{font-size:12px;color:#cdd6e4;font-style:italic;margin-top:5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .gcard.collapsed .gcom{display:none}
+  /* Cibles tactiles ≥ 40 px */
+  .ibtn{width:40px;height:40px;margin-right:6px}
+  .ibtn svg{width:18px;height:18px}
+  .donebox{width:24px;height:24px;margin-right:4px}
+  .cellval{padding:6px 8px;min-height:32px;line-height:20px}
+  .gbtn{padding:9px 12px}
+  /* Blocs levier repliables */
+  .gcard .ghd{cursor:pointer;position:relative;padding-right:34px}
+  .gtog{display:block;position:absolute;right:12px;top:12px;font-size:16px;color:#fff;transition:transform .2s}
+  .gcard.collapsed .gtog{transform:rotate(-90deg)}
+  .gcard.collapsed .gbody{display:none}
+  .gcard .gcom{max-height:3em}
+  .gitem .gsub{gap:8px}
+  .gaddm .btn{padding:12px}
+  /* Fenêtres plein écran, boutons toujours visibles */
+  #overlay,#voverlay,#moverlay{padding:0;align-items:stretch}
+  #modal,#vmodal,#mmodal{border-radius:0;max-width:none;min-height:100%;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+  #modal .mhead,#vmodal .mhead,#mmodal .mhead{border-radius:0;position:sticky;top:0;z-index:2;padding-top:max(14px, env(safe-area-inset-top))}
+  #mclose,#vclose,#mmclose{font-size:30px;padding:0 6px}
+  #modal form{padding:14px 14px 0}
+  .mfoot{position:sticky;bottom:0;background:#fff;margin:0 -14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+  .mfoot .btn{flex:1 1 auto;padding:13px}
+  .mfoot .rowinfo,#savestate{flex:1 1 100%}
+  .vfoot{position:sticky;bottom:0;background:#fff;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+  .vfoot .btn{flex:1;padding:13px}
+  #vbody{padding:14px}
+  #toast{bottom:calc(20px + env(safe-area-inset-bottom));width:92vw;text-align:center}
+  #login,#noaccess{margin:16px auto;padding:22px}
+}
 </style>
 </head>
 <body>
@@ -182,11 +360,11 @@ footer{text-align:center;padding:10px;font-size:11px;color:var(--fahrner-gray);f
   <div class="logo"><span class="f">F</span>AHRNER<small>industries</small></div>
   <h1>Road Map — Opérations</h1>
   <div class="userbox" id="userbox">
-    <span class="livedot" id="livedot" title="Synchronisation temps réel"></span>
+    <span class="dot" id="dot" title="Synchronisation temps réel"></span>
     <span class="who" id="who"></span>
     <span class="role" id="roleBadge"></span>
-    <button class="hbtn" id="membersBtn" style="display:none">Membres</button>
-    <button class="hbtn" id="logoutBtn">Déconnexion</button>
+    <button class="hbtn" id="membersBtn" style="display:none" title="Paramètres">&#9881;<span class="hl"> Paramètres</span></button>
+    <button class="hbtn" id="logoutBtn" title="Déconnexion">&#9211;<span class="hl"> Déconnexion</span></button>
   </div>
 </header>
 <main>
@@ -219,79 +397,83 @@ footer{text-align:center;padding:10px;font-size:11px;color:var(--fahrner-gray);f
   <!-- Aide -->
   <div id="helpbox" class="card">
     <h3>Aide</h3>
-    <p><span class="sq">■</span> <b>Visualiser</b> : œil ou clic sur la ligne. <b>Modifier</b> : stylo (grisé si l'action ne t'est pas attribuée). <b>Créer</b> : « + Nouvelle action ». <b>Trier</b> : clic sur l'entête de colonne.</p>
-    <p><span class="sq">■</span> Les données sont enregistrées en ligne et <b>partagées en temps réel</b> avec tous les membres (point vert en haut = synchronisation active).</p>
-    <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
-    <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — génère un fichier .xlsx à jour (pour TCD, revues, archivage).</p>
-    <p><span class="sq">■</span> <b>iPhone</b> : dans Safari, Partager &gt; « Sur l'écran d'accueil » pour l'utiliser comme une application.</p>
+    <p><span class="sq">■</span> <b>Vue consolidée</b> : les actions sont regroupées sous leur <b>projet / initiative</b> (Site + Département + Projet/Initiative). L'entête de bloc affiche la priorité, l'avancement (fait / total) et les actions en retard. <b>☰ Vue</b> bascule vers la liste à plat.</p>
+    <p><span class="sq">■</span> <b>Pilote et échéances</b> se modifient en cliquant directement dessus. Une échéance dépassée sur une action non terminée s'affiche en rouge. La case à cocher marque l'action terminée.</p>
+    <p><span class="sq">■</span> <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
+    <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
+    <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
+    <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
+    <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — fichier .xlsx au format de la Road Map d'origine (TCD, revues, archivage).</p>
+    <p><span class="sq">■</span> <b>iPhone</b> : ouvre l'adresse dans Safari, puis Partager &gt; « Sur l'écran d'accueil ». Touche l'entête bleu d'un projet pour le déplier ; « Mes actions » n'affiche que tes actions ; « Filtres » donne accès aux filtres et au tri.</p>
   </div>
 
-  <!-- Barre d'outils -->
+  <!-- Toolbar -->
   <div id="toolbar" class="card">
-    <button class="btn btn-red" id="newBtn">+ Nouvelle action</button>
-    <input type="search" id="q" placeholder="Rechercher (action, pilote, levier...)">
+    <button class="btn btn-red" id="newBtn">+ <span class="nl">Nouveau </span>projet</button>
+    <input type="search" id="q" placeholder="Rechercher (action, pilote, projet...)">
+    <button class="btn btn-ghost" id="mineBtn" title="N'afficher que les actions dont je suis pilote">&#128100;<span class="tl"> Mes actions</span></button>
+    <button class="btn btn-ghost" id="filtBtn" title="Filtres et tri">&#9881;<span class="tl"> Filtres</span></button>
     <select id="fSite"><option value="">Site : tous</option></select>
     <select id="fDept"><option value="">Département : tous</option></select>
     <select id="fStatut"><option value="">Statut : tous</option></select>
     <select id="fPrio"><option value="">Priorité : toutes</option></select>
     <select id="fPilote"><option value="">Pilote : tous</option></select>
+    <select id="sortSel">
+      <option value="file">Tri : ordre du fichier</option>
+      <option value="prio">Tri : priorité</option>
+      <option value="date">Tri : échéance la plus proche</option>
+      <option value="late">Tri : retards d'abord</option>
+      <option value="avance">Tri : avancement (le moins avancé)</option>
+      <option value="site">Tri : site</option>
+    </select>
+    <button class="btn btn-ghost" id="viewBtn" title="Basculer entre la vue consolidée par projet et la liste à plat">&#9776; Vue : à plat</button>
     <span id="count"></span>
-    <button class="btn btn-ghost" id="exportBtn" title="Exporter en Excel">&#10515; Excel</button>
+    <button class="btn btn-ghost" id="exportBtn" title="Exporter toute la Road Map en Excel">&#10515;<span class="tl"> Excel</span></button>
     <button class="btn btn-ghost" id="reloadBtn" title="Recharger les données">&#8635;</button>
     <button class="btn btn-ghost" id="helpBtn">?</button>
   </div>
 
-  <!-- Tableau (ordinateur) -->
+  <!-- Desktop table -->
   <div id="tablewrap" class="card">
     <table>
-      <thead><tr>
-        <th></th>
-        <th class="sortable" data-key="priorite">Priorité</th>
-        <th class="sortable" data-key="site">Site</th>
-        <th class="sortable" data-key="departement">Département</th>
-        <th class="sortable" data-key="levier">Levier de progrès</th>
-        <th class="sortable" data-key="action">Actions</th>
-        <th class="sortable" data-key="pilote">Pilote</th>
-        <th class="sortable" data-key="date_initiale">Date initiale</th>
-        <th class="sortable" data-key="date_nouvelle">Date nouvelle</th>
-        <th class="sortable" data-key="statut">Statut</th>
-        <th class="sortable" data-key="commentaires">Commentaires</th>
-      </tr></thead>
+      <thead id="thead"></thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
 
-  <!-- Cartes (téléphone) -->
+  <!-- Mobile cards -->
   <div id="cards"></div>
 </main>
 
-<!-- Fenêtre édition -->
+<!-- Modal édition -->
 <div id="overlay">
   <div id="modal">
     <div class="mhead"><h3 id="mtitle"><span>■</span> Nouvelle action</h3><button type="button" id="mclose">&times;</button></div>
     <form id="aform">
-      <div class="field"><label>Priorité</label><select id="i_priorite"></select></div>
+      <div class="field"><label>Priorité</label><select id="i_prio"></select></div>
       <div class="field"><label>Statut <span class="req">*</span></label><select id="i_statut" required></select></div>
       <div class="field"><label>Site <span class="req">*</span></label><select id="i_site" required></select></div>
-      <div class="field"><label>Département <span class="req">*</span></label><select id="i_departement" required></select></div>
-      <div class="field full"><label>Levier de progrès</label><textarea id="i_levier" rows="2"></textarea></div>
-      <div class="field full"><label>Action <span class="req">*</span></label><textarea id="i_action" rows="3" required></textarea></div>
-      <div class="field"><label>Pilote</label><input id="i_pilote" list="pilotes" autocomplete="off"><datalist id="pilotes"></datalist></div>
-      <div class="field"><label>&nbsp;</label><span id="piloteHint" style="font-size:11.5px;color:var(--fahrner-gray)"></span></div>
-      <div class="field"><label>Date initiale</label><input type="date" id="i_date_initiale"></div>
-      <div class="field"><label>Date nouvelle</label><input type="date" id="i_date_nouvelle"></div>
-      <div class="field full"><label>Commentaires</label><textarea id="i_commentaires" rows="4"></textarea></div>
+      <div class="field"><label>Département <span class="req">*</span></label><select id="i_dept" required></select></div>
+      <div class="field full"><label>Projet / Initiative</label><textarea id="i_levier" rows="2"></textarea></div>
+      <div class="field full"><label>Action <span class="req">*</span></label><textarea id="i_action" rows="4" required></textarea>
+        <div class="syntax-hint"><b>Une fiche = une action.</b> Saisis ici le libellé de l'action ; son pilote et ses échéances se renseignent dans les champs ci-dessous. Pour ajouter d'autres actions au même projet, utilise ensuite la ligne « + Ajouter une action » sous le bloc.</div>
+      </div>
+      <div class="field"><label>Pilote de l'action</label><input id="i_pilote" list="pilotes"></div>
+      <div class="field"><label>&nbsp;</label><span style="font-size:11.5px;color:var(--fahrner-gray)">Format dates : sélecteur du navigateur</span></div>
+      <div class="field"><label>Échéance initiale</label><input type="date" id="i_dinit"></div>
+      <div class="field"><label>Échéance révisée</label><input type="date" id="i_dnouv"></div>
+      <div class="field full"><label>Commentaires</label><textarea id="i_comment" rows="3"></textarea></div>
       <div class="mfoot">
-        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">Supprimer</button>
+        <span id="savestate"><span class="sdot"></span><span id="savetext"></span></span>
         <span class="rowinfo" id="rowinfo"></span>
         <button type="button" class="btn btn-ghost" id="cancelBtn">Annuler</button>
-        <button type="submit" class="btn btn-red" id="saveBtn">Enregistrer</button>
+        <button type="submit" class="btn btn-red" id="saveBtn">Enregistrer et fermer</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Fiche de visualisation -->
+<!-- Fiche de visualisation (lecture seule) -->
 <div id="voverlay">
   <div id="vmodal">
     <div class="mhead"><h3><span>■</span> Détail de l'action</h3><button type="button" id="vclose">&times;</button></div>
@@ -303,67 +485,88 @@ footer{text-align:center;padding:10px;font-size:11px;color:var(--fahrner-gray);f
   </div>
 </div>
 
-<!-- Gestion des membres (admin) -->
+<!-- Paramètres (admin) -->
 <div id="moverlay">
   <div id="mmodal">
-    <div class="mhead"><h3><span>■</span> Membres de la Road Map</h3><button type="button" id="mmclose">&times;</button></div>
+    <div class="mhead"><h3><span>■</span> Paramètres</h3><button type="button" id="mmclose">&times;</button></div>
     <div id="mbody">
-      <h4>Inviter un membre</h4>
+      <h4>1. Adresse email des pilotes</h4>
+      <div class="mnote" style="margin-bottom:12px">Chaque pilote doit avoir un email pour <b>recevoir ses actions</b> et <b>accéder à l'outil</b>. Le nom doit être écrit exactement comme dans la colonne Pilote.</div>
+      <div id="pilotesSansEmail"></div>
       <form class="minv" id="invForm">
         <input type="email" id="invEmail" placeholder="email professionnel" required>
         <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Rocco V.)" autocomplete="off">
         <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select>
-        <button type="submit" class="btn btn-red">Inviter</button>
+        <button type="submit" class="btn btn-red">Ajouter</button>
       </form>
-      <div class="mnote" style="margin-bottom:18px">Le <b>nom pilote</b> doit être écrit exactement comme dans la colonne Pilote des actions : c'est lui qui donne au membre le droit de modifier ses actions. Envoie ensuite au membre l'adresse de cette page : il se connecte avec son email, l'accès est immédiat.</div>
-      <h4>Membres et invitations</h4>
       <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Email</th><th>Nom pilote</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
+
+      <h4 style="margin-top:22px">2. Envoi automatique des emails</h4>
+      <div class="mnote" style="margin-bottom:12px">Quand un pilote est attribué à une action, il reçoit un email avec le sujet, l'action, l'échéance et un <b>bouton de connexion directe</b> qui ouvre son action. Pas d'email quand tu t'attribues une action à toi-même. Envoi via <b>Brevo</b> (gratuit jusqu'à 300 emails/jour).</div>
+      <form id="notifForm" class="nform">
+        <label class="nchk"><input type="checkbox" id="n_actif"> <b>Activer l'envoi des emails aux pilotes</b></label>
+        <div class="field"><label>Adresse d'expédition (validée dans Brevo)</label><input type="email" id="n_from" placeholder="roadmap@fahrner-industries.com"></div>
+        <div class="field"><label>Nom d'expéditeur</label><input id="n_name" placeholder="Road Map Opérations — Fahrner"></div>
+        <div class="field"><label>Clé API Brevo</label><input type="password" id="n_key" autocomplete="off" placeholder="xkeysib-…"><span class="nhint" id="n_keyhint"></span></div>
+        <div class="field"><label>Adresse de l'application</label><input id="n_url" placeholder="https://…/roadmap-fahrner/"></div>
+        <div class="nbtns"><button type="submit" class="btn btn-red">Enregistrer</button><button type="button" class="btn btn-ghost" id="n_test">M'envoyer un email de test</button></div>
+      </form>
+
+      <h4 style="margin-top:22px">3. Derniers emails envoyés</h4>
+      <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Date</th><th>Pilote</th><th>Action</th><th>Résultat</th></tr></thead><tbody id="nlist"></tbody></table></div>
     </div>
   </div>
 </div>
 
+<datalist id="pilotes"></datalist>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v2.2 · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v3.3 — vue consolidée par projet / initiative · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+
 <script>
 /* ===================== Configuration Supabase ===================== */
 var SUPABASE_URL = 'https://narhdfhlvgurohilawfe.supabase.co';
-var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé publique (sécurité assurée par les règles RLS)
+var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé publique : la sécurité est assurée par les règles RLS de la base
 
+/* ===== Application ===== */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit' }
   });
+  /* state.handle reste « vrai » : l'enregistrement automatique de la v1.8 est conservé (écriture en base). */
+  var state = {handle:true, uid:null, profil:null, wb:null, actions:[], listes:{sites:[],depts:[],prios:[],statuts:[]}, editRow:null, dirty:false, channel:null};
 
-  var FIELDS = ['priorite','site','departement','levier','action','pilote','date_initiale','date_nouvelle','statut','commentaires'];
-  var state = { uid:null, profil:null, listes:{site:[],departement:[],priorite:[],statut:[]}, actions:[], editId:null, channel:null };
-
-  /* ===================== Utilitaires ===================== */
-  function escH(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function fdate(iso){ if(!iso) return ''; var p = String(iso).slice(0,10).split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
-  function fdt(ts){ if(!ts) return ''; var d = new Date(ts); return d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
-  function uniq(arr){ return Array.from(new Set(arr.filter(Boolean))).sort(function(a,b){ return a.localeCompare(b,'fr'); }); }
-  var toastTimer;
-  function toast(msg, cls){
-    var t = $('toast'); t.textContent = msg; t.className = cls || ''; t.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, cls === 'err' ? 8000 : 4000);
+  /* ---------- Correspondance base <-> modèle de la v1.8 ---------- */
+  function toLocal(r){
+    return {row:r.id, prio:r.priorite||'', site:r.site||'', dept:r.departement||'', levier:r.levier||'',
+            action:r.action||'', pilote:r.pilote||'', dinit:r.date_initiale ? String(r.date_initiale).slice(0,10) : '',
+            dnouv:r.date_nouvelle ? String(r.date_nouvelle).slice(0,10) : '', statut:r.statut||'', comment:r.commentaires||'',
+            ordre:r.ordre||0, updated_at:r.updated_at, created_at:r.created_at};
   }
+  function nz(v){ v = (v == null) ? '' : String(v).trim(); return v === '' ? null : v; }
+  function toDb(d){
+    return {priorite:nz(d.prio), site:nz(d.site), departement:nz(d.dept), levier:nz(d.levier), action:nz(d.action) || '(à compléter)',
+            pilote:nz(d.pilote), date_initiale:nz(d.dinit), date_nouvelle:nz(d.dnouv), statut:nz(d.statut) || 'Non commencée',
+            commentaires:nz(d.comment)};
+  }
+  function sortActions(){ state.actions.sort(function(a,b){ return (a.ordre - b.ordre) || (a.row - b.row); }); }
+
+  /* ---------- Droits ---------- */
   function isAdmin(){ return !!state.profil && state.profil.role === 'admin'; }
   function canEdit(a){
     if(!state.profil) return false;
     if(state.profil.role === 'admin') return true;
-    return state.profil.role === 'contributeur' && !!state.profil.nom_pilote && a.pilote === state.profil.nom_pilote;
+    return state.profil.role === 'contributeur' && !!state.profil.nom_pilote && !!a && a.pilote === state.profil.nom_pilote;
   }
   function errMsg(e){
     var m = (e && e.message) || String(e);
     if(/row-level security|violates row-level/i.test(m)) return "Droits insuffisants : tu ne peux modifier que les actions dont tu es pilote.";
     if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Connexion internet indisponible.";
-    if(/rate limit/i.test(m)) return "Trop de demandes de code en peu de temps : patiente quelques minutes avant de réessayer.";
+    if(/rate limit/i.test(m)) return "Trop de demandes d'email en peu de temps : patiente avant de réessayer.";
     return m;
   }
 
-  /* ===================== Écrans ===================== */
+  /* ---------- Écrans ---------- */
   function show(screen){
     $('login').style.display = screen === 'login' ? 'block' : 'none';
     $('noaccess').style.display = screen === 'noaccess' ? 'block' : 'none';
@@ -373,87 +576,65 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     if(!app){ $('tablewrap').style.display = 'none'; $('cards').style.display = 'none'; $('helpbox').style.display = 'none'; }
   }
 
-  /* ===================== Authentification ===================== */
+  /* ---------- Connexion (email sans mot de passe) ---------- */
   (function(){
     var h = new URLSearchParams(location.hash.replace(/^#/,''));
     if(h.get('error_description')){
-      setTimeout(function(){
-        $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Le lien de connexion est invalide ou a expiré. Demande un nouveau lien.</span>';
-      }, 50);
+      setTimeout(function(){ $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Le lien de connexion est invalide ou a expiré. Demande un nouvel email.</span>'; }, 50);
       history.replaceState(null, '', location.pathname);
     }
   })();
-
   var otpEmail = null;
   $('loginForm').addEventListener('submit', async function(e){
     e.preventDefault();
-    var email = $('loginEmail').value.trim().toLowerCase();
-    if(!email) return;
-    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Envoi…';
-    $('loginMsg').innerHTML = '';
+    var email = $('loginEmail').value.trim().toLowerCase(); if(!email) return;
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Envoi…'; $('loginMsg').innerHTML = '';
     var res = await sb.auth.signInWithOtp({ email: email, options:{ emailRedirectTo: location.origin + location.pathname } });
     $('loginBtn').disabled = false; $('loginBtn').textContent = 'Recevoir mon email de connexion';
     if(res.error){ $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">'+escH(errMsg(res.error))+'</span>'; return; }
-    otpEmail = email;
-    $('codeEmail').textContent = email;
-    $('loginForm').style.display = 'none';
-    $('codeForm').style.display = 'block';
-    $('otpCode').value = '';
-    $('otpCode').focus();
+    otpEmail = email; $('codeEmail').textContent = email;
+    $('loginForm').style.display = 'none'; $('codeForm').style.display = 'block';
   });
   $('codeForm').addEventListener('submit', async function(e){
     e.preventDefault();
     var code = $('otpCode').value.replace(/\D/g,'');
-    if(code.length < 6){ $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Le code contient au moins 6 chiffres.</span>'; return; }
-    $('otpBtn').disabled = true; $('otpBtn').textContent = 'Vérification…';
-    var r = await sb.auth.verifyOtp({ email: otpEmail, token: code, type: 'email' });
-    $('otpBtn').disabled = false; $('otpBtn').textContent = 'Se connecter';
-    if(r.error){
-      $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Code invalide ou expiré. Vérifie le dernier email reçu, ou demande un nouveau code.</span>';
-      return;
-    }
-    $('loginMsg').innerHTML = '';
-    $('codeForm').style.display = 'none'; $('loginForm').style.display = 'block';
+    if(code.length < 6){ $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Clique sur le lien de l\'email, ou saisis le code s\'il y en a un.</span>'; return; }
+    var r = await sb.auth.verifyOtp({ email: otpEmail, token: code, type:'email' });
+    if(r.error) $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Code invalide ou expiré.</span>';
   });
   $('backEmail').addEventListener('click', function(e){
-    e.preventDefault();
-    $('codeForm').style.display = 'none'; $('loginForm').style.display = 'block'; $('loginMsg').innerHTML = '';
+    e.preventDefault(); $('codeForm').style.display = 'none'; $('loginForm').style.display = 'block'; $('loginMsg').innerHTML = '';
   });
-
   $('logoutBtn').addEventListener('click', async function(){
     if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
     await sb.auth.signOut();
   });
   $('naReload').addEventListener('click', function(){ location.reload(); });
 
-  sb.auth.onAuthStateChange(function(ev, session){
-    setTimeout(function(){ handleSession(session); }, 0); // différé : pas d'appel Supabase dans ce callback
-  });
+  var deepAction = (function(){ var m = /[?&]action=(\d+)/.exec(location.search); return m ? +m[1] : null; })();
+  sb.auth.onAuthStateChange(function(ev, session){ setTimeout(function(){ handleSession(session); }, 0); });
 
   async function handleSession(session){
     if(!session){
-      state.uid = null; state.profil = null;
+      state.uid = null; state.profil = null; state.wb = null;
       if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
-      show('login');
-      return;
+      show('login'); return;
     }
     if(state.uid === session.user.id && state.profil) return;
     state.uid = session.user.id;
-    if(location.hash.indexOf('access_token') !== -1) history.replaceState(null, '', location.pathname);
+    if(location.hash.indexOf('access_token') !== -1) history.replaceState(null, '', location.pathname + location.search);
     $('who').textContent = session.user.email;
     var p = null;
     for(var i = 0; i < 3 && !p; i++){
       var r = await sb.from('profils').select('*').eq('id', session.user.id).maybeSingle();
-      p = r.data;
-      if(!p) await new Promise(function(ok){ setTimeout(ok, 600); });
+      p = r.data; if(!p) await new Promise(function(ok){ setTimeout(ok, 600); });
     }
     state.profil = p;
     if(!p || p.role === 'aucun'){
       $('naEmail').textContent = session.user.email;
       $('roleBadge').textContent = 'sans accès'; $('roleBadge').className = 'role contrib';
       $('membersBtn').style.display = 'none';
-      show('noaccess');
-      return;
+      show('noaccess'); return;
     }
     $('roleBadge').textContent = p.role === 'admin' ? 'Admin' : 'Contributeur';
     $('roleBadge').className = 'role' + (p.role === 'admin' ? '' : ' contrib');
@@ -461,92 +642,89 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     show('app');
     await loadAll();
     subscribeRealtime();
+    if(deepAction){
+      var cible = deepAction; deepAction = null;
+      if(location.search) history.replaceState(null, '', location.pathname);
+      var a0 = state.actions.find(function(x){ return x.row === cible; });
+      if(a0){
+        openView(cible);
+        toast(canEdit(a0) ? 'Ton action est ouverte : coche-la, ou touche le stylo pour la mettre à jour.' : 'Action ouverte en lecture.', 'ok');
+      } else toast("Cette action n'existe plus.", 'err');
+    }
   }
 
-  /* ===================== Données ===================== */
+  /* ---------- Chargement ---------- */
   async function loadAll(){
     var r1 = await sb.from('listes').select('type,valeur,ordre').order('type').order('ordre');
     var r2 = await sb.from('actions').select('*').order('ordre', {ascending:true});
-    if(r1.error || r2.error){ toast('Erreur de chargement : ' + errMsg(r1.error || r2.error), 'err'); return; }
-    state.listes = {site:[],departement:[],priorite:[],statut:[]};
-    r1.data.forEach(function(l){ if(state.listes[l.type]) state.listes[l.type].push(l.valeur); });
-    state.actions = r2.data;
-    buildFilters(); buildFormLists(); render();
+    if(r1.error || r2.error){ toast('Erreur de chargement : ' + errMsg(r1.error || r2.error), 'err'); return false; }
+    var L = {sites:[],depts:[],prios:[],statuts:[]}, map = {site:'sites', departement:'depts', priorite:'prios', statut:'statuts'};
+    r1.data.forEach(function(l){ if(map[l.type]) L[map[l.type]].push(l.valeur); });
+    state.listes = L;
+    state.actions = r2.data.map(toLocal); sortActions();
+    state.wb = true;
+    refreshUI();
+    return true;
   }
-  $('reloadBtn').addEventListener('click', async function(){ await loadAll(); toast('Données rechargées.', 'ok'); });
+  function refreshUI(){
+    var keepForm = ($('overlay').style.display === 'flex') ? formData() : null;
+    buildFilters(); buildFormLists(); render();
+    if(keepForm) setFormSoft(keepForm);
+    if(viewRow && $('voverlay').style.display === 'flex' && !ficheEdit) renderFiche(viewRow);
+  }
+  $('reloadBtn').addEventListener('click', async function(){ if(await loadAll()) toast('Données rechargées.', 'ok'); });
 
+  /* Ne pas redessiner pendant une saisie en ligne (ajout d'action, cellule) : on attend la sortie du champ */
+  var refreshPending = false;
+  function typingInline(){
+    var ae = document.activeElement;
+    return !!cellEditing || !!ficheEdit || !!(ae && ae.id && /^(ga_|addAct)/.test(ae.id));
+  }
+  function safeRefresh(){ if(typingInline()){ refreshPending = true; return; } refreshPending = false; refreshUI(); }
+  document.addEventListener('focusout', function(){ setTimeout(function(){ if(refreshPending && !typingInline()) safeRefresh(); }, 250); });
+
+  /* ---------- Temps réel : les modifications des autres membres arrivent seules ---------- */
   function subscribeRealtime(){
     if(state.channel) sb.removeChannel(state.channel);
     state.channel = sb.channel('roadmap-actions')
       .on('postgres_changes', {event:'*', schema:'public', table:'actions'}, function(payload){
         if(payload.eventType === 'DELETE'){
-          state.actions = state.actions.filter(function(a){ return a.id !== payload.old.id; });
+          state.actions = state.actions.filter(function(a){ return a.row !== payload.old.id; });
         } else {
-          var n = payload.new, i = state.actions.findIndex(function(a){ return a.id === n.id; });
-          if(i >= 0) state.actions[i] = n; else state.actions.push(n);
-          if(state.editId === n.id && $('overlay').style.display === 'flex' && n.updated_by !== state.uid)
-            toast("Attention : cette action vient d'être modifiée par un autre utilisateur.", 'err');
+          var n = toLocal(payload.new), i = state.actions.findIndex(function(a){ return a.row === n.row; });
+          if(i >= 0){
+            if(state.actions[i].updated_at === n.updated_at) return;   // écho de ma propre écriture
+            state.actions[i] = n;
+            if(state.editRow === n.row && $('overlay').style.display === 'flex' && payload.new.updated_by !== state.uid)
+              toast("Attention : cette action vient d'être modifiée par un autre membre.", 'err');
+          } else state.actions.push(n);
+          sortActions();
         }
-        buildFilters(); render();
+        safeRefresh();
       })
-      .subscribe(function(status){ $('livedot').classList.toggle('on', status === 'SUBSCRIBED'); });
+      .subscribe(function(status){ $('dot').classList.toggle('ok', status === 'SUBSCRIBED'); });
   }
 
-  /* ===================== Filtres & tri ===================== */
+  /* ---------- Filtres ---------- */
+  function uniq(arr){ return Array.from(new Set(arr.filter(Boolean))).sort(); }
+  function buildFilters(){
+    fill($('fSite'), uniq(state.listes.sites.concat(state.actions.map(function(a){return a.site;}))), 'Site : tous');
+    fill($('fDept'), uniq(state.listes.depts.concat(state.actions.map(function(a){return a.dept;}))), 'Département : tous');
+    fill($('fStatut'), uniq(state.listes.statuts.concat(state.actions.map(function(a){return a.statut;}))), 'Statut : tous');
+    fill($('fPrio'), uniq(state.listes.prios.concat(state.actions.map(function(a){return a.prio;}))), 'Priorité : toutes');
+    fill($('fPilote'), uniq(state.actions.map(function(a){ return a.pilote; })), 'Pilote : tous');
+  }
   function fill(sel, opts, label){
     var cur = sel.value;
-    sel.innerHTML = '<option value="">'+label+'</option>' + opts.map(function(o){ return '<option value="'+escH(o)+'">'+escH(o)+'</option>'; }).join('');
+    sel.innerHTML = '<option value="">'+label+'</option>' + opts.map(function(o){ return '<option>'+escH(o)+'</option>'; }).join('');
     sel.value = cur;
   }
-  function col(k){ return state.actions.map(function(a){ return a[k]; }); }
-  function buildFilters(){
-    fill($('fSite'), uniq(state.listes.site.concat(col('site'))), 'Site : tous');
-    fill($('fDept'), uniq(state.listes.departement.concat(col('departement'))), 'Département : tous');
-    fill($('fStatut'), uniq(state.listes.statut.concat(col('statut'))), 'Statut : tous');
-    fill($('fPrio'), uniq(state.listes.priorite.concat(col('priorite'))), 'Priorité : toutes');
-    fill($('fPilote'), uniq(col('pilote')), 'Pilote : tous');
-  }
-  ['q','fSite','fDept','fStatut','fPrio','fPilote'].forEach(function(id){ $(id).addEventListener('input', render); });
-
-  var sortState = {key:null, dir:1};
-  function applySort(list){
-    var k = sortState.key; if(!k) return list;
-    var dir = sortState.dir;
-    return list.slice().sort(function(x,y){
-      var a = String(k === 'date_nouvelle' ? (x.date_nouvelle || x.date_initiale || '') : (x[k] || '')).toLowerCase();
-      var b = String(k === 'date_nouvelle' ? (y.date_nouvelle || y.date_initiale || '') : (y[k] || '')).toLowerCase();
-      if(a === '' && b !== '') return 1;
-      if(b === '' && a !== '') return -1;
-      return a.localeCompare(b, 'fr') * dir;
-    });
-  }
-  document.querySelectorAll('th.sortable').forEach(function(th){
-    th.addEventListener('click', function(){
-      var k = th.getAttribute('data-key');
-      if(sortState.key === k) sortState.dir = -sortState.dir; else { sortState.key = k; sortState.dir = 1; }
-      document.querySelectorAll('th.sortable').forEach(function(t){
-        t.classList.remove('asc','desc');
-        if(t.getAttribute('data-key') === sortState.key) t.classList.add(sortState.dir === 1 ? 'asc' : 'desc');
-      });
-      render();
-    });
+  ['q','fSite','fDept','fStatut','fPrio','fPilote'].forEach(function(id){
+    $(id).addEventListener('input', render);
   });
 
-  function visibleActions(){
-    var q = $('q').value.toLowerCase();
-    var f = {site:$('fSite').value, departement:$('fDept').value, statut:$('fStatut').value, priorite:$('fPrio').value, pilote:$('fPilote').value};
-    var list = state.actions.slice().sort(function(a,b){ return (a.ordre||0) - (b.ordre||0); }).filter(function(a){
-      for(var k in f){ if(f[k] && a[k] !== f[k]) return false; }
-      if(q){
-        var blob = [a.action,a.pilote,a.levier,a.commentaires,a.site,a.departement].join(' ').toLowerCase();
-        if(blob.indexOf(q) === -1) return false;
-      }
-      return true;
-    });
-    return applySort(list);
-  }
-
-  /* ===================== Rendu ===================== */
+  function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fdate(iso){ if(!iso) return ''; var p = iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
   function prioBadge(p){
     if(!p) return '';
     var cls = p.indexOf('1') === 0 ? 'b-haute' : p.indexOf('2') === 0 ? 'b-moyenne' : 'b-basse';
@@ -557,152 +735,924 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var cls = /^non/i.test(s) ? 's-nc' : /^encours|^en cours/i.test(s) ? 's-ec' : /^termin/i.test(s) ? 's-te' : 's-an';
     return '<span class="badge '+cls+'">'+escH(s)+'</span>';
   }
+  function isDone(s){ return /^termin/i.test(s || ''); }
+  function doneBox(a){
+    return '<input type="checkbox" class="donebox" data-done="'+a.row+'"'+(isDone(a.statut) ? ' checked' : '')
+      + ' title="Marquer l\'action terminée" aria-label="Marquer l\'action terminée">';
+  }
+  /* ---------- Checklist multi-actions (stockée dans la cellule Action) ----------
+     Format d'une ligne : [x] Libellé 👤Pilote ⏳2026-03-31
+     Les deux marqueurs sont facultatifs et toujours en fin de ligne (échéance en dernier). */
+  var MK_P = '\uD83D\uDC64', MK_D = '\u23F3';
+  var RX_DUE = new RegExp('\\s*' + MK_D + '\\s*(\\d{4}-\\d{2}-\\d{2})\\s*$');
+  function parseMeta(raw){
+    var s = String(raw == null ? '' : raw), due = '', pil = '';
+    var md = s.match(RX_DUE);
+    if(md){ due = md[1]; s = s.slice(0, md.index); }
+    var i = s.lastIndexOf(MK_P);
+    if(i !== -1){ pil = s.slice(i + MK_P.length).trim(); s = s.slice(0, i); }
+    return {label: s.trim(), pilote: pil, due: due};
+  }
+  function buildLabel(label, pilote, due){
+    var s = String(label == null ? '' : label).replace(/[\r\n]+/g,' ').trim();
+    pilote = String(pilote == null ? '' : pilote).replace(/[\r\n]+/g,' ').trim();
+    due = String(due == null ? '' : due).trim();
+    if(pilote) s += ' ' + MK_P + pilote;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(due)) s += ' ' + MK_D + due;
+    return s;
+  }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function isLate(it){ return !it.done && !!it.due && it.due < todayISO(); }
+  function parseChecklist(text){
+    var lines = String(text == null ? '' : text).split('\n');
+    var items = [], desc = [];
+    lines.forEach(function(ln, idx){
+      var m = ln.match(/^\s*\[\s*([xX]?)\s*\]\s?(.*)$/);
+      if(m){
+        var meta = parseMeta(m[2]);
+        items.push({idx:idx, done: m[1].toLowerCase() === 'x', label: meta.label, pilote: meta.pilote, due: meta.due});
+      }
+      else desc.push(ln);
+    });
+    return {lines:lines, items:items, desc:desc.join('\n').replace(/\s+$/,'')};
+  }
+  function lateCount(items){
+    var n = 0; items.forEach(function(it){ if(isLate(it)) n++; }); return n;
+  }
+  function deriveStatut(current, actionText){
+    var p = parseChecklist(actionText);
+    if(!p.items.length) return current;            // pas de checklist : on ne touche pas au statut
+    var done = 0; p.items.forEach(function(i){ if(i.done) done++; });
+    if(done === p.items.length) return 'Terminée'; // toutes cochées
+    if(done > 0) return 'Encours';                 // partiel
+    return current;                                // aucune cochée : ne pas rétrograder un statut manuel
+  }
+  function fullData(a){
+    return {prio:a.prio, site:a.site, dept:a.dept, levier:a.levier, action:a.action,
+            pilote:a.pilote, dinit:a.dinit, dnouv:a.dnouv, statut:a.statut, comment:a.comment};
+  }
+  function cleanActionText(text){
+    return String(text == null ? '' : text)
+      .replace(/^\s*\[\s*[xX]\s*\]\s?/gm, '\u2713 ')
+      .replace(/^\s*\[\s*\]\s?/gm, '\u2610 ')
+      .replace(new RegExp(MK_D + '(\\d{4})-(\\d{2})-(\\d{2})', 'g'), function(_, y, mo, d){ return '\u00b7 ' + d + '/' + mo + '/' + y; })
+      .replace(new RegExp(MK_P, 'g'), '\u00b7 ');
+  }
+  function actionChip(a){
+    var p = parseChecklist(a.action);
+    if(!p.items.length) return '';
+    var d = 0; p.items.forEach(function(i){ if(i.done) d++; });
+    var late = lateCount(p.items);
+    return '<span class="badge actchip'+(late ? ' late' : '')+'" title="'
+      + d+' action(s) faite(s) sur '+p.items.length+(late ? ' \u2014 '+late+' en retard' : '')+'">'
+      + d+'/'+p.items.length+(late ? ' \u26a0 '+late : '')+'</span>';
+  }
+
+  function visibleActions(){
+    var q = $('q').value.toLowerCase();
+    var fs = $('fSite').value, fd = $('fDept').value, fst = $('fStatut').value, fp = $('fPrio').value, fpi = $('fPilote').value;
+    var list = state.actions.filter(function(a){
+      if(fs && a.site !== fs) return false;
+      if(fd && a.dept !== fd) return false;
+      if(fst && a.statut !== fst) return false;
+      if(fp && a.prio !== fp) return false;
+      if(fpi && a.pilote !== fpi) return false;
+      if(mineOnly && (!state.profil || !state.profil.nom_pilote || a.pilote !== state.profil.nom_pilote)) return false;
+      if(q){
+        var blob = [a.action,a.pilote,a.levier,a.comment,a.site,a.dept].join(' ').toLowerCase();
+        if(blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    return (viewMode === 'flat') ? applySort(list) : list;   // vue consolidée : ordre du fichier dans chaque bloc
+  }
+
+  /* ---------- Tri ----------
+     - vue consolidee : le tri porte sur les blocs « levier de progres »
+     - vue a plat     : tri classique par colonne (clic sur l'entete) */
+  var sortState = {key:null, dir:1};
+  var mineOnly = false, openGroups = {};
+  $('mineBtn').addEventListener('click', function(){
+    if(!mineOnly && !(state.profil && state.profil.nom_pilote)){ toast("Ton nom pilote n'est pas renseigné (bouton Membres).", 'err'); return; }
+    mineOnly = !mineOnly; this.classList.toggle('on', mineOnly); render();
+  });
+  $('filtBtn').addEventListener('click', function(){ $('toolbar').classList.toggle('open'); this.classList.toggle('on'); });
+  var groupSort = 'file';
+  var viewMode  = 'group';
+  var pendingFocus = null;
+
+  function applySort(list){
+    var k = sortState.key;
+    if(!k) return list;
+    var dir = sortState.dir;
+    return list.slice().sort(function(x,y){
+      var a = String(k === 'dnouv' ? (x.dnouv || x.dinit || '') : (x[k] || '')).toLowerCase();
+      var b = String(k === 'dnouv' ? (y.dnouv || y.dinit || '') : (y[k] || '')).toLowerCase();
+      if(a === '' && b !== '') return 1;
+      if(b === '' && a !== '') return -1;
+      return a.localeCompare(b, 'fr') * dir;
+    });
+  }
+  function updateSortMarks(){
+    document.querySelectorAll('th.sortable').forEach(function(th){
+      th.classList.remove('asc','desc');
+      if(th.getAttribute('data-key') === sortState.key)
+        th.classList.add(sortState.dir === 1 ? 'asc' : 'desc');
+    });
+  }
+  var thead = $('thead');
+  if(thead) thead.addEventListener('click', function(e){
+    var th = e.target.closest ? e.target.closest('th.sortable') : null;
+    if(!th) return;
+    var k = th.getAttribute('data-key');
+    if(sortState.key === k) sortState.dir = -sortState.dir;
+    else { sortState.key = k; sortState.dir = 1; }
+    render();
+  });
+  $('sortSel').addEventListener('change', function(){
+    var v = $('sortSel').value;
+    groupSort = v;
+    var map = {file:null, prio:'prio', site:'site', date:'dnouv', late:'dnouv', avance:'statut'};
+    sortState.key = map[v] || null;
+    sortState.dir = 1;
+    render();
+  });
+  if($('viewBtn')) $('viewBtn').addEventListener('click', function(){
+    viewMode = (viewMode === 'group') ? 'flat' : 'group';
+    render();
+  });
+
+  /* ---------- Consolidation : une ligne Excel = une action, groupee par levier ----------
+     Cle de regroupement : Site + Departement + Levier de progres.
+     Les cellules « Actions » heritees qui contiennent plusieurs [ ] restent supportees :
+     chacune de leurs lignes devient un item affichable. */
+  function normKey(s){ return String(s == null ? '' : s).replace(/\s+/g,' ').trim().toLowerCase(); }
+  function gkey(a){ return normKey(a.site) + '\u00a7' + normKey(a.dept) + '\u00a7' + normKey(a.levier); }
+
+  function rowItems(a){
+    var p = parseChecklist(a.action);
+    if(p.items.length){
+      return p.items.map(function(it){
+        return {row:a.row, idx:it.idx, multi:(p.items.length > 1),
+                label:it.label, desc:p.desc,
+                pilote:(it.pilote || a.pilote), inlinePilote:it.pilote,
+                dinit:a.dinit, dnouv:a.dnouv,
+                due:(it.due || a.dnouv || a.dinit), inlineDue:it.due,
+                done:it.done, statut:a.statut, comment:a.comment, prio:a.prio};
+      });
+    }
+    return [{row:a.row, idx:-1, multi:false,
+             label:String(a.action == null ? '' : a.action).trim(), desc:'',
+             pilote:a.pilote, inlinePilote:'',
+             dinit:a.dinit, dnouv:a.dnouv, due:(a.dnouv || a.dinit), inlineDue:'',
+             done:isDone(a.statut), statut:a.statut, comment:a.comment, prio:a.prio}];
+  }
+  function itemLate(it){ return !it.done && !!it.due && it.due < todayISO(); }
+  function totalItems(){
+    var n = 0;
+    state.actions.forEach(function(a){ n += rowItems(a).length; });
+    return n;
+  }
+
+  function buildGroups(list){
+    var map = {}, out = [];
+    list.forEach(function(a){
+      var k = gkey(a), g = map[k];
+      if(!g){
+        g = map[k] = {key:k, site:a.site, dept:a.dept, levier:a.levier, rows:[], items:[], ctx:[]};
+        out.push(g);
+      }
+      g.rows.push(a);
+      rowItems(a).forEach(function(it){
+        g.items.push(it);
+        if(it.desc && g.ctx.indexOf(it.desc) === -1) g.ctx.push(it.desc);
+      });
+    });
+    out.forEach(function(g){
+      var prios = g.rows.map(function(r){ return r.prio; }).filter(Boolean).sort();
+      g.prio  = prios.length ? prios[0] : '';
+      g.total = g.items.length;
+      g.done  = g.items.filter(function(i){ return i.done; }).length;
+      g.late  = g.items.filter(itemLate).length;
+      var dues = g.items.filter(function(i){ return !i.done && i.due; }).map(function(i){ return i.due; }).sort();
+      g.next  = dues.length ? dues[0] : '';
+      g.pct   = g.total ? (g.done / g.total) : 0;
+      /* Commentaire recopie a l'identique sur toutes les lignes du levier :
+         on le remonte une seule fois dans l'entete du bloc. */
+      var c0 = String(g.rows[0].comment || '').trim();
+      g.commonComment = (c0 && g.rows.every(function(r){ return String(r.comment || '').trim() === c0; })) ? c0 : '';
+    });
+    return out;
+  }
+  function pad(n, w){ var s = String(n); while(s.length < w) s = '0' + s; return s; }
+  function sortGroups(gs){
+    var f = {
+      prio:   function(g){ return (g.prio || '9') + '|' + normKey(g.levier); },
+      site:   function(g){ return normKey(g.site) + '|' + normKey(g.dept) + '|' + normKey(g.levier); },
+      date:   function(g){ return (g.next || '9999-99-99') + '|' + normKey(g.levier); },
+      late:   function(g){ return pad(999 - Math.min(999, g.late), 3) + '|' + (g.next || '9999-99-99'); },
+      avance: function(g){ return pad(Math.round(g.pct * 1000), 4) + '|' + (g.prio || '9'); }
+    }[groupSort];
+    if(!f) return gs;
+    return gs.slice().sort(function(a, b){ return f(a).localeCompare(f(b), 'fr'); });
+  }
+
+  /* ---------- Rendu ---------- */
   var ICON_EYE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var ICON_PEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
-  function btns(a){
-    var ok = canEdit(a);
-    return '<button type="button" class="ibtn" data-view="'+a.id+'" title="Visualiser">'+ICON_EYE+'</button>'
-         + '<button type="button" class="ibtn'+(ok?'':' locked')+'" data-edit="'+a.id+'" title="'+(ok?'Modifier':'Modification réservée au pilote ou à l\'admin')+'">'+ICON_PEN+'</button>';
+  var ICON_BIN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+  function btns(row, withDel){
+    return '<button type="button" class="ibtn" data-view="' + row + '" title="Visualiser la fiche">' + ICON_EYE + '</button>'
+         + '<button type="button" class="ibtn" data-edit="' + row + '" title="Modifier tous les champs">' + ICON_PEN + '</button>'
+         + (withDel && isAdmin() ? '<button type="button" class="ibtn" data-del="' + row + '" title="Supprimer cette action">' + ICON_BIN + '</button>' : '');
   }
+  function itemBox(it){
+    return '<input type="checkbox" class="donebox" data-item-toggle="' + it.row + '" data-line="' + it.idx + '"'
+      + (it.done ? ' checked' : '') + ' title="Marquer cette action terminée" aria-label="Marquer cette action terminée">';
+  }
+  function cellSpan(row, field, val, cls, mobile){
+    var vide = mobile ? (field === 'pilote' ? 'pilote' : 'échéance') : '—';
+    var txt = val ? ((field === 'pilote') ? val : fdate(val)) : vide;
+    return '<span class="cellval ' + (val ? '' : 'empty ') + (cls || '') + '" data-cell="' + field + '" data-crow="' + row + '"'
+      + ' title="Cliquer pour modifier — enregistrement immédiat">' + escH(txt) + '</span>';
+  }
+  function groupChips(g){
+    var s = '';
+    if(g.prio) s += prioBadge(g.prio) + ' ';
+    s += '<span class="gchip' + (g.total && g.done === g.total ? ' full' : '') + '" title="Actions terminées sur le total du projet">'
+       + g.done + ' / ' + g.total + ' fait</span>';
+    if(g.late) s += ' <span class="gchip late" title="Actions non terminées dont l\'échéance est dépassée">⚠ ' + g.late + ' en retard</span>';
+    else if(g.next) s += ' <span class="gchip" title="Prochaine échéance du projet">⏳ ' + fdate(g.next) + '</span>';
+    return s;
+  }
+  function addFormHtml(gi, mobile){
+    if(mobile){
+      return '<div class="gaddm">'
+        + '<input type="text" id="ga_lbl_' + gi + '" placeholder="Nouvelle action à réaliser…" autocomplete="off">'
+        + '<div class="gaddrow"><input type="text" id="ga_pil_' + gi + '" list="pilotes" placeholder="Pilote" autocomplete="off">'
+        + '<input type="date" id="ga_due_' + gi + '" title="Échéance initiale"></div>'
+        + '<button type="button" class="btn btn-red" data-add-act-g="' + gi + '">+ Ajouter au projet</button>'
+        + '<div class="addhint">Crée une nouvelle action (priorité, site, département et projet repris du bloc — statut « Non commencée »).</div>'
+        + '</div>';
+    }
+    return '<div class="arow-form">'
+      + '<input type="text" class="lbl" id="ga_lbl_' + gi + '" placeholder="+ Ajouter une action à ce projet…" autocomplete="off">'
+      + '<input type="text" class="pil" id="ga_pil_' + gi + '" list="pilotes" placeholder="Pilote" autocomplete="off">'
+      + '<input type="date" id="ga_due_' + gi + '" title="Échéance initiale">'
+      + '<button type="button" class="btn btn-red" data-add-act-g="' + gi + '">Ajouter</button></div>'
+      + '<div class="addhint">Crée une <b>nouvelle action</b> — priorité, site, département et projet repris du bloc, statut « Non commencée ».</div>';
+  }
+
   function render(){
-    if(!state.profil || state.profil.role === 'aucun') return;
     var list = visibleActions();
-    $('count').textContent = list.length + ' / ' + state.actions.length + ' actions';
     var isMobile = window.innerWidth < 900;
+    if($('viewBtn')) $('viewBtn').innerHTML = (viewMode === 'group') ? '&#9776; Vue : à plat' : '&#9776; Vue : par projet';
     $('tablewrap').style.display = isMobile ? 'none' : 'block';
     $('cards').style.display = isMobile ? 'flex' : 'none';
+    if(viewMode === 'group') renderGrouped(list, isMobile);
+    else renderFlat(list, isMobile);
+    restoreAddFocus();
+  }
+
+  function renderGrouped(list, isMobile){
+    var groups = sortGroups(buildGroups(list));
+    state.renderedGroups = groups;
+    var shown = groups.reduce(function(n, g){ return n + g.total; }, 0);
+    var late  = groups.reduce(function(n, g){ return n + g.late; }, 0);
+    $('count').textContent = groups.length + ' projet(s) · ' + shown + ' / ' + totalItems() + ' actions'
+      + (late ? ' · ' + late + ' en retard' : '');
     if(isMobile){
-      $('cards').innerHTML = list.map(function(a){
-        return '<div class="card acard" data-row="'+a.id+'">'
-          + '<div class="top">'+prioBadge(a.priorite)+statutBadge(a.statut)+'<span class="meta">'+escH(a.site)+' · '+escH(a.departement)+'</span><span style="margin-left:auto">'+btns(a)+'</span></div>'
-          + '<div class="act clamp">'+escH(a.action)+'</div>'
-          + '<div class="sub">'
-          + (a.levier ? '<b>Levier :</b> '+escH(a.levier)+'<br>' : '')
-          + (a.pilote ? '<b>Pilote :</b> '+escH(a.pilote)+' · ' : '')
-          + (a.date_initiale || a.date_nouvelle ? '<b>Échéance :</b> '+fdate(a.date_nouvelle || a.date_initiale) : '')
+      $('cards').innerHTML = groups.map(function(g, gi){
+        var isOpen = openGroups[g.key] || !!$('q').value.trim() || mineOnly || groups.length <= 3;
+        return '<div class="card gcard' + (isOpen ? '' : ' collapsed') + '">'
+          + '<div class="ghd" data-gtoggle="' + escH(g.key) + '"><span class="gtog">&#9662;</span>'
+            + '<div class="gmeta">' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
+            + '<div class="glev">' + escH(g.levier || '(projet non renseigné)') + '</div>'
+            + (g.ctx.length ? '<div class="gctx">' + escH(g.ctx.join('\n')) + '</div>' : '')
+            + (g.commonComment ? '<div class="gcom"><b>Commentaire :</b> ' + escH(g.commonComment) + '</div>' : '')
+            + '<div class="gsub" style="margin-top:8px">' + groupChips(g) + '</div>'
+          + '</div>'
+          + '<div class="gbody">'
+          + g.items.map(function(it){
+              var op = it.dnouv ? 'dnouv' : 'dinit';
+              return '<div class="gitem' + (it.done ? ' done' : '') + '" data-row="' + it.row + '">'
+                + itemBox(it)
+                + '<div class="gtxt">'
+                  + '<div class="glbl">' + escH(it.label || '(action sans libellé)') + '</div>'
+                  + '<div class="gsub" data-noview="1">'
+                    + '👤 ' + cellSpan(it.row, 'pilote', it.pilote, '', true)
+                    + ' ⏳ ' + cellSpan(it.row, op, it.dnouv || it.dinit, itemLate(it) ? 'late' : '', true)
+                    + ' ' + statutBadge(it.statut)
+                    + ' <span style="margin-left:auto">' + btns(it.row, true) + '</span>'
+                  + '</div>'
+                  + (it.comment && !g.commonComment ? '<div class="sub" style="margin-top:5px;color:var(--fahrner-dgray);font-size:12px"><div class="clamp">' + escH(it.comment) + '</div></div>' : '')
+                + '</div></div>';
+            }).join('')
+          + addFormHtml(gi, true)
           + '</div></div>';
       }).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--fahrner-gray)">Aucune action</div>';
-    } else {
-      $('tbody').innerHTML = list.map(function(a){
-        return '<tr data-row="'+a.id+'">'
-          + '<td class="rowbtns">'+btns(a)+'</td>'
-          + '<td>'+prioBadge(a.priorite)+'</td><td>'+escH(a.site)+'</td><td>'+escH(a.departement)+'</td>'
-          + '<td class="levier-cell"><div class="clamp">'+escH(a.levier)+'</div></td>'
-          + '<td class="action-cell"><div class="clamp">'+escH(a.action)+'</div></td>'
-          + '<td>'+escH(a.pilote)+'</td><td>'+fdate(a.date_initiale)+'</td><td>'+fdate(a.date_nouvelle)+'</td>'
-          + '<td>'+statutBadge(a.statut)+'</td>'
-          + '<td class="comment-cell"><div class="clamp">'+escH(a.commentaires)+'</div></td></tr>';
-      }).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--fahrner-gray);padding:24px">Aucune action</td></tr>';
+      return;
+    }
+    $('thead').innerHTML = '<tr>'
+      + '<th style="width:1%"></th><th>Action</th><th style="width:1%">Pilote</th>'
+      + '<th style="width:1%">Éch. initiale</th><th style="width:1%">Éch. révisée</th>'
+      + '<th style="width:1%">Statut</th><th>Commentaire</th><th style="width:1%"></th></tr>';
+    var html = '';
+    groups.forEach(function(g, gi){
+      html += '<tr class="grow"><td colspan="8"><div class="ghead">'
+        + '<div class="gmain">'
+          + '<div class="gmeta">' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
+          + '<div class="glev">' + escH(g.levier || '(projet non renseigné)') + '</div>'
+          + (g.ctx.length ? '<div class="gctx">' + escH(g.ctx.join('\n')) + '</div>' : '')
+          + (g.commonComment ? '<div class="gcom"><b>Commentaire :</b> ' + escH(g.commonComment) + '</div>' : '')
+        + '</div>'
+        + '<div class="gright">' + groupChips(g)
+        + ' <button type="button" class="gbtn" data-add-open="' + gi + '">+ Action</button></div>'
+        + '</div></td></tr>';
+      g.items.forEach(function(it){
+        var lateInit = itemLate(it) && !it.dnouv, lateNouv = itemLate(it) && !!it.dnouv;
+        html += '<tr class="arow' + (it.done ? ' done' : '') + '" data-row="' + it.row + '">'
+          + '<td>' + itemBox(it) + '</td>'
+          + '<td class="action-cell"><div class="alabel">' + escH(it.label || '(action sans libellé)') + '</div></td>'
+          + '<td class="pil-cell" data-noview="1">' + cellSpan(it.row, 'pilote', it.pilote) + '</td>'
+          + '<td class="date-cell" data-noview="1">' + cellSpan(it.row, 'dinit', it.dinit, lateInit ? 'late' : '') + '</td>'
+          + '<td class="date-cell" data-noview="1">' + cellSpan(it.row, 'dnouv', it.dnouv, lateNouv ? 'late' : '') + '</td>'
+          + '<td style="white-space:nowrap">' + statutBadge(it.statut) + '</td>'
+          + '<td class="comment-cell"><div class="clamp">' + escH(g.commonComment ? '' : it.comment) + '</div></td>'
+          + '<td class="rowbtns" data-noview="1">' + btns(it.row, true) + '</td></tr>';
+      });
+      html += '<tr class="addr"><td colspan="8" data-noview="1">' + addFormHtml(gi, false) + '</td></tr>';
+    });
+    $('tbody').innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:var(--fahrner-gray);padding:24px">Aucune action</td></tr>';
+  }
+
+  function renderFlat(list, isMobile){
+    state.renderedGroups = null;
+    $('count').textContent = list.length + ' / ' + state.actions.length + ' lignes';
+    if(isMobile){
+      $('cards').innerHTML = list.map(function(a){
+        return '<div class="card acard' + (isDone(a.statut) ? ' done' : '') + '" data-row="' + a.row + '">'
+          + '<div class="top">' + doneBox(a) + prioBadge(a.prio) + statutBadge(a.statut) + actionChip(a)
+          + '<span class="meta">' + escH(a.site) + ' · ' + escH(a.dept) + '</span>'
+          + '<span style="margin-left:auto" data-noview="1">' + btns(a.row, true) + '</span></div>'
+          + '<div class="act clamp">' + escH(cleanActionText(a.action)) + '</div>'
+          + '<div class="sub">'
+          + (a.levier ? '<b>Projet :</b> ' + escH(a.levier) + '<br>' : '')
+          + (a.pilote ? '<b>Pilote :</b> ' + escH(a.pilote) + ' · ' : '')
+          + (a.dinit || a.dnouv ? '<b>Échéance :</b> ' + escH(fdate(a.dnouv || a.dinit)) : '')
+          + '</div></div>';
+      }).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--fahrner-gray)">Aucune action</div>';
+      return;
+    }
+    $('thead').innerHTML = '<tr>'
+      + '<th></th>'
+      + '<th class="sortable" data-key="prio">Priorité</th>'
+      + '<th class="sortable" data-key="site">Site</th>'
+      + '<th class="sortable" data-key="dept">Département</th>'
+      + '<th class="sortable" data-key="levier">Projet / Initiative</th>'
+      + '<th class="sortable" data-key="action">Actions</th>'
+      + '<th class="sortable" data-key="pilote">Pilote</th>'
+      + '<th class="sortable" data-key="dinit">Date initiale</th>'
+      + '<th class="sortable" data-key="dnouv">Date nouvelle</th>'
+      + '<th class="sortable" data-key="statut">Statut</th>'
+      + '<th class="sortable" data-key="comment">Commentaires</th></tr>';
+    updateSortMarks();
+    $('tbody').innerHTML = list.map(function(a){
+      return '<tr class="' + (isDone(a.statut) ? 'done' : '') + '" data-row="' + a.row + '">'
+        + '<td class="rowbtns" data-noview="1">' + btns(a.row, true) + '</td>'
+        + '<td>' + prioBadge(a.prio) + '</td><td>' + escH(a.site) + '</td><td>' + escH(a.dept) + '</td>'
+        + '<td class="levier-cell"><div class="clamp">' + escH(a.levier) + '</div></td>'
+        + '<td class="action-cell">' + (actionChip(a) ? '<span style="float:right;margin-left:6px">' + actionChip(a) + '</span>' : '')
+        + '<div class="clamp">' + escH(cleanActionText(a.action)) + '</div></td>'
+        + '<td>' + escH(a.pilote) + '</td><td>' + fdate(a.dinit) + '</td><td>' + fdate(a.dnouv) + '</td>'
+        + '<td style="white-space:nowrap">' + doneBox(a) + statutBadge(a.statut) + '</td>'
+        + '<td class="comment-cell"><div class="clamp">' + escH(a.comment) + '</div></td></tr>';
+    }).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--fahrner-gray);padding:24px">Aucune action</td></tr>';
+  }
+
+  /* ---------- Ajout d'une action au levier ---------- */
+  function groupOf(gi){ return (state.renderedGroups && state.renderedGroups[gi]) || null; }
+  function focusGroupAdd(gi){
+    var el = $('ga_lbl_' + gi);
+    if(el){ el.scrollIntoView({block:'nearest'}); el.focus(); }
+  }
+  function restoreAddFocus(){
+    if(!pendingFocus || !state.renderedGroups) return;
+    var k = pendingFocus; pendingFocus = null;
+    for(var i = 0; i < state.renderedGroups.length; i++){
+      if(state.renderedGroups[i].key === k){ focusGroupAdd(i); return; }
     }
   }
-  window.addEventListener('resize', function(){ render(); });
-
-  function findA(id){ return state.actions.find(function(x){ return x.id === id; }); }
-  document.addEventListener('click', function(e){
-    if($('overlay').style.display === 'flex' || $('moverlay').style.display === 'flex') return;
-    var ed = e.target.closest('[data-edit]');
-    if(ed){
-      var a = findA(+ed.getAttribute('data-edit'));
-      if(a && !canEdit(a)){ toast("Modification réservée au pilote de l'action (" + (a.pilote || 'non attribuée') + ") ou à l'admin.", 'err'); return; }
-      closeView(); openModal(+ed.getAttribute('data-edit')); return;
+  async function addToGroup(gi){
+    var g = groupOf(gi); if(!g) return;
+    var lbl = $('ga_lbl_' + gi), pil = $('ga_pil_' + gi), due = $('ga_due_' + gi);
+    var label = lbl ? lbl.value.trim() : '';
+    if(!label){ if(lbl) lbl.focus(); toast('Saisis d\'abord le libellé de l\'action.', 'err'); return; }
+    await createActionRow(g, label, pil ? pil.value.trim() : '', due ? due.value : '');
+  }
+  async function createActionRow(g, label, pilote, due){
+    var data = {
+      prio:   g.prio || '',
+      site:   g.site || '',
+      dept:   g.dept || '',
+      levier: g.levier || '',
+      action: '[ ] ' + String(label).replace(/[\r\n]+/g, ' ').trim(),
+      pilote: String(pilote || '').trim(),
+      dinit:  /^\d{4}-\d{2}-\d{2}$/.test(due || '') ? due : '',
+      dnouv:  '',
+      statut: 'Non commencée',
+      comment:''
+    };
+    if(!data.site || !data.dept){
+      toast('Site et département sont obligatoires — utilise « + Nouveau projet ».', 'err');
+      return;
     }
+    pendingFocus = g.key;
+    try{
+      var r = await persist(null, data);
+      if(viewRow && $('voverlay').style.display === 'flex') renderFiche(viewRow);
+      toast('✓ Action ajoutée au projet'
+        + '', 'ok');
+    }catch(err){
+      pendingFocus = null;
+      toast('Échec : ' + err.message + '', 'err');
+    }
+  }
+
+  /* ---------- Suppression d'une action (admin) ---------- */
+  async function deleteRow(rowNum){
+    var a = state.actions.find(function(x){ return x.row === rowNum; });
+    if(!a) return;
+    var p = parseChecklist(a.action);
+    var lbl = (p.items.length ? p.items.map(function(i){ return i.label; }).join(' / ') : a.action) || '';
+    if(p.items.length > 1 && !confirm('Cette fiche contient ' + p.items.length + ' actions.\nElles seront TOUTES supprimées.\n\nContinuer ?')) return;
+    if(!confirm('Supprimer définitivement cette action de la Road Map ?\n\n« ' + lbl.slice(0, 140) + ' »')) return;
+    var data = {prio:'', site:'', dept:'', levier:'', action:'', pilote:'', dinit:'', dnouv:'', statut:'', comment:''};
+    try{
+      await persist(rowNum, data);
+      if(viewRow === rowNum) closeView();
+      toast('Action supprimée.', 'ok');
+    }catch(err){
+      toast('Échec : ' + err.message + '', 'err');
+    }
+  }
+
+  /* ---------- Edition rapide d'une cellule (pilote / échéances) ---------- */
+  var cellEditing = null;
+  function beginCellEdit(span){
+    if(cellEditing) return;
+    var row = +span.getAttribute('data-crow'), field = span.getAttribute('data-cell');
+    var a = state.actions.find(function(x){ return x.row === row; });
+    if(!a) return;
+    var isDate = (field !== 'pilote');
+    var inp = document.createElement('input');
+    inp.type = isDate ? 'date' : 'text';
+    inp.className = 'cellinp';
+    if(!isDate) inp.setAttribute('list', 'pilotes');
+    inp.value = a[field] || '';
+    cellEditing = {row:row, field:field, span:span, inp:inp, before:(a[field] || '')};
+    span.parentNode.replaceChild(inp, span);
+    inp.focus();
+    if(!isDate && inp.select) inp.select();
+    inp.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter'){ ev.preventDefault(); commitCellEdit(); }
+      else if(ev.key === 'Escape'){ ev.preventDefault(); cancelCellEdit(); }
+    });
+    inp.addEventListener('blur', function(){ setTimeout(commitCellEdit, 60); });
+  }
+  function cancelCellEdit(){
+    if(!cellEditing) return;
+    var c = cellEditing; cellEditing = null;
+    if(c.inp.parentNode) c.inp.parentNode.replaceChild(c.span, c.inp);
+  }
+  async function commitCellEdit(){
+    if(!cellEditing) return;
+    var c = cellEditing;
+    var v = String(c.inp.value || '').trim();
+    if(v === c.before){ cancelCellEdit(); return; }
+    cellEditing = null;
+    var a = state.actions.find(function(x){ return x.row === c.row; });
+    if(!a){ return; }
+    var data = fullData(a);
+    data[c.field] = v;
+    data = migrateInlineMeta(a, data);
+    try{
+      await persist(c.row, data);
+      if(viewRow && $('voverlay').style.display === 'flex') renderFiche(viewRow);
+      toast('✓ ' + ({pilote:'Pilote', dinit:'Échéance initiale', dnouv:'Échéance révisée'}[c.field] || 'Champ')
+        + ' mis à jour' + '', 'ok');
+    }catch(err){
+      toast('Échec : ' + err.message + '', 'err');
+      render();
+    }
+  }
+  /* Cellule « Actions » héritée portant un pilote/une échéance en marqueur 👤 / ⏳ :
+     à la première écriture, on remonte l'information dans les colonnes H et I. */
+  function migrateInlineMeta(a, data){
+    var p = parseChecklist(a.action);
+    if(p.items.length !== 1) return data;
+    var it = p.items[0];
+    if(!it.pilote && !it.due) return data;
+    var lines = String(a.action || '').split('\n');
+    var m = (lines[it.idx] != null) ? lines[it.idx].match(/^(\s*\[\s*[xX]?\s*\]\s?)([\s\S]*)$/) : null;
+    if(!m) return data;
+    lines[it.idx] = m[1] + it.label;
+    data.action = lines.join('\n');
+    if(!data.pilote && it.pilote) data.pilote = it.pilote;
+    if(!data.dinit && it.due)    data.dinit  = it.due;
+    return data;
+  }
+
+  window.addEventListener('resize', function(){ if(state.wb) render(); });
+  document.addEventListener('click', function(e){
+    if($('overlay').style.display === 'flex') return;
+    if(!e.target.closest) return;
+    var gt = e.target.closest('[data-gtoggle]');
+    if(gt && !e.target.closest('button,input,[data-cell]')){
+      var gk = gt.getAttribute('data-gtoggle');
+      var card = gt.closest('.gcard');
+      openGroups[gk] = card ? card.classList.contains('collapsed') : !openGroups[gk];
+      if(card) card.classList.toggle('collapsed');
+      return;
+    }
+    var ce = e.target.closest('[data-cell]');
+    if(ce){ beginCellEdit(ce); return; }
+    var ag = e.target.closest('[data-add-act-g]');
+    if(ag){ addToGroup(+ag.getAttribute('data-add-act-g')); return; }
+    var ao = e.target.closest('[data-add-open]');
+    if(ao){ focusGroupAdd(+ao.getAttribute('data-add-open')); return; }
+    var itg = e.target.closest('[data-item-toggle]');
+    if(itg){ toggleAction(+itg.getAttribute('data-item-toggle'), +itg.getAttribute('data-line'), itg); return; }
+    var dl = e.target.closest('[data-del]');
+    if(dl){ deleteRow(+dl.getAttribute('data-del')); return; }
+    var at = e.target.closest('[data-act-toggle]');
+    if(at){ toggleAction(+at.getAttribute('data-act-toggle'), +at.getAttribute('data-line'), at); return; }
+    var aedit = e.target.closest('[data-act-edit]');
+    if(aedit){ beginEditAction(+aedit.getAttribute('data-act-edit'), +aedit.getAttribute('data-line')); return; }
+    var aa = e.target.closest('[data-add-act]');
+    if(aa){
+      var inp = $('addActInp'), ap = $('addActPil'), ad = $('addActDue');
+      addAction(+aa.getAttribute('data-add-act'), inp ? inp.value : '', ap ? ap.value : '', ad ? ad.value : '');
+      return;
+    }
+    var dn = e.target.closest('[data-done]');
+    if(dn){ toggleDone(+dn.getAttribute('data-done'), dn.checked, dn); return; }
+    var ed = e.target.closest('[data-edit]');
+    if(ed){ closeView(); openModal(+ed.getAttribute('data-edit')); return; }
     var vw = e.target.closest('[data-view]');
     if(vw){ openView(+vw.getAttribute('data-view')); return; }
+    if(e.target.closest('[data-noview]')) return;
     var el = e.target.closest('[data-row]');
     if(el && $('voverlay').style.display !== 'flex') openView(+el.getAttribute('data-row'));
   });
+  document.addEventListener('keydown', function(e){
+    if(!e.target || !e.target.id) return;
+    var m = /^ga_(lbl|pil|due)_(\d+)$/.exec(e.target.id);
+    if(m && e.key === 'Enter'){ e.preventDefault(); addToGroup(+m[2]); }
+  });
 
-  /* ===================== Fiche de visualisation ===================== */
-  var viewId = null;
-  function openView(id){
-    var a = findA(id); if(!a) return;
-    viewId = id;
+  /* ---------- Case à cocher « Terminée » (pilotage rapide) ---------- */
+  async function toggleDone(rowNum, makeDone, box){
+    var a = state.actions.find(function(x){ return x.row === rowNum; });
+    if(!a){ render(); return; }
+    if(box) box.disabled = true;
+    var p = parseChecklist(a.action);
+    var newAction = a.action;
+    if(p.items.length){
+      var lines = String(a.action || '').split('\n');
+      p.items.forEach(function(it){
+        lines[it.idx] = lines[it.idx].replace(/\[\s*[xX]?\s*\]/, makeDone ? '[x]' : '[ ]');
+      });
+      newAction = lines.join('\n');
+    }
+    var data = fullData(a);
+    data.action = newAction;
+    data.statut = makeDone ? 'Terminée' : 'Encours';
+    try{
+      await persist(rowNum, data);
+      toast(
+        (makeDone ? '✓ Ticket marqué terminé' : '↩ Ticket rouvert (En cours)')
+        + (p.items.length ? ' — toutes les actions ' + (makeDone ? 'cochées' : 'décochées') : '')
+        + '',
+        'ok'
+      );
+    }catch(err){
+      toast('Échec : ' + err.message + '', 'err');
+      render();
+    }
+  }
+
+  /* ---------- Fiche de visualisation (lecture seule) ---------- */
+  var viewRow = null;
+  var ficheEdit = null;
+  function renderFiche(rowNum){
+    var a = state.actions.find(function(x){ return x.row === rowNum; });
+    if(!a){ closeView(); return; }
+    viewRow = rowNum;
     function item(label, val, cls){
       return '<div class="vitem '+(cls||'')+'"><div class="vlabel">'+label+'</div><div class="vval">'+(val ? escH(val) : '<span style="color:var(--fahrner-gray)">—</span>')+'</div></div>';
     }
+    var p = parseChecklist(a.action);
+    var done = 0; p.items.forEach(function(i){ if(i.done) done++; });
+    var late = lateCount(p.items);
+    var progress = p.items.length ? ' · '+done+' / '+p.items.length+' fait' : '';
+    if(late) progress += ' · ' + late + ' en retard';
+    var checklist;
+    if(p.items.length){
+      checklist = '<div class="checklist">' + p.items.map(function(it){
+        if(ficheEdit && ficheEdit.row === a.row && ficheEdit.idx === it.idx){
+          return '<div class="citem editing">'
+            + '<input type="checkbox" class="donebox" disabled'+(it.done ? ' checked' : '')+'>'
+            + '<div class="cbody">'
+            + '<input type="text" id="actEditInp" class="cedit" value="'+escH(it.label)+'" placeholder="Libellé de l\'action">'
+            + '<div class="ceditrow">'
+            + '<input type="text" id="actEditPil" class="cedit small" list="pilotes" placeholder="Pilote" autocomplete="off" value="'+escH(it.pilote)+'">'
+            + '<input type="date" id="actEditDue" class="cedit small" value="'+escH(it.due)+'">'
+            + '<button type="button" class="cbtn ok" data-act-commit="1" title="Valider">&#10003;</button>'
+            + '<button type="button" class="cbtn" data-act-cancel="1" title="Annuler">&times;</button>'
+            + '</div></div></div>';
+        }
+        return '<div class="citem'+(it.done ? ' done' : '')+'">'
+          + '<input type="checkbox" class="donebox" data-act-toggle="'+a.row+'" data-line="'+it.idx+'"'+(it.done ? ' checked' : '')+'>'
+          + '<div class="cbody">'
+          + '<span class="clabel" data-act-edit="'+a.row+'" data-line="'+it.idx+'" title="Cliquer pour modifier">'+escH(it.label || '(action sans libellé)')+'</span>'
+          + '<div class="cmeta">'
+          + '<span class="ctag'+(it.pilote ? '' : ' empty')+'" data-act-edit="'+a.row+'" data-line="'+it.idx+'" title="Pilote de cette action">'+MK_P+' '+escH(it.pilote || 'pilote')+'</span>'
+          + '<span class="ctag'+(it.due ? (isLate(it) ? ' late' : '') : ' empty')+'" data-act-edit="'+a.row+'" data-line="'+it.idx+'" title="Échéance de cette action">'+MK_D+' '+(it.due ? escH(fdate(it.due)) : 'échéance')+'</span>'
+          + '</div></div></div>';
+      }).join('') + '</div>';
+    } else {
+      checklist = '<div class="muted-note">Cette action n\'a pas de sous-liste : son avancement est donné par le <b>Statut</b>.</div>';
+    }
+    var addBox = '<div class="muted-note" style="margin-top:10px">Ajouter une action <b>à ce projet</b> — une nouvelle action sera créée.</div>'
+      + '<div class="addrow">'
+      + '<input type="text" id="addActInp" placeholder="Nouvelle action à réaliser…" autocomplete="off"></div>'
+      + '<div class="ceditrow">'
+      + '<input type="text" id="addActPil" class="cedit small" list="pilotes" placeholder="Pilote (facultatif)" autocomplete="off">'
+      + '<input type="date" id="addActDue" class="cedit small" title="Échéance initiale (facultatif)">'
+      + '<button type="button" class="btn btn-ghost" data-add-act="'+a.row+'">Ajouter au projet</button></div>';
     $('vbody').innerHTML =
-        '<div class="vitem"><div class="vlabel">Priorité / Statut</div><div class="vval">'+prioBadge(a.priorite)+' '+statutBadge(a.statut)+'</div></div>'
-      + item('Site / Département', (a.site||'') + ' — ' + (a.departement||''))
-      + item('Levier de progrès', a.levier, 'full')
-      + item('Action', a.action, 'full accent')
+        '<div class="vitem"><div class="vlabel">Priorité / Statut</div><div class="vval">'+prioBadge(a.prio)+' '+statutBadge(a.statut)+'</div></div>'
+      + item('Site / Département', a.site + ' — ' + a.dept)
+      + item('Projet / Initiative', a.levier, 'full')
+      + (p.desc ? item('Contexte', p.desc, 'full') : '')
+      + '<div class="vitem full accent"><div class="vlabel">Action'+progress+'</div><div class="vval">'+checklist+addBox+'</div></div>'
       + item('Pilote', a.pilote)
-      + item('Échéances', (a.date_initiale ? 'Initiale : '+fdate(a.date_initiale) : '') + (a.date_initiale && a.date_nouvelle ? '\n' : '') + (a.date_nouvelle ? 'Nouvelle : '+fdate(a.date_nouvelle) : ''))
-      + item('Commentaires', a.commentaires, 'full')
-      + '<div class="vmeta">Créée le '+fdt(a.created_at)+' · Dernière modification le '+fdt(a.updated_at)+'</div>';
-    $('veditBtn').style.display = canEdit(a) ? 'inline-block' : 'none';
+      + item('Échéances', (a.dinit ? 'Initiale : '+fdate(a.dinit) : '') + (a.dinit && a.dnouv ? '\n' : '') + (a.dnouv ? 'Révisée : '+fdate(a.dnouv) : ''))
+      + item('Commentaires', a.comment, 'full');
     $('voverlay').style.display = 'flex';
+    if(ficheEdit){ var ei = $('actEditInp'); if(ei){ ei.focus(); ei.select(); } }
+  }
+  function openView(rowNum){ renderFiche(rowNum); }
+
+  /* ---------- Cocher / ajouter une action dans la fiche (sans la fermer) ---------- */
+  async function toggleAction(rowNum, lineIdx, box){
+    var a = state.actions.find(function(x){ return x.row === rowNum; });
+    if(!a){ return; }
+    var data = fullData(a);
+    if(lineIdx < 0){
+      /* Ligne sans marqueur : la colonne Statut porte l'information */
+      data.statut = isDone(a.statut) ? 'Encours' : 'Terminée';
+    } else {
+      var lines = String(a.action || '').split('\n');
+      var ln = lines[lineIdx]; if(ln == null) return;
+      var mm = ln.match(/\[\s*([xX]?)\s*\]/);
+      if(!mm) return;
+      var nowDone = mm[1].toLowerCase() === 'x';
+      lines[lineIdx] = ln.replace(/\[\s*[xX]?\s*\]/, nowDone ? '[ ]' : '[x]');
+      data.action = lines.join('\n');
+      data.statut = deriveStatut(a.statut, data.action);
+      if(!nowDone && data.statut !== 'Terminée' && parseChecklist(data.action).items.length === 1) data.statut = 'Terminée';
+      if(nowDone && parseChecklist(data.action).items.length === 1) data.statut = 'Encours';
+    }
+    if(box) box.disabled = true;
+    try{
+      await persist(rowNum, data);
+      if($('voverlay').style.display === 'flex' && viewRow) renderFiche(viewRow);
+      toast('✓ Action mise à jour' + '', 'ok');
+    }catch(err){
+      toast('Échec : ' + err.message + '', 'err');
+      if($('voverlay').style.display === 'flex' && viewRow) renderFiche(viewRow);
+      else render();
+    }
+  }
+  async function addAction(rowNum, label, pilote, due){
+    label = String(label || '').trim(); if(!label) return;
+    var a = state.actions.find(function(x){ return x.row === rowNum; });
+    if(!a) return;
+    await createActionRow({key:gkey(a), site:a.site, dept:a.dept, levier:a.levier, prio:a.prio}, label, pilote, due);
+    var inp = $('addActInp'); if(inp){ inp.value = ''; inp.focus(); }
+    var ap = $('addActPil'); if(ap) ap.value = '';
+    var ad = $('addActDue'); if(ad) ad.value = '';
+  }
+  function beginEditAction(rowNum, lineIdx){
+    ficheEdit = {row:rowNum, idx:lineIdx};
+    renderFiche(rowNum);
+  }
+  function cancelActionEdit(){
+    ficheEdit = null;
+    if(viewRow) renderFiche(viewRow);
+  }
+  function commitActionEdit(){
+    if(!ficheEdit) return;
+    var inp = $('actEditInp'), pil = $('actEditPil'), due = $('actEditDue');
+    var fe = ficheEdit;
+    if(!inp){ ficheEdit = null; return; }
+    saveActionLabel(fe.row, fe.idx, inp.value, pil ? pil.value : '', due ? due.value : '');
+  }
+  async function saveActionLabel(rowNum, lineIdx, newLabel, newPilote, newDue){
+    var a = state.actions.find(function(x){ return x.row === rowNum; });
+    if(!a){ ficheEdit = null; return; }
+    var lines = String(a.action || '').split('\n');
+    var ln = lines[lineIdx];
+    var m = (ln != null) ? ln.match(/^(\s*\[\s*[xX]?\s*\]\s?)([\s\S]*)$/) : null;
+    ficheEdit = null;
+    if(!m){ renderFiche(rowNum); return; }            // ligne non cochable : on ne touche à rien
+    lines[lineIdx] = m[1] + buildLabel(newLabel, newPilote, newDue);  // marqueur [x]/[ ] conservé
+    var data = fullData(a); data.action = lines.join('\n');  // statut inchangé : renommer ne ferme rien
+    try{
+      await persist(rowNum, data);
+      renderFiche(rowNum);
+      toast('✓ Action modifiée'+'', 'ok');
+    }catch(err){
+      toast('Échec : '+err.message+'', 'err');
+      renderFiche(rowNum);
+    }
   }
   function closeView(){ $('voverlay').style.display = 'none'; }
   $('vclose').addEventListener('click', closeView);
   $('vcloseBtn').addEventListener('click', closeView);
-  $('veditBtn').addEventListener('click', function(){ var id = viewId; closeView(); if(id) openModal(id); });
+  $('veditBtn').addEventListener('click', function(){ var r = viewRow; closeView(); if(r) openModal(r); });
   $('voverlay').addEventListener('mousedown', function(e){ if(e.target === $('voverlay')) closeView(); });
 
-  /* ===================== Formulaire ===================== */
+  /* ---------- Formulaire ---------- */
+  function buildFormLists(){
+    var L = state.listes;
+    selOpts($('i_prio'), [''].concat(L.prios.length ? L.prios : ['1-Haute','2-Moyenne','3-Basse']));
+    selOpts($('i_site'), [''].concat(L.sites));
+    selOpts($('i_dept'), [''].concat(L.depts));
+    selOpts($('i_statut'), L.statuts.length ? L.statuts : ['Non commencée','Encours','Terminée','Annulée']);
+    var pil = state.actions.map(function(a){ return a.pilote; });
+    state.actions.forEach(function(a){
+      parseChecklist(a.action).items.forEach(function(it){ if(it.pilote) pil.push(it.pilote); });
+    });
+    $('pilotes').innerHTML = uniq(pil).map(function(p){ return '<option value="'+escH(p)+'">'; }).join('');
+  }
   function selOpts(sel, opts){
     sel.innerHTML = opts.map(function(o){ return '<option value="'+escH(o)+'">'+(o === '' ? '—' : escH(o))+'</option>'; }).join('');
   }
-  function buildFormLists(){
-    var L = state.listes;
-    selOpts($('i_priorite'), [''].concat(L.priorite));
-    selOpts($('i_site'), [''].concat(L.site));
-    selOpts($('i_departement'), [''].concat(L.departement));
-    selOpts($('i_statut'), L.statut.length ? L.statut : ['Non commencée','Encours','Terminée','Annulée']);
-    $('pilotes').innerHTML = uniq(col('pilote')).map(function(p){ return '<option value="'+escH(p)+'">'; }).join('');
-  }
+
+  /* Protection anti-perte de saisie : instantané à l'ouverture + brouillon en continu */
+  var openSnapshot = null, draft = null;
   function formData(){
-    var d = {};
-    FIELDS.forEach(function(f){ var v = $('i_'+f).value; d[f] = (typeof v === 'string' ? v.trim() : v) || null; });
-    return d;
+    return {
+      prio:$('i_prio').value, site:$('i_site').value, dept:$('i_dept').value,
+      levier:$('i_levier').value, action:$('i_action').value,
+      pilote:$('i_pilote').value, dinit:$('i_dinit').value, dnouv:$('i_dnouv').value,
+      statut:$('i_statut').value, comment:$('i_comment').value
+    };
   }
   function setForm(d){
-    FIELDS.forEach(function(f){ $('i_'+f).value = (d && d[f]) ? String(d[f]).slice(0, f.indexOf('date') === 0 ? 10 : undefined) : ''; });
-    if(!$('i_statut').value) $('i_statut').value = 'Non commencée';
+    $('i_prio').value = d.prio || ''; $('i_site').value = d.site || ''; $('i_dept').value = d.dept || '';
+    $('i_levier').value = d.levier || ''; $('i_action').value = d.action || ''; $('i_pilote').value = d.pilote || '';
+    $('i_dinit').value = d.dinit || ''; $('i_dnouv').value = d.dnouv || '';
+    $('i_statut').value = d.statut || 'Non commencée'; $('i_comment').value = d.comment || '';
   }
-  var openSnapshot = null, draft = null, editOrig = null;
+  /* Restauration non destructive : n'ecrit que les champs reellement differents et
+     preserve le curseur, pour ne pas perturber une frappe en cours. */
+  function setFormSoft(d){
+    var ae = document.activeElement, sel = null;
+    try{ if(ae && ('selectionStart' in ae) && ae.selectionStart !== null) sel = [ae.selectionStart, ae.selectionEnd]; }catch(e){}
+    ['prio','site','dept','levier','action','pilote','dinit','dnouv','statut','comment'].forEach(function(k){
+      var el = $('i_' + k), v = d[k] || '';
+      if(el && el.value !== v) el.value = v;
+    });
+    if(ae && document.contains(ae)){
+      try{ ae.focus(); if(sel && ae.setSelectionRange) ae.setSelectionRange(sel[0], sel[1]); }catch(e){}
+    }
+  }
   function isDirtyForm(){ return openSnapshot !== null && JSON.stringify(formData()) !== openSnapshot; }
 
   $('newBtn').addEventListener('click', function(){ openModal(null); });
-  function openModal(id){
-    state.editId = id;
-    var a = id ? findA(id) : null;
-    editOrig = a ? Object.assign({}, a) : null;
-    $('mtitle').innerHTML = id ? '<span>■</span> Modifier l\'action' : '<span>■</span> Nouvelle action';
-    $('rowinfo').textContent = a ? 'Modifiée le ' + fdt(a.updated_at) : '';
+  function openModal(rowNum){
+    state.editRow = rowNum;
+    var a = rowNum ? state.actions.find(function(x){ return x.row === rowNum; }) : null;
+    $('mtitle').innerHTML = rowNum ? '<span>■</span> Modifier l\'action' : '<span>■</span> Nouveau projet / nouvelle action';
+    $('rowinfo').textContent = rowNum ? 'Action n° ' + rowNum : '';
     setForm(a || {});
-    // Contributeur : il reste pilote de ses actions (sinon il perdrait le droit de les modifier)
-    var contrib = !isAdmin();
-    if(contrib && !a) $('i_pilote').value = state.profil.nom_pilote || '';
-    $('i_pilote').readOnly = contrib;
-    $('piloteHint').textContent = contrib ? "Seul l'admin peut réattribuer le pilote." : 'Doit correspondre au nom pilote du membre.';
-    $('deleteBtn').style.display = (a && isAdmin()) ? 'inline-block' : 'none';
     openSnapshot = JSON.stringify(formData());
-    if(!id && draft){ setForm(draft); if(contrib) $('i_pilote').value = state.profil.nom_pilote || ''; toast('Brouillon restauré : ta saisie précédente a été récupérée.', 'ok'); }
+    if(!rowNum && draft){
+      setForm(draft);
+      toast('Brouillon restauré : ta saisie précédente a été récupérée.', 'ok');
+    }
+    clearTimeout(autoTimer); autoQueued = false; autoCreated = false;
+    setSaveState('', autoSaveEnabled()
+      ? 'Enregistrement automatique en ligne'
+      : 'Enregistrement manuel (fichier non connecté en écriture)');
     $('overlay').style.display = 'flex';
     if(window.innerWidth >= 900) $('i_action').focus();
   }
-  function hideModal(){ $('overlay').style.display = 'none'; openSnapshot = null; state.editId = null; }
-  function closeModal(force){
+  async function closeModal(force){
+    clearTimeout(autoTimer);
+    if(!force && autoSaveEnabled() && isDirtyForm() && formReady()){
+      await runAutoSave(true);       // derniere chance : on ecrit avant de fermer, sans report
+      $('overlay').style.display = 'none';
+      openSnapshot = null;
+      return;
+    }
     if(!force && isDirtyForm()){
-      var msg = state.editId === null
+      var msg = state.editRow === null
         ? 'Fermer la fenêtre ?\nTa saisie sera conservée en brouillon et restaurée à la prochaine ouverture de « + Nouvelle action ».'
         : 'Des modifications non enregistrées seront perdues.\nFermer quand même ?';
       if(!confirm(msg)) return;
     }
-    hideModal();
+    $('overlay').style.display = 'none';
+    openSnapshot = null;
+  }
+  /* ---------- Enregistrement automatique du formulaire ---------- */
+  var autoTimer = null, autoQueued = false, autoRunning = false, autoCreated = false;
+  var AUTOSAVE_MS = 4000;   // frappe : ecriture differee — limite le nombre d'ecritures concurrentes
+  function setSaveState(cls, txt){
+    var el = $('savestate'); if(!el) return;
+    el.className = cls || '';
+    if($('savetext')) $('savetext').textContent = txt || '';
+  }
+  function trimmedFormData(){
+    var d = formData();
+    d.levier = d.levier.trim(); d.action = d.action.trim();
+    d.pilote = d.pilote.trim(); d.comment = d.comment.trim();
+    return d;
+  }
+  function formReady(){
+    return !!($('i_action').value.trim() && $('i_site').value && $('i_dept').value && $('i_statut').value);
+  }
+  function autoSaveEnabled(){ return !!state.handle; }
+  function scheduleAutoSave(){
+    if(!autoSaveEnabled() || $('overlay').style.display !== 'flex') return;
+    clearTimeout(autoTimer);
+    if(!formReady()){
+      setSaveState('pending', 'Champs obligatoires incomplets — non enregistré');
+      return;
+    }
+    setSaveState('pending', 'Modification en attente…');
+    autoTimer = setTimeout(runAutoSave, AUTOSAVE_MS);
+  }
+  async function runAutoSave(force){
+    if(!autoSaveEnabled() || $('overlay').style.display !== 'flex' || !formReady()) return;
+    if(!force && Date.now() < suspendUntil){          // report, jamais d'abandon de la saisie
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(runAutoSave, (suspendUntil - Date.now()) + 300);
+      setSaveState('pending', 'Report — activité détectée');
+      return;
+    }
+    if(autoRunning){ autoQueued = true; return; }
+    autoRunning = true;
+    setSaveState('saving', 'Enregistrement…');
+    var wasNew = (state.editRow === null);
+    try{
+      var row = await persist(state.editRow, trimmedFormData());
+      if(wasNew){
+        state.editRow = row; autoCreated = true; draft = null;
+        $('rowinfo').textContent = 'Action n° ' + row + ' (créée automatiquement)';
+        $('mtitle').innerHTML = '<span>\u25a0</span> Modifier l\'action';
+      }
+      openSnapshot = JSON.stringify(formData());
+      var t = new Date();
+      setSaveState('saved', 'Enregistré à ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0'));
+    }catch(err){
+      setSaveState('error', 'Échec : ' + err.message);
+    }
+    autoRunning = false;
+    if(autoQueued){ autoQueued = false; scheduleAutoSave(); }
   }
   $('aform').addEventListener('input', function(){
-    if($('overlay').style.display === 'flex' && state.editId === null) draft = formData();
+    if($('overlay').style.display !== 'flex') return;
+    if(state.editRow === null && !autoSaveEnabled()) draft = formData();
+    scheduleAutoSave();
+  });
+  /* Sortie de champ (ou choix dans une liste) : ecriture immediate.
+     Avec le differe a 4 s, c'est ce qui garde la sauvegarde perceptiblement instantanee. */
+  $('aform').addEventListener('change', function(){
+    if($('overlay').style.display !== 'flex' || !autoSaveEnabled()) return;
+    clearTimeout(autoTimer);
+    runAutoSave();
   });
   $('aform').addEventListener('keydown', function(e){
     if(e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
   });
   $('mclose').addEventListener('click', function(){ closeModal(false); });
   $('cancelBtn').addEventListener('click', function(){
-    var wasNew = (state.editId === null);
-    if(isDirtyForm() && !confirm('Abandonner cette saisie ? Elle sera définitivement supprimée.')) return;
+    clearTimeout(autoTimer);
+    var wasNew = (state.editRow === null);
+    if(autoCreated){
+      if(!confirm('Cette action a déjà été enregistrée (n° ' + state.editRow + ').\nFermer la fenêtre ? Elle restera dans la Road Map — supprime-la avec la corbeille si elle ne doit pas exister.')) return;
+    } else if(isDirtyForm() && !confirm('Abandonner cette saisie ? Elle sera définitivement supprimée.')) return;
     if(wasNew) draft = null;
-    hideModal();
+    $('overlay').style.display = 'none';
+    openSnapshot = null;
   });
   var downOnBackdrop = false;
   $('overlay').addEventListener('mousedown', function(e){ downOnBackdrop = (e.target === $('overlay')); });
@@ -711,81 +1661,152 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     downOnBackdrop = false;
   });
   document.addEventListener('keydown', function(e){
+    var id = e.target ? e.target.id : '';
+    if(id === 'actEditInp' || id === 'actEditPil' || id === 'actEditDue'){
+      if(e.key === 'Enter'){ e.preventDefault(); commitActionEdit(); }
+      else if(e.key === 'Escape'){ e.preventDefault(); cancelActionEdit(); }
+      return;
+    }
+    if(e.key === 'Enter' && (id === 'addActInp' || id === 'addActPil' || id === 'addActDue')){
+      e.preventDefault();
+      var ai = $('addActInp'), ap = $('addActPil'), ad = $('addActDue');
+      if(viewRow && ai) addAction(viewRow, ai.value, ap ? ap.value : '', ad ? ad.value : '');
+      return;
+    }
     if(e.key !== 'Escape') return;
     if($('overlay').style.display === 'flex') closeModal(false);
     else if($('voverlay').style.display === 'flex') closeView();
-    else if($('moverlay').style.display === 'flex') $('moverlay').style.display = 'none';
+  });
+  /* Valider / annuler au mousedown : évite qu'un focusout ne valide avant le clic sur « annuler ». */
+  function editPointerDown(e){
+    if(!ficheEdit || !e.target.closest) return;
+    if(e.target.closest('[data-act-commit]')){ commitActionEdit(); }
+    else if(e.target.closest('[data-act-cancel]')){ cancelActionEdit(); }
+  }
+  document.addEventListener('mousedown', editPointerDown);
+  document.addEventListener('touchstart', editPointerDown, {passive:true});
+  /* Sortie du bloc d'édition (clic ailleurs) : on valide plutôt que de perdre la saisie. */
+  document.addEventListener('focusout', function(e){
+    if(!ficheEdit || !e.target.closest || !e.target.closest('.citem.editing')) return;
+    setTimeout(function(){
+      var ae = document.activeElement;
+      if(ficheEdit && (!ae || !ae.closest || !ae.closest('.citem.editing'))) commitActionEdit();
+    }, 0);
   });
 
   $('aform').addEventListener('submit', async function(e){
     e.preventDefault();
-    var data = formData();
-    if(!data.action){ toast("Le champ Action est obligatoire.", 'err'); return; }
+    var data = {
+      prio:$('i_prio').value, site:$('i_site').value, dept:$('i_dept').value,
+      levier:$('i_levier').value.trim(), action:$('i_action').value.trim(),
+      pilote:$('i_pilote').value.trim(), dinit:$('i_dinit').value, dnouv:$('i_dnouv').value,
+      statut:$('i_statut').value, comment:$('i_comment').value.trim()
+    };
+    clearTimeout(autoTimer);
     $('saveBtn').disabled = true; $('saveBtn').textContent = 'Enregistrement…';
     try{
-      var res;
-      if(state.editId === null){
-        res = await sb.from('actions').insert(data).select().single();
-        if(res.error) throw res.error;
-        if(!findA(res.data.id)) state.actions.push(res.data);
-        draft = null;
-      } else {
-        // Verrou optimiste : refus si quelqu'un a modifié l'action depuis l'ouverture
-        res = await sb.from('actions').update(data).eq('id', state.editId).eq('updated_at', editOrig.updated_at).select();
-        if(res.error) throw res.error;
-        if(!res.data || !res.data.length){
-          var chk = await sb.from('actions').select('id').eq('id', state.editId).maybeSingle();
-          throw new Error(chk.data
-            ? "Cette action a été modifiée par quelqu'un d'autre pendant ta saisie. Copie ton texte, recharge (↻) puis refais ta modification."
-            : "Cette action a été supprimée entre-temps.");
-        }
-        var i = state.actions.findIndex(function(a){ return a.id === state.editId; });
-        if(i >= 0) state.actions[i] = res.data[0];
-      }
-      hideModal();
-      buildFilters(); buildFormLists(); render();
+      var wasNew = (state.editRow === null);
+      await persist(state.editRow, data);
+      if(wasNew) draft = null;
+      closeModal(true);
       toast('✓ Enregistré — visible immédiatement par tous les membres', 'ok');
     }catch(err){
-      toast('Échec : ' + errMsg(err) + ' Ta saisie reste affichée.', 'err');
+      toast('Échec de la sauvegarde : ' + err.message + ' Ta saisie reste affichée.', 'err');
     }
-    $('saveBtn').disabled = false; $('saveBtn').textContent = 'Enregistrer';
+    $('saveBtn').disabled = false; $('saveBtn').textContent = 'Enregistrer et fermer';
   });
 
-  $('deleteBtn').addEventListener('click', async function(){
-    if(!isAdmin() || state.editId === null) return;
-    if(!confirm("Supprimer définitivement cette action ?\nCette opération est irréversible (pense à faire un export Excel régulier).")) return;
-    var id = state.editId;
-    var res = await sb.from('actions').delete().eq('id', id);
-    if(res.error){ toast('Échec : ' + errMsg(res.error), 'err'); return; }
-    state.actions = state.actions.filter(function(a){ return a.id !== id; });
-    hideModal(); buildFilters(); render();
-    toast('Action supprimée.', 'ok');
-  });
 
-  /* ===================== Export Excel ===================== */
+  /* ---------- Persistance Supabase ----------
+     Toutes les écritures de la v1.8 passent par persist(rowNum, data) :
+       rowNum null  -> création ; données toutes vides -> suppression ; sinon mise à jour.
+     File d'attente : une écriture à la fois. Verrou optimiste sur updated_at. */
+  var suspendUntil = 0;
+  var saveQueue = Promise.resolve(), saveBusy = false;
+  function persist(rowNum, data){
+    var run = function(){ saveBusy = true; return persistNow(rowNum, data).then(
+      function(r){ saveBusy = false; return r; },
+      function(e){ saveBusy = false; throw e; }); };
+    var p = saveQueue.then(run, run);
+    saveQueue = p.catch(function(){});
+    return p;
+  }
+  function isEmptyData(d){
+    return ['prio','site','dept','levier','action','pilote','dinit','dnouv','statut','comment']
+      .every(function(k){ return !String(d[k] == null ? '' : d[k]).trim(); });
+  }
+  async function persistNow(rowNum, data){
+    var a = rowNum ? state.actions.find(function(x){ return x.row === rowNum; }) : null;
+    /* Suppression */
+    if(rowNum && isEmptyData(data)){
+      if(!isAdmin()) throw new Error("Suppression réservée à l'administrateur.");
+      var d = await sb.from('actions').delete().eq('id', rowNum);
+      if(d.error) throw new Error(errMsg(d.error));
+      state.actions = state.actions.filter(function(x){ return x.row !== rowNum; });
+      refreshUI();
+      return rowNum;
+    }
+    var payload = toDb(data);
+    /* Création */
+    if(!rowNum){
+      if(!isAdmin()){
+        if(!state.profil.nom_pilote) throw new Error("Ton nom pilote n'est pas renseigné : demande à l'administrateur de le compléter.");
+        if(!payload.pilote) payload.pilote = state.profil.nom_pilote;
+        if(payload.pilote !== state.profil.nom_pilote) throw new Error("En tant que contributeur, tu ne peux créer que des actions dont tu es pilote (" + state.profil.nom_pilote + ").");
+      }
+      var ins = await sb.from('actions').insert(payload).select().single();
+      if(ins.error) throw new Error(errMsg(ins.error));
+      var n = toLocal(ins.data);
+      state.actions.push(n); sortActions();
+      refreshUI();
+      return n.row;
+    }
+    /* Mise à jour */
+    if(!canEdit(a)) throw new Error("Modification réservée au pilote de l'action (" + ((a && a.pilote) || 'non attribuée') + ") ou à l'administrateur.");
+    if(!isAdmin() && payload.pilote !== state.profil.nom_pilote) throw new Error("Seul l'administrateur peut réattribuer une action à un autre pilote.");
+    var up = await sb.from('actions').update(payload).eq('id', rowNum).eq('updated_at', a.updated_at).select();
+    if(up.error) throw new Error(errMsg(up.error));
+    if(!up.data || !up.data.length){
+      var chk = await sb.from('actions').select('*').eq('id', rowNum).maybeSingle();
+      if(chk.data){
+        var i0 = state.actions.findIndex(function(x){ return x.row === rowNum; });
+        if(i0 >= 0) state.actions[i0] = toLocal(chk.data);
+        refreshUI();
+        throw new Error("Cette action vient d'être modifiée par un autre membre : la version à jour est affichée, refais ta modification.");
+      }
+      state.actions = state.actions.filter(function(x){ return x.row !== rowNum; });
+      refreshUI();
+      throw new Error("Cette action a été supprimée entre-temps.");
+    }
+    var i = state.actions.findIndex(function(x){ return x.row === rowNum; });
+    if(i >= 0) state.actions[i] = toLocal(up.data[0]);
+    refreshUI();
+    return rowNum;
+  }
+
+  /* ---------- Export Excel (format de la Road Map d'origine) ---------- */
   $('exportBtn').addEventListener('click', function(){
     if(typeof XLSX === 'undefined'){ toast("Module d'export indisponible (connexion ?).", 'err'); return; }
     function dt(v){ if(!v) return null; var p = String(v).slice(0,10).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
-    var rows = visibleActions().map(function(a){
-      return {'Priorité':a.priorite||'', 'Site':a.site||'', 'Département':a.departement||'', 'Levier de progrès':a.levier||'',
-              'Actions':a.action||'', 'Pilote':a.pilote||'', 'Date Initiale':dt(a.date_initiale), 'Date Nouvelle':dt(a.date_nouvelle),
-              'Statut':a.statut||'', 'Commentaires':a.commentaires||'', 'Dernière modification':a.updated_at ? new Date(a.updated_at) : null};
+    var rows = state.actions.map(function(a){
+      return {'Priorité':a.prio, 'Site':a.site, 'Département':a.dept, 'Projet / Initiative':a.levier,
+              'Actions':a.action, 'Pilote':a.pilote, 'Date Initiale':dt(a.dinit), 'Date Nouvelle':dt(a.dnouv),
+              'Statut':a.statut, 'Commentaires':a.comment};
     });
     var ws = XLSX.utils.json_to_sheet(rows, {cellDates:true, dateNF:'dd/mm/yyyy'});
-    ws['!cols'] = [{wch:11},{wch:12},{wch:16},{wch:45},{wch:60},{wch:15},{wch:12},{wch:12},{wch:14},{wch:80},{wch:18}];
+    ws['!cols'] = [{wch:11},{wch:12},{wch:16},{wch:45},{wch:60},{wch:15},{wch:12},{wch:12},{wch:14},{wch:80}];
     ws['!autofilter'] = {ref: ws['!ref']};
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Road Map');
     var d = new Date(), stamp = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     XLSX.writeFile(wb, 'Road Map_Operations_' + stamp + '.xlsx');
-    toast('Export Excel généré (' + rows.length + ' actions, filtres actifs appliqués).', 'ok');
+    toast('Export Excel généré (' + rows.length + ' actions).', 'ok');
   });
 
-  /* ===================== Gestion des membres (admin) ===================== */
-  $('membersBtn').addEventListener('click', function(){ $('moverlay').style.display = 'flex'; loadMembers(); });
+  /* ---------- Gestion des membres (admin) ---------- */
+  $('membersBtn').addEventListener('click', function(){ $('moverlay').style.display = 'flex'; loadMembers(); loadNotifParams(); loadNotifLog(); });
   $('mmclose').addEventListener('click', function(){ $('moverlay').style.display = 'none'; });
   $('moverlay').addEventListener('mousedown', function(e){ if(e.target === $('moverlay')) $('moverlay').style.display = 'none'; });
-
   async function loadMembers(){
     var r1 = await sb.from('invitations').select('*').order('email');
     var r2 = await sb.from('profils').select('*').order('email');
@@ -797,6 +1818,12 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       m.compte = true; m.id = p.id; if(!m.invite){ m.role = p.role; m.nom_pilote = p.nom_pilote; }
     });
     var rows = Object.keys(byEmail).sort().map(function(k){ return byEmail[k]; });
+    var avecEmail = {}; rows.forEach(function(m){ if(m.nom_pilote) avecEmail[m.nom_pilote.trim().toLowerCase()] = 1; });
+    var sans = uniq(state.actions.map(function(a){ return a.pilote; })).filter(function(p){ return !avecEmail[p.trim().toLowerCase()]; });
+    $('pilotesSansEmail').innerHTML = sans.length
+      ? '<div style="font-size:12px;font-weight:600;color:var(--fahrner-red);margin-bottom:6px">' + sans.length + ' pilote(s) sans email :</div>'
+        + sans.map(function(p){ return '<div class="psans" data-psans="' + escH(p) + '"><b>' + escH(p) + '</b><input type="email" placeholder="email de ' + escH(p) + '"><button type="button" class="btn btn-red" data-psave="1" style="padding:8px 14px">Ajouter</button></div>'; }).join('')
+      : '<div class="mnote" style="margin-bottom:12px;border-left-color:#4F9D5D">✓ Tous les pilotes des actions ont une adresse email.</div>';
     $('mlist').innerHTML = rows.map(function(m){
       var self = m.id === state.uid;
       var etat = m.compte ? (m.role === 'aucun' ? '<span style="color:var(--fahrner-red)">Sans accès</span>' : 'Connecté') : 'Invité (pas encore connecté)';
@@ -814,6 +1841,57 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '</td></tr>';
     }).join('') || '<tr><td colspan="5" style="color:var(--fahrner-gray)">Aucun membre.</td></tr>';
   }
+  $('pilotesSansEmail').addEventListener('click', async function(e){
+    if(!e.target.closest('[data-psave]')) return;
+    var box = e.target.closest('[data-psans]'), nom = box.getAttribute('data-psans'), em = box.querySelector('input').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast('Adresse email invalide.', 'err'); return; }
+    try{ await upsertMember(em, nom, 'contributeur'); toast('Email enregistré pour ' + nom + '.', 'ok'); loadMembers(); }
+    catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
+  });
+
+  async function loadNotifParams(){
+    var r = await sb.rpc('parametres_lire');
+    if(r.error){ toast('Paramètres : ' + errMsg(r.error), 'err'); return; }
+    var p = r.data || {};
+    $('n_actif').checked = p.notif_actives === 'true';
+    $('n_from').value = p.expediteur_email || '';
+    $('n_name').value = p.expediteur_nom || '';
+    $('n_url').value = p.app_url || '';
+    $('n_key').value = '';
+    $('n_keyhint').textContent = p.cle_api_definie ? '✓ Clé enregistrée (laisser vide pour la conserver)' : 'Aucune clé enregistrée';
+  }
+  $('notifForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if($('n_actif').checked && !$('n_from').value.trim()){ toast("Renseigne l'adresse d'expédition avant d'activer l'envoi.", 'err'); return; }
+    var r = await sb.rpc('parametres_ecrire', {p:{
+      notif_actives: $('n_actif').checked ? 'true' : 'false',
+      expediteur_email: $('n_from').value.trim(), expediteur_nom: $('n_name').value.trim(),
+      app_url: $('n_url').value.trim(), brevo_api_key: $('n_key').value.trim()}});
+    if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); return; }
+    toast('Paramètres enregistrés' + ($('n_actif').checked ? ' — envoi des emails actif.' : ' — envoi désactivé.'), 'ok');
+    loadNotifParams();
+  });
+  $('n_test').addEventListener('click', async function(){
+    var b = this; b.disabled = true; b.textContent = 'Envoi…';
+    var r = await sb.functions.invoke('notify-pilote', {body:{test:true}});
+    b.disabled = false; b.textContent = "M'envoyer un email de test";
+    var err = r.error ? ((r.data && r.data.error) || r.error.message) : null;
+    if(r.error && r.error.context && r.error.context.json){ try{ err = (await r.error.context.json()).error || err; }catch(x){} }
+    if(err) toast('Échec du test : ' + err, 'err'); else toast('✓ Email de test envoyé à ' + (r.data && r.data.to) + ' — vérifie aussi les indésirables.', 'ok');
+  });
+  async function loadNotifLog(){
+    var r = await sb.from('notifications').select('*').order('created_at', {ascending:false}).limit(15);
+    if(r.error){ $('nlist').innerHTML = ''; return; }
+    var lib = {envoye:['st-ok','Envoyé'], sans_email:['st-ko','Pas d\'email pour ce pilote'], erreur:['st-ko','Erreur'], en_attente:['st-wait','En cours…']};
+    $('nlist').innerHTML = r.data.map(function(n){
+      var a = state.actions.find(function(x){ return x.row === n.action_id; });
+      var l = lib[n.statut] || ['', n.statut];
+      return '<tr><td>' + fdt(n.created_at) + '</td><td>' + escH(n.pilote) + (n.email ? '<br><span style="font-size:11px;color:var(--fahrner-gray)">' + escH(n.email) + '</span>' : '') + '</td>'
+        + '<td>' + escH(a ? (a.levier || '').slice(0, 60) : '—') + '</td>'
+        + '<td><span class="' + l[0] + '">' + l[1] + '</span>' + (n.detail && n.statut !== 'envoye' ? '<br><span style="font-size:11px">' + escH(n.detail) + '</span>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" style="color:var(--fahrner-gray)">Aucun email envoyé pour l\'instant.</td></tr>';
+  }
+  function fdt(ts){ if(!ts) return ''; var d = new Date(ts); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
 
   async function upsertMember(email, nom, role){
     var res = await sb.from('invitations').upsert({email: email.toLowerCase(), nom_pilote: nom || null, role: role}, {onConflict:'email'});
@@ -823,7 +1901,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     e.preventDefault();
     try{
       await upsertMember($('invEmail').value.trim(), $('invPilote').value.trim(), $('invRole').value);
-      toast('Membre invité. Envoie-lui l\'adresse de cette page.', 'ok');
+      toast("Membre invité. Envoie-lui l'adresse de cette page.", 'ok');
       $('invEmail').value = ''; $('invPilote').value = '';
       loadMembers();
     }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
@@ -836,7 +1914,6 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         var role = tr.querySelector('.m_role').value;
         if(role === 'aucun'){ toast('Choisis un rôle (Contributeur ou Admin) pour autoriser ce membre.', 'err'); return; }
         await upsertMember(email, tr.querySelector('.m_pilote').value.trim(), role);
-        // Mise à jour de son propre nom pilote (admin) : rechargement du profil
         if(tr.querySelector('.m_role').disabled){
           var r = await sb.from('profils').select('*').eq('id', state.uid).maybeSingle();
           if(r.data) state.profil = r.data;
@@ -845,8 +1922,8 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         toast('Membre mis à jour.', 'ok'); loadMembers();
       }
       if(e.target.classList.contains('m_del')){
-        if(!confirm('Retirer l\'accès de ' + email + ' ?')) return;
-        if(tr.querySelector('.m_role').value === 'admin'){ toast('Passe d\'abord ce membre en Contributeur avant de le retirer.', 'err'); return; }
+        if(!confirm("Retirer l'accès de " + email + ' ?')) return;
+        if(tr.querySelector('.m_role').value === 'admin'){ toast("Passe d'abord ce membre en Contributeur avant de le retirer.", 'err'); return; }
         var d = await sb.from('invitations').delete().eq('email', email);
         if(d.error) throw d.error;
         toast('Accès retiré.', 'ok'); loadMembers();
@@ -854,10 +1931,22 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
   });
 
-  /* ===================== Divers ===================== */
+
   $('helpBtn').addEventListener('click', function(){
-    var h = $('helpbox'); h.style.display = h.style.display === 'block' ? 'none' : 'block';
+    var h = $('helpbox');
+    h.style.display = h.style.display === 'block' ? 'none' : 'block';
   });
+
+  var toastTimer;
+  function toast(msg, cls){
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = cls || '';
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, cls === 'err' ? 7000 : 4000);
+  }
+
 })();
 </script>
 </body>
