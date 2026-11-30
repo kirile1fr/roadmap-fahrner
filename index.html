@@ -468,16 +468,22 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
     <span class="who" id="who"></span>
     <span class="role" id="roleBadge"></span>
     <button class="hbtn" id="membersBtn" style="display:none" title="Paramètres">&#9881;<span class="hl"> Paramètres</span></button>
-    <button class="hbtn" id="logoutBtn" title="Déconnexion">&#9211;<span class="hl"> Déconnexion</span></button>
+    <button class="hbtn" id="myLinkBtn" title="Mon lien d'accès direct (pour un autre appareil)">&#128279;<span class="hl"> Mon lien</span></button>
+    <button class="hbtn" id="logoutBtn" title="Déconnexion de cet appareil">&#9211;<span class="hl"> Déconnexion</span></button>
   </div>
 </header>
 <main>
 
   <!-- Connexion par code à usage unique -->
   <div id="login" class="card" style="display:none">
-    <h2>Connexion</h2>
-    <form id="loginForm">
-      <p>Saisis ton adresse email : tu vas recevoir un <b>email de connexion</b> (sans mot de passe).</p>
+    <div id="autoLogin" style="display:none;padding:10px 0"><h2>Ouverture…</h2><p>Connexion avec ton lien personnel.</p></div>
+    <div id="noLink">
+      <h2>Accès réservé</h2>
+      <p>Ouvre la Road Map avec ton <b>lien d'accès personnel</b> (reçu par email ou transmis par l'administrateur) : un clic suffit, sans mot de passe.</p>
+      <p style="font-size:12.5px;margin-bottom:6px"><a href="#" id="showEmailLogin" style="color:var(--fahrner-dgray)">Je n'ai pas mon lien : recevoir un email de connexion</a></p>
+    </div>
+    <form id="loginForm" style="display:none">
+      <p>Saisis ton adresse email : tu vas recevoir un <b>email de connexion</b>.</p>
       <input type="email" id="loginEmail" placeholder="prenom.nom@entreprise.com" required autocomplete="email">
       <button type="submit" class="btn btn-red" id="loginBtn">Recevoir mon email de connexion</button>
     </form>
@@ -506,6 +512,7 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
     <p><span class="sq">■</span> <b>Fiche projet</b> : clic sur l'entête bleu d'un projet (ou « 📋 Fiche ») — numéro, statut, site, département, priorité, émetteur, description, pièces jointes et plan d'actions, enregistrés automatiquement. <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
     <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
     <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
+    <p><span class="sq">■</span> <b>Accès direct</b> : chaque membre ouvre l'outil avec son lien personnel, sans mot de passe ; l'appareil le mémorise. « 🔗 Mon lien » le copie pour un autre appareil.</p>
     <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
     <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — fichier .xlsx au format de la Road Map d'origine (TCD, revues, archivage).</p>
     <p><span class="sq">■</span> <b>iPhone</b> : ouvre l'adresse dans Safari, puis Partager &gt; « Sur l'écran d'accueil ». Touche l'entête bleu d'un projet pour le déplier ; « Mes actions » n'affiche que tes actions ; « Filtres » donne accès aux filtres et au tri.</p>
@@ -596,7 +603,7 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
     <div class="mhead"><h3><span>■</span> Paramètres</h3><button type="button" id="mmclose">&times;</button></div>
     <div id="mbody">
       <h4>1. Adresse email des pilotes</h4>
-      <div class="mnote" style="margin-bottom:12px">Chaque pilote doit avoir un email pour <b>recevoir ses actions</b> et <b>accéder à l'outil</b>. Le nom doit être écrit exactement comme dans la colonne Pilote.</div>
+      <div class="mnote" style="margin-bottom:12px">Chaque membre accède à l'outil par son <b>lien personnel</b> : 🔗 copie le lien, ✉ l'envoie par email, ↻ le révoque. Chaque pilote doit aussi avoir un email pour <b>recevoir ses actions</b>. Le nom doit être écrit exactement comme dans la colonne Pilote.</div>
       <div id="pilotesSansEmail"></div>
       <form class="minv" id="invForm">
         <input type="email" id="invEmail" placeholder="email professionnel" required>
@@ -627,7 +634,7 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.0 — fiches projet · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.1 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -692,6 +699,59 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       history.replaceState(null, '', location.pathname);
     }
   })();
+  /* ===== Accès direct par lien personnel (#cle=...) =====
+     La clé est lue dans l'adresse, mémorisée sur l'appareil puis retirée de l'adresse.
+     Le serveur l'échange contre un jeton de connexion à usage unique. */
+  var CLE_KEY = 'rm_cle_acces', cleTentee = false;
+  function lireCle(){
+    var m = /(?:^|[#&])cle=([a-f0-9]{64})/.exec(location.hash);
+    if(m){
+      try{ localStorage.setItem(CLE_KEY, m[1]); }catch(e){}
+      history.replaceState(null, '', location.pathname + location.search);
+      return m[1];
+    }
+    try{ return localStorage.getItem(CLE_KEY) || ''; }catch(e){ return ''; }
+  }
+  var cleAcces = lireCle();
+  async function connexionParCle(){
+    if(!cleAcces || cleTentee) return false;
+    cleTentee = true;
+    $('autoLogin').style.display = 'block'; $('noLink').style.display = 'none'; $('loginForm').style.display = 'none';
+    show('login');
+    try{
+      var r = await fetch(SUPABASE_URL + '/functions/v1/acces-direct', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY}, body: JSON.stringify({cle: cleAcces})});
+      var j = await r.json();
+      if(!r.ok || !j.token_hash) throw new Error(j.error || 'Lien refusé');
+      var v = await sb.auth.verifyOtp({token_hash: j.token_hash, type: j.type || 'magiclink'});
+      if(v.error) throw v.error;
+      return true;
+    }catch(err){
+      try{ localStorage.removeItem(CLE_KEY); }catch(e){}
+      cleAcces = '';
+      $('autoLogin').style.display = 'none'; $('noLink').style.display = 'block';
+      $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">' + escH(/Failed to fetch|Load failed/i.test(err.message) ? 'Connexion internet indisponible.' : (err.message || 'Lien refusé')) + '</span>';
+      return false;
+    }
+  }
+  async function memoriserMaCle(){
+    if(cleAcces) return;
+    var r = await sb.rpc('ma_cle_acces');
+    if(!r.error && r.data){ cleAcces = r.data; try{ localStorage.setItem(CLE_KEY, r.data); }catch(e){} }
+  }
+  function lienDe(cle){ return location.origin + location.pathname + '#cle=' + cle; }
+  async function copierLien(lien, msg){
+    var ok = false;
+    try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lien); ok = true; } }catch(e){}
+    if(ok) toast(msg || 'Lien copié.', 'ok');
+    else prompt('Copie ce lien (appui long > Copier) :', lien);
+  }
+  $('showEmailLogin').addEventListener('click', function(e){ e.preventDefault(); $('noLink').style.display = 'none'; $('loginForm').style.display = 'block'; $('loginEmail').focus(); });
+  $('myLinkBtn').addEventListener('click', async function(){
+    var r = await sb.rpc('ma_cle_acces');
+    if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); return; }
+    await copierLien(lienDe(r.data), "Ton lien d'accès direct est copié. Ouvre-le sur ton autre appareil (iPhone : Safari, puis Partager > Sur l'écran d'accueil).");
+  });
+
   var otpEmail = null;
   $('loginForm').addEventListener('submit', async function(e){
     e.preventDefault();
@@ -714,6 +774,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     e.preventDefault(); $('codeForm').style.display = 'none'; $('loginForm').style.display = 'block'; $('loginMsg').innerHTML = '';
   });
   $('logoutBtn').addEventListener('click', async function(){
+    if(!confirm("Se déconnecter de cet appareil ?\nPour revenir, il faudra rouvrir ton lien d'accès personnel.")) return;
+    try{ localStorage.removeItem(CLE_KEY); }catch(e){}
+    cleAcces = ''; cleTentee = true;
     if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
     await sb.auth.signOut();
   });
@@ -726,10 +789,14 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     if(!session){
       state.uid = null; state.profil = null; state.wb = null;
       if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
+      if(await connexionParCle()) return;   // la session arrive par l'événement suivant
+      $('autoLogin').style.display = 'none';
+      if($('loginForm').style.display === 'none') $('noLink').style.display = 'block';
       show('login'); return;
     }
     if(state.uid === session.user.id && state.profil) return;
     state.uid = session.user.id;
+    memoriserMaCle();
     if(location.hash.indexOf('access_token') !== -1) history.replaceState(null, '', location.pathname + location.search);
     $('who').textContent = session.user.email;
     var p = null;
@@ -2339,6 +2406,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '</select></td>'
         + '<td>'+etat+'</td>'
         + '<td style="white-space:nowrap"><button type="button" class="btn btn-ghost m_save" style="padding:6px 10px">Enregistrer</button> '
+        + '<button type="button" class="btn btn-ghost m_link" style="padding:6px 10px" title="Copier son lien d\'accès direct">🔗 Lien</button> '
+        + '<button type="button" class="btn btn-ghost m_mail" style="padding:6px 10px" title="Lui envoyer son lien par email">✉</button> '
+        + '<button type="button" class="btn btn-ghost m_regen" style="padding:6px 10px" title="Révoquer et régénérer le lien (l\'ancien ne fonctionnera plus)">↻</button> '
         + (self ? '' : '<button type="button" class="btn btn-ghost m_del" style="padding:6px 10px;color:var(--fahrner-red)">Retirer</button>')
         + '</td></tr>';
     }).join('') || '<tr><td colspan="5" style="color:var(--fahrner-gray)">Aucun membre.</td></tr>';
@@ -2412,6 +2482,22 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var tr = e.target.closest('tr[data-email]'); if(!tr) return;
     var email = tr.getAttribute('data-email');
     try{
+      if(e.target.classList.contains('m_link') || e.target.classList.contains('m_regen')){
+        var regen = e.target.classList.contains('m_regen');
+        if(regen && !confirm("Révoquer le lien actuel de " + email + " ?\nL'ancien lien cessera immédiatement de fonctionner.")) return;
+        var rk = await sb.rpc('cle_acces_obtenir', {p_email: email, p_regenerer: regen});
+        if(rk.error) throw rk.error;
+        if(regen && rk.data && email === (state.profil && state.profil.email)){ cleAcces = rk.data; try{ localStorage.setItem(CLE_KEY, rk.data); }catch(x){} }
+        await copierLien(lienDe(rk.data), (regen ? 'Nouveau lien généré et copié' : 'Lien copié') + ' — à transmettre uniquement à ' + email + '.');
+        return;
+      }
+      if(e.target.classList.contains('m_mail')){
+        var rm = await sb.functions.invoke('notify-pilote', {body:{envoyer_lien: email}});
+        var er = rm.error ? ((rm.data && rm.data.error) || rm.error.message) : null;
+        if(rm.error && rm.error.context && rm.error.context.json){ try{ er = (await rm.error.context.json()).error || er; }catch(x){} }
+        if(er) toast("Échec de l'envoi : " + er, 'err'); else toast('✓ Lien envoyé à ' + email + '.', 'ok');
+        return;
+      }
       if(e.target.classList.contains('m_save')){
         var role = tr.querySelector('.m_role').value;
         if(role === 'aucun'){ toast('Choisis un rôle (Contributeur ou Admin) pour autoriser ce membre.', 'err'); return; }
