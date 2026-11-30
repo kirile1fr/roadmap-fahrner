@@ -353,6 +353,110 @@ header{padding-top:max(14px, env(safe-area-inset-top))}
   #toast{bottom:calc(20px + env(safe-area-inset-bottom));width:92vw;text-align:center}
   #login,#noaccess{margin:16px auto;padding:22px}
 }
+
+/* ===================== v4.0 — Fiche Projet au format Ticket ===================== */
+:root{--red:#E63329;--navy:#1C2B3A;--navy2:#2D4A6B;--slate:#64748B;--bg:#F4F6F8;--line:#E2E8F0;
+--ok:#107C10;--okbg:#DFF6DD;--warn:#8A5A00;--warnbg:#FFF4CE;--late:#A4262C;--latebg:#FDE7E9;--blue:#004E8C;--bluebg:#DEECF9}
+#tkovl{position:fixed;inset:0;background:rgba(28,43,58,.35);display:none;z-index:60}
+#tkpanel{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);z-index:61;transform:translateX(100%);transition:transform .2s;overflow:auto;box-shadow:-4px 0 20px rgba(0,0,0,.15);-webkit-overflow-scrolling:touch}
+#tkpanel.open{transform:none} #tkovl.open{display:block}
+#tkpanel *{box-sizing:border-box}
+#tkpanel input,#tkpanel select,#tkpanel textarea,#tkpanel button{font-family:var(--font-primary)}
+#tkpanel .chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:var(--line);color:var(--navy)}
+#tkpanel .chip.ok{background:var(--okbg);color:var(--ok)}
+.tk{margin:14px;border:2px solid var(--navy);border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(28,43,58,.08);color:var(--navy)}
+.tk-top{position:sticky;top:0;z-index:3}
+.tk-h{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:12px 12px 0 0}
+.tk-pb{background:#fff;margin:0;padding:14px 18px 10px;border-bottom:1px solid var(--line);box-shadow:0 4px 8px -6px rgba(28,43,58,.25)}
+.tk-pb input{border-bottom:0}
+.tk-pb input:focus{border-bottom:2px solid var(--red)}
+.tk-id{font-size:28px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+.tk-sub{font-size:11px;color:#cbd5e1;margin-top:3px}
+.tk-hr{display:flex;align-items:center;gap:10px}
+.tk-st{background:#64748B;color:#fff;font-weight:700;font-size:13px;padding:5px 11px;border-radius:7px;white-space:nowrap}
+.tk-st.o{background:#A4262C}.tk-st.c{background:#B45309}.tk-st.v{background:#2D6CB0}.tk-st.k{background:#107C10}
+.tk-st.sm{font-size:10.5px;padding:3px 8px;border-radius:10px}
+.tk-x{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:7px;width:32px;height:32px;font-size:14px;cursor:pointer}
+.tk-x:hover{background:rgba(255,255,255,.12)}
+.tk-b{padding:16px 18px 18px}
+.tk .fl{margin-bottom:12px}
+.tk .fl label,.tk-sec label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--slate);margin-bottom:3px}
+.tk .fl input,.tk .fl select,.tk .fl textarea{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 5px;font-weight:700;font-size:15px;background:transparent;color:var(--navy);outline:none}
+.tk .fl input:focus,.tk .fl select:focus,.tk .fl textarea:focus{border-bottom:2px solid var(--red)}
+.tk .fl input:disabled,.tk .fl select:disabled,.tk .fl textarea:disabled{color:var(--navy);-webkit-text-fill-color:var(--navy);opacity:1}
+.tk .fl input.big{font-size:21px;font-weight:800}
+.tk .fl textarea{font-weight:500;font-size:14px;min-height:52px;resize:vertical;line-height:1.45}
+.tk .g2{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:6px 0 4px}
+.tk-sec{display:flex;align-items:center;gap:8px;margin:14px 0 2px;border-top:1px solid var(--line);padding-top:14px}
+.tk-sec label{margin:0;color:var(--navy);font-size:12px}
+.tk-sec .sec-add{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.tk-sec .sec-add:hover{border-color:var(--red);color:var(--red)}
+.pj-zone{margin:6px 0 2px;border-radius:10px}
+.pj-zone.pj-ok{border:1.5px dashed transparent;padding:2px}
+.pj-zone.pj-ok.over{border-color:var(--red);background:#FFF5F4}
+.pj{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.pj-ic{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#F1F5F9;border-radius:8px;overflow:hidden}
+.pj-ic img{width:40px;height:40px;object-fit:cover}
+.pj-name{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;font-weight:700;color:var(--navy);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.pj-name:hover{color:var(--red)}
+.pj-meta{flex:0 0 auto;font-size:11.5px;color:var(--slate);white-space:nowrap}
+.pj-drop{font-size:12px;color:var(--slate);padding:8px 4px}
+.pj .del{border:0;background:none;color:#b0b7c3;font-size:16px;cursor:pointer}
+.pj .del:hover{color:var(--red)}
+.tk .acts{border-top:1px solid var(--line)}
+.tk .act{display:grid;grid-template-columns:26px 24px 1fr 170px 130px 26px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.tk .act .n{color:var(--slate);text-align:right}
+.tk .act input[type=text]{border:1px solid transparent;padding:5px 6px;border-radius:5px;width:100%;font-size:13px;color:var(--navy);background:transparent}
+.tk .act input[type=text]:hover,.tk .act input[type=text]:focus{border-color:var(--line)}
+.tk .act select,.tk .act input[type=date]{border:1px solid var(--line);border-radius:5px;padding:4px 5px;width:100%;background:#fff;font-size:13px;color:var(--navy)}
+.tk .act input:disabled,.tk .act select:disabled,.tk .act textarea:disabled{-webkit-text-fill-color:currentColor;opacity:.85}
+.tk .act.done input[type=text]{text-decoration:line-through;color:#8A8886}
+.tk .act .aCom{grid-column:3/6;grid-row:2;resize:none;overflow:hidden;min-height:26px;border:1px solid transparent;border-radius:5px;padding:3px 6px;margin-top:-4px;font:inherit;font-size:12.5px;line-height:1.4;color:#475569;background:transparent;width:100%}
+.tk .act .aCom::placeholder{color:#B6BFCC}
+.tk .act .aCom:hover,.tk .act .aCom:focus{border-color:var(--line);background:#fff}
+.tk .act .aCom.has{border-left:3px solid #CBD5E1;border-radius:0 5px 5px 0;background:#F8FAFC}
+.tk .act.done .aCom{color:#94A3B8}
+.tk .act input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok);cursor:pointer}
+.tk .act .del{border:0;background:none;color:#b0b7c3;font-size:16px;cursor:pointer}
+.tk .act .del:hover{color:var(--red)}
+.tk .aDw{display:flex;flex-direction:column;gap:2px}
+.tk .aIni{font-size:10.5px;color:var(--slate);font-weight:600}
+.tk .act-sep{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.tk .act.moved{animation:actFlash 1.8s ease-out}
+@keyframes actFlash{0%,25%{background:#E3ECF7}100%{background:transparent}}
+.tk .d-late{background:var(--latebg)!important;color:var(--late)!important;font-weight:700}
+.tk .d-warn{background:var(--warnbg)!important;color:var(--warn)!important;font-weight:700}
+.tk .d-ok{background:var(--okbg)!important;color:var(--ok)!important;font-weight:700}
+.tk-note{background:#FFF4E5;color:#B45309;border-radius:9px;padding:12px 14px;font-weight:700;line-height:1.4;margin:16px 0 12px}
+.tk-note.ok{background:var(--okbg);color:var(--ok)}
+.tk-btn{display:block;width:100%;padding:14px;border-radius:10px;font-size:16px;font-weight:800;border:2px solid #B45309;background:#B45309;color:#fff;margin-bottom:10px;cursor:pointer}
+.tk-btn:hover{filter:brightness(1.07)}
+.tk-btn.out{background:#fff;color:var(--navy);border-color:var(--navy);font-weight:700}
+.tk-links{text-align:center}
+.tk-links button{border:0;background:none;color:var(--slate);font-weight:600;text-decoration:underline;padding:4px 8px;cursor:pointer}
+.tk-bar{position:sticky;bottom:0;z-index:4;display:flex;gap:10px;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:var(--navy);border-top:1px solid rgba(255,255,255,.15);border-radius:0 0 12px 12px}
+.tk-bar button{flex:1;border-radius:9px;padding:12px;font-weight:800;font-size:15px;border:2px solid #fff;white-space:nowrap;cursor:pointer}
+.tk-bar-x{background:transparent;color:#fff}
+body.panelopen #toast{bottom:96px;z-index:99}
+/* Entête de projet dans la vue consolidée : cliquable */
+tr.grow .gmain[data-projet]{cursor:pointer}
+tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
+.gnum{font-weight:800;color:#fff;background:rgba(255,255,255,.16);border-radius:5px;padding:1px 6px;margin-right:6px;letter-spacing:.3px}
+.gbtn.fiche{background:#fff;color:var(--fahrner-navy);border-color:#fff;font-weight:700}
+.gbtn.fiche:hover{background:var(--fahrner-red);color:#fff;border-color:var(--fahrner-red)}
+#fClosWrap{display:flex;gap:5px;align-items:center;font-size:12.5px;font-weight:600;color:var(--fahrner-dgray);white-space:nowrap}
+#fClosWrap input{width:17px;height:17px;accent-color:var(--fahrner-red)}
+@media (max-width:760px){
+  .tk{margin:8px}.tk-h{padding:12px 14px}.tk-pb{padding:10px 14px 6px}.tk-pb input.big{font-size:17px!important}.tk-b{padding:14px}.tk-id{font-size:24px}.tk .g2{gap:2px 14px}
+  #tkpanel{width:100%}
+  .tk .act{grid-template-columns:30px 1fr 1fr 34px;grid-template-areas:"chk txt txt del" ". com com com" ". pil pil pil" ". dat dat dat";row-gap:6px;column-gap:8px;padding:10px 0}
+  .tk .act .aCom{grid-area:com;margin-top:0}
+  .tk .act .n{display:none}.tk .act .aFait{grid-area:chk;width:24px;height:24px}.tk .act .aTxt{grid-area:txt}.tk .act .aDelete{grid-area:del;justify-self:end}
+  .tk .act > span:not(.n){grid-area:del}
+  .tk .act .aPil{grid-area:pil}.tk .act .aDw{grid-area:dat}
+  .pj-meta{display:none}
+}
+@media (max-width:899px){ #toolbar #fClosWrap{display:none;order:5;flex:1 1 100%} #toolbar.open #fClosWrap{display:flex} }
 </style>
 </head>
 <body>
@@ -399,7 +503,7 @@ header{padding-top:max(14px, env(safe-area-inset-top))}
     <h3>Aide</h3>
     <p><span class="sq">■</span> <b>Vue consolidée</b> : les actions sont regroupées sous leur <b>projet / initiative</b> (Site + Département + Projet/Initiative). L'entête de bloc affiche la priorité, l'avancement (fait / total) et les actions en retard. <b>☰ Vue</b> bascule vers la liste à plat.</p>
     <p><span class="sq">■</span> <b>Pilote et échéances</b> se modifient en cliquant directement dessus. Une échéance dépassée sur une action non terminée s'affiche en rouge. La case à cocher marque l'action terminée.</p>
-    <p><span class="sq">■</span> <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
+    <p><span class="sq">■</span> <b>Fiche projet</b> : clic sur l'entête bleu d'un projet (ou « 📋 Fiche ») — numéro, statut, site, département, priorité, émetteur, description, pièces jointes et plan d'actions, enregistrés automatiquement. <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
     <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
     <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
     <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
@@ -418,6 +522,7 @@ header{padding-top:max(14px, env(safe-area-inset-top))}
     <select id="fStatut"><option value="">Statut : tous</option></select>
     <select id="fPrio"><option value="">Priorité : toutes</option></select>
     <select id="fPilote"><option value="">Pilote : tous</option></select>
+    <label id="fClosWrap" title="Masquer les projets clôturés"><input type="checkbox" id="fClos" checked> Masquer les clos</label>
     <select id="sortSel">
       <option value="file">Tri : ordre du fichier</option>
       <option value="prio">Tri : priorité</option>
@@ -519,8 +624,10 @@ header{padding-top:max(14px, env(safe-area-inset-top))}
 </div>
 
 <datalist id="pilotes"></datalist>
+<div id="tkovl"></div>
+<aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v3.3 — vue consolidée par projet / initiative · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.0 — fiches projet · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -534,20 +641,21 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit' }
   });
   /* state.handle reste « vrai » : l'enregistrement automatique de la v1.8 est conservé (écriture en base). */
-  var state = {handle:true, uid:null, profil:null, wb:null, actions:[], listes:{sites:[],depts:[],prios:[],statuts:[]}, editRow:null, dirty:false, channel:null};
+  var state = {handle:true, uid:null, profil:null, wb:null, actions:[], listes:{sites:[],depts:[],prios:[],statuts:[]}, editRow:null, dirty:false, channel:null, projets:[], pjs:{}};
 
   /* ---------- Correspondance base <-> modèle de la v1.8 ---------- */
   function toLocal(r){
     return {row:r.id, prio:r.priorite||'', site:r.site||'', dept:r.departement||'', levier:r.levier||'',
             action:r.action||'', pilote:r.pilote||'', dinit:r.date_initiale ? String(r.date_initiale).slice(0,10) : '',
             dnouv:r.date_nouvelle ? String(r.date_nouvelle).slice(0,10) : '', statut:r.statut||'', comment:r.commentaires||'',
-            ordre:r.ordre||0, updated_at:r.updated_at, created_at:r.created_at};
+            ordre:r.ordre||0, updated_at:r.updated_at, created_at:r.created_at,
+            projet_id:r.projet_id||null, date_fait:r.date_fait||null, created_by:r.created_by||null};
   }
   function nz(v){ v = (v == null) ? '' : String(v).trim(); return v === '' ? null : v; }
   function toDb(d){
     return {priorite:nz(d.prio), site:nz(d.site), departement:nz(d.dept), levier:nz(d.levier), action:nz(d.action) || '(à compléter)',
             pilote:nz(d.pilote), date_initiale:nz(d.dinit), date_nouvelle:nz(d.dnouv), statut:nz(d.statut) || 'Non commencée',
-            commentaires:nz(d.comment)};
+            commentaires:nz(d.comment), projet_id:(d.projet_id != null ? d.projet_id : undefined)};
   }
   function sortActions(){ state.actions.sort(function(a,b){ return (a.ordre - b.ordre) || (a.row - b.row); }); }
 
@@ -647,7 +755,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(location.search) history.replaceState(null, '', location.pathname);
       var a0 = state.actions.find(function(x){ return x.row === cible; });
       if(a0){
-        openView(cible);
+        if(!openProjetForAction(cible)) openView(cible);
         toast(canEdit(a0) ? 'Ton action est ouverte : coche-la, ou touche le stylo pour la mettre à jour.' : 'Action ouverte en lecture.', 'ok');
       } else toast("Cette action n'existe plus.", 'err');
     }
@@ -657,6 +765,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   async function loadAll(){
     var r1 = await sb.from('listes').select('type,valeur,ordre').order('type').order('ordre');
     var r2 = await sb.from('actions').select('*').order('ordre', {ascending:true});
+    var r3 = await sb.from('projets').select('*').order('num');
+    if(r3.error){ toast('Erreur de chargement des projets : ' + errMsg(r3.error), 'err'); return false; }
+    state.projets = r3.data;
     if(r1.error || r2.error){ toast('Erreur de chargement : ' + errMsg(r1.error || r2.error), 'err'); return false; }
     var L = {sites:[],depts:[],prios:[],statuts:[]}, map = {site:'sites', departement:'depts', priorite:'prios', statut:'statuts'};
     r1.data.forEach(function(l){ if(map[l.type]) L[map[l.type]].push(l.valeur); });
@@ -671,6 +782,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     buildFilters(); buildFormLists(); render();
     if(keepForm) setFormSoft(keepForm);
     if(viewRow && $('voverlay').style.display === 'flex' && !ficheEdit) renderFiche(viewRow);
+    if(curProjet) renderProjet(false);
   }
   $('reloadBtn').addEventListener('click', async function(){ if(await loadAll()) toast('Données rechargées.', 'ok'); });
 
@@ -702,6 +814,17 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         }
         safeRefresh();
       })
+      .on('postgres_changes', {event:'*', schema:'public', table:'projets'}, function(payload){
+        if(payload.eventType === 'DELETE'){
+          state.projets = state.projets.filter(function(p){ return p.id !== payload.old.id; });
+          if(curProjet === payload.old.id){ curProjet = null; document.body.classList.remove('panelopen'); $('tkpanel').classList.remove('open'); $('tkovl').classList.remove('open'); toast('Ce projet vient d\'être supprimé.', 'err'); }
+        } else {
+          var n = payload.new, i = state.projets.findIndex(function(p){ return p.id === n.id; });
+          if(i >= 0){ if(state.projets[i].updated_at === n.updated_at) return; state.projets[i] = n; } else state.projets.push(n);
+          state.projets.sort(function(a, b){ return a.num - b.num; });
+        }
+        safeRefresh();
+      })
       .subscribe(function(status){ $('dot').classList.toggle('ok', status === 'SUBSCRIBED'); });
   }
 
@@ -719,6 +842,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     sel.innerHTML = '<option value="">'+label+'</option>' + opts.map(function(o){ return '<option>'+escH(o)+'</option>'; }).join('');
     sel.value = cur;
   }
+  $('fClos').addEventListener('change', function(){ render(); });
   ['q','fSite','fDept','fStatut','fPrio','fPilote'].forEach(function(id){
     $(id).addEventListener('input', render);
   });
@@ -822,7 +946,8 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(fpi && a.pilote !== fpi) return false;
       if(mineOnly && (!state.profil || !state.profil.nom_pilote || a.pilote !== state.profil.nom_pilote)) return false;
       if(q){
-        var blob = [a.action,a.pilote,a.levier,a.comment,a.site,a.dept].join(' ').toLowerCase();
+        var pp = state.projets.find(function(x){ return x.id === a.projet_id; });
+        var blob = [a.action,a.pilote,a.levier,a.comment,a.site,a.dept, pp ? pnum(pp) + ' ' + (pp.description || '') : ''].join(' ').toLowerCase();
         if(blob.indexOf(q) === -1) return false;
       }
       return true;
@@ -918,32 +1043,41 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   }
 
   function buildGroups(list){
+    var hideClos = $('fClos') && $('fClos').checked;
+    var actionFilters = !!($('fStatut').value || $('fPilote').value || mineOnly);
+    var q = $('q').value.toLowerCase().trim();
+    var fs = $('fSite').value, fd = $('fDept').value, fp = $('fPrio').value;
     var map = {}, out = [];
+    state.projets.slice().sort(function(a, b){ return a.num - b.num; }).forEach(function(p){
+      if(hideClos && p.statut === 'Clos') return;
+      var g = {key:'p' + p.id, projet:p, site:p.site || '', dept:p.departement || '', levier:p.titre || '', rows:[], items:[], ctx:[]};
+      if(p.description) g.ctx.push(String(p.description).split('\n')[0]);
+      map[g.key] = g; out.push(g);
+    });
     list.forEach(function(a){
-      var k = gkey(a), g = map[k];
-      if(!g){
-        g = map[k] = {key:k, site:a.site, dept:a.dept, levier:a.levier, rows:[], items:[], ctx:[]};
-        out.push(g);
-      }
+      var g = map['p' + a.projet_id]; if(!g) return;
       g.rows.push(a);
-      rowItems(a).forEach(function(it){
-        g.items.push(it);
-        if(it.desc && g.ctx.indexOf(it.desc) === -1) g.ctx.push(it.desc);
-      });
+      rowItems(a).forEach(function(it){ g.items.push(it); });
+    });
+    out = out.filter(function(g){
+      if(g.rows.length) return true;
+      if(actionFilters) return false;
+      var p = g.projet;
+      if(fs && p.site !== fs) return false;
+      if(fd && p.departement !== fd) return false;
+      if(fp && p.priorite !== fp) return false;
+      if(q && [p.titre, p.description, p.emetteur, p.site, p.departement, pnum(p)].join(' ').toLowerCase().indexOf(q) === -1) return false;
+      return true;
     });
     out.forEach(function(g){
-      var prios = g.rows.map(function(r){ return r.prio; }).filter(Boolean).sort();
-      g.prio  = prios.length ? prios[0] : '';
+      g.prio  = g.projet.priorite || '';
       g.total = g.items.length;
       g.done  = g.items.filter(function(i){ return i.done; }).length;
       g.late  = g.items.filter(itemLate).length;
       var dues = g.items.filter(function(i){ return !i.done && i.due; }).map(function(i){ return i.due; }).sort();
       g.next  = dues.length ? dues[0] : '';
       g.pct   = g.total ? (g.done / g.total) : 0;
-      /* Commentaire recopie a l'identique sur toutes les lignes du levier :
-         on le remonte une seule fois dans l'entete du bloc. */
-      var c0 = String(g.rows[0].comment || '').trim();
-      g.commonComment = (c0 && g.rows.every(function(r){ return String(r.comment || '').trim() === c0; })) ? c0 : '';
+      g.commonComment = '';
     });
     return out;
   }
@@ -1029,11 +1163,11 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         var isOpen = openGroups[g.key] || !!$('q').value.trim() || mineOnly || groups.length <= 3;
         return '<div class="card gcard' + (isOpen ? '' : ' collapsed') + '">'
           + '<div class="ghd" data-gtoggle="' + escH(g.key) + '"><span class="gtog">&#9662;</span>'
-            + '<div class="gmeta">' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
+            + '<div class="gmeta"><span class="gnum">' + pnum(g.projet) + '</span>' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
             + '<div class="glev">' + escH(g.levier || '(projet non renseigné)') + '</div>'
             + (g.ctx.length ? '<div class="gctx">' + escH(g.ctx.join('\n')) + '</div>' : '')
             + (g.commonComment ? '<div class="gcom"><b>Commentaire :</b> ' + escH(g.commonComment) + '</div>' : '')
-            + '<div class="gsub" style="margin-top:8px">' + groupChips(g) + '</div>'
+            + '<div class="gsub" style="margin-top:8px"><span class="tk-st sm ' + stCls(g.projet.statut) + '">' + escH(g.projet.statut) + '</span> ' + groupChips(g) + ' <button type="button" class="gbtn fiche" data-projet="' + g.projet.id + '">📋 Fiche</button></div>'
           + '</div>'
           + '<div class="gbody">'
           + g.items.map(function(it){
@@ -1053,7 +1187,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
             }).join('')
           + addFormHtml(gi, true)
           + '</div></div>';
-      }).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--fahrner-gray)">Aucune action</div>';
+      }).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--fahrner-gray)">Aucun projet</div>';
       return;
     }
     $('thead').innerHTML = '<tr>'
@@ -1063,14 +1197,15 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var html = '';
     groups.forEach(function(g, gi){
       html += '<tr class="grow"><td colspan="8"><div class="ghead">'
-        + '<div class="gmain">'
-          + '<div class="gmeta">' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
+        + '<div class="gmain" data-projet="' + g.projet.id + '" title="Ouvrir la fiche projet">'
+          + '<div class="gmeta"><span class="gnum">' + pnum(g.projet) + '</span>' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
           + '<div class="glev">' + escH(g.levier || '(projet non renseigné)') + '</div>'
           + (g.ctx.length ? '<div class="gctx">' + escH(g.ctx.join('\n')) + '</div>' : '')
           + (g.commonComment ? '<div class="gcom"><b>Commentaire :</b> ' + escH(g.commonComment) + '</div>' : '')
         + '</div>'
-        + '<div class="gright">' + groupChips(g)
-        + ' <button type="button" class="gbtn" data-add-open="' + gi + '">+ Action</button></div>'
+        + '<div class="gright"><span class="tk-st sm ' + stCls(g.projet.statut) + '">' + escH(g.projet.statut) + '</span> ' + groupChips(g)
+        + ' <button type="button" class="gbtn" data-add-open="' + gi + '">+ Action</button>'
+        + ' <button type="button" class="gbtn fiche" data-projet="' + g.projet.id + '">📋 Fiche</button></div>'
         + '</div></td></tr>';
       g.items.forEach(function(it){
         var lateInit = itemLate(it) && !it.dnouv, lateNouv = itemLate(it) && !!it.dnouv;
@@ -1159,17 +1294,15 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       site:   g.site || '',
       dept:   g.dept || '',
       levier: g.levier || '',
-      action: '[ ] ' + String(label).replace(/[\r\n]+/g, ' ').trim(),
+      action: String(label).replace(/[\r\n]+/g, ' ').trim(),
+      projet_id: g.projet ? g.projet.id : (g.projet_id || null),
       pilote: String(pilote || '').trim(),
       dinit:  /^\d{4}-\d{2}-\d{2}$/.test(due || '') ? due : '',
       dnouv:  '',
       statut: 'Non commencée',
       comment:''
     };
-    if(!data.site || !data.dept){
-      toast('Site et département sont obligatoires — utilise « + Nouveau projet ».', 'err');
-      return;
-    }
+    if(!data.projet_id){ toast('Projet introuvable — ouvre sa fiche pour ajouter l\'action.', 'err'); return; }
     pendingFocus = g.key;
     try{
       var r = await persist(null, data);
@@ -1270,6 +1403,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   document.addEventListener('click', function(e){
     if($('overlay').style.display === 'flex') return;
     if(!e.target.closest) return;
+    if(e.target.closest('#tkpanel')) return;
+    var pjc = e.target.closest('[data-projet]');
+    if(pjc && !e.target.closest('input,select,textarea,[data-cell]')){ openProjet(+pjc.getAttribute('data-projet')); return; }
     var gt = e.target.closest('[data-gtoggle]');
     if(gt && !e.target.closest('button,input,[data-cell]')){
       var gk = gt.getAttribute('data-gtoggle');
@@ -1301,7 +1437,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var dn = e.target.closest('[data-done]');
     if(dn){ toggleDone(+dn.getAttribute('data-done'), dn.checked, dn); return; }
     var ed = e.target.closest('[data-edit]');
-    if(ed){ closeView(); openModal(+ed.getAttribute('data-edit')); return; }
+    if(ed){ closeView(); if(!openProjetForAction(+ed.getAttribute('data-edit'))) openModal(+ed.getAttribute('data-edit')); return; }
     var vw = e.target.closest('[data-view]');
     if(vw){ openView(+vw.getAttribute('data-view')); return; }
     if(e.target.closest('[data-noview]')) return;
@@ -1443,7 +1579,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     label = String(label || '').trim(); if(!label) return;
     var a = state.actions.find(function(x){ return x.row === rowNum; });
     if(!a) return;
-    await createActionRow({key:gkey(a), site:a.site, dept:a.dept, levier:a.levier, prio:a.prio}, label, pilote, due);
+    await createActionRow({key:'p' + a.projet_id, projet_id:a.projet_id, site:a.site, dept:a.dept, levier:a.levier, prio:a.prio}, label, pilote, due);
     var inp = $('addActInp'); if(inp){ inp.value = ''; inp.focus(); }
     var ap = $('addActPil'); if(ap) ap.value = '';
     var ad = $('addActDue'); if(ad) ad.value = '';
@@ -1485,7 +1621,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   function closeView(){ $('voverlay').style.display = 'none'; }
   $('vclose').addEventListener('click', closeView);
   $('vcloseBtn').addEventListener('click', closeView);
-  $('veditBtn').addEventListener('click', function(){ var r = viewRow; closeView(); if(r) openModal(r); });
+  $('veditBtn').addEventListener('click', function(){ var r = viewRow; closeView(); if(r && !openProjetForAction(r)) openModal(r); });
   $('voverlay').addEventListener('mousedown', function(e){ if(e.target === $('voverlay')) closeView(); });
 
   /* ---------- Formulaire ---------- */
@@ -1536,7 +1672,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   }
   function isDirtyForm(){ return openSnapshot !== null && JSON.stringify(formData()) !== openSnapshot; }
 
-  $('newBtn').addEventListener('click', function(){ openModal(null); });
+  $('newBtn').addEventListener('click', function(){ newProjet(); });
   function openModal(rowNum){
     state.editRow = rowNum;
     var a = rowNum ? state.actions.find(function(x){ return x.row === rowNum; }) : null;
@@ -1784,17 +1920,383 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     return rowNum;
   }
 
+
+  /* ===================== Fiche PROJET (format Ticket) ===================== */
+  var STATUTS_P = ['Ouvert','En cours','À vérifier','Clos'];
+  var curProjet = null, lastMovedA = null, pTimers = {};
+  function projetById(id){ return state.projets.find(function(p){ return p.id === id; }); }
+  function pnum(p){ return 'P-' + String(p.num || 0).padStart(4, '0'); }
+  function stCls(s){ return {'Ouvert':'o','En cours':'c','À vérifier':'v','Clos':'k'}[s] || ''; }
+  function canEditProjet(p){ return isAdmin() || (!!state.profil && state.profil.role === 'contributeur' && p.created_by === state.uid); }
+  function actsOf(p){ return state.actions.filter(function(a){ return a.projet_id === p.id; }); }
+  function isFait(a){ return isDone(a.statut); }
+  function delaiOf(a){ return a.dnouv || a.dinit || ''; }
+  function isoLocal(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  var _lim = {j:'', v:''};
+  function procheLim(){ var t = todayISO(); if(_lim.j === t) return _lim.v; var d = new Date(), n = 0; while(n < 2){ d.setDate(d.getDate()+1); if(d.getDay() % 6 !== 0) n++; } _lim = {j:t, v:isoLocal(d)}; return _lim.v; }
+  function etatA(a){ if(isFait(a)) return 'done'; var d = delaiOf(a); if(!d) return 'none'; if(d < todayISO()) return 'late'; return d <= procheLim() ? 'warn' : 'ok'; }
+  function byPlanP(L){
+    var open = L.filter(function(a){ return !isFait(a); }).sort(function(x, y){ return (delaiOf(x) || '9999').localeCompare(delaiOf(y) || '9999') || (x.ordre - y.ordre) || (x.row - y.row); });
+    var done = L.filter(isFait).sort(function(x, y){ return String(y.date_fait || '').localeCompare(String(x.date_fait || '')) || (x.row - y.row); });
+    return open.concat(done);
+  }
+  function ageJ(p){ var fin = (p.statut === 'Clos' && p.date_cloture) ? new Date(p.date_cloture) : new Date(); return Math.max(0, Math.floor((fin - new Date(p.date_ouverture)) / 864e5)); }
+  function fmtD(iso){ return iso ? fdate(String(iso).slice(0, 10)) : ''; }
+  function optsL(list, v, vide){
+    var L = list.slice(); if(v && L.indexOf(v) === -1) L.push(v);
+    return (vide ? '<option value=""></option>' : '') + L.map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + escH(o) + '</option>'; }).join('');
+  }
+  function pilotesConnus(){
+    return uniq(state.actions.map(function(a){ return a.pilote; }).concat(state.projets.map(function(p){ return p.emetteur; }))
+      .concat(state.profil && state.profil.nom_pilote ? [state.profil.nom_pilote] : []));
+  }
+
+  function openProjet(id){
+    if(!projetById(id)) return;
+    closeView();
+    curProjet = id; document.body.classList.add('panelopen');
+    renderProjet(true);
+    $('tkpanel').classList.add('open'); $('tkovl').classList.add('open');
+    if(!lastMovedA) $('tkpanel').scrollTop = 0;
+    loadPJ(id);
+  }
+  function openProjetForAction(actionId){
+    var a = state.actions.find(function(x){ return x.row === actionId; });
+    if(a && a.projet_id){ lastMovedA = actionId; openProjet(a.projet_id); return true; }
+    return false;
+  }
+  async function flushTimers(){
+    var ks = Object.keys(pTimers);
+    for(var i = 0; i < ks.length; i++){ var t = pTimers[ks[i]]; if(!t) continue; clearTimeout(t.h); delete pTimers[ks[i]]; await t.fn(); }
+  }
+  async function closeProjet(){
+    if(!curProjet) return;
+    await flushTimers();
+    var p = projetById(curProjet);
+    curProjet = null;
+    document.body.classList.remove('panelopen');
+    $('tkpanel').classList.remove('open'); $('tkovl').classList.remove('open');
+    if(p){
+      /* Lignes d'action restées vides : retirées */
+      var moi = (state.profil && state.profil.nom_pilote) || '';
+      var vides = actsOf(p).filter(function(a){ return !String(a.action || '').trim() && !delaiOf(a) && !String(a.comment || '').trim() && (!a.pilote || a.pilote === moi) && (isAdmin() || a.created_by === state.uid); });
+      for(var i = 0; i < vides.length; i++){
+        var id0 = vides[i].row, rd = await sb.from('actions').delete().eq('id', id0);
+        if(!rd.error) state.actions = state.actions.filter(function(x){ return x.row !== id0; });
+      }
+      /* Projet créé par erreur (aucun titre, aucune action, aucune pièce jointe) : supprimé */
+      if(!String(p.titre || '').trim() && !actsOf(p).length && !(state.pjs[p.id] || []).length && isAdmin()){
+        var r = await sb.from('projets').delete().eq('id', p.id);
+        if(!r.error){ state.projets = state.projets.filter(function(x){ return x.id !== p.id; }); toast('Projet vide non enregistré.', 'ok'); }
+      }
+    }
+    refreshUI();
+  }
+  $('tkovl').addEventListener('click', function(){ closeProjet(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && curProjet && !document.querySelector('.cellinp')) closeProjet(); });
+
+  async function newProjet(){
+    if(!state.profil) return;
+    var p0 = {titre:'', statut:'Ouvert', priorite:'2-Moyenne', emetteur: state.profil.nom_pilote || null,
+              site: $('fSite').value || null, departement: $('fDept').value || null};
+    var r = await sb.from('projets').insert(p0).select().single();
+    if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); return; }
+    state.projets.push(r.data);
+    render();
+    openProjet(r.data.id);
+  }
+
+  /* ---------- Écritures ---------- */
+  function debounce(key, fn, ms){
+    if(pTimers[key]) clearTimeout(pTimers[key].h);
+    pTimers[key] = {fn:fn, h:setTimeout(function(){ delete pTimers[key]; fn(); }, ms || 700)};
+  }
+  async function patchProjet(p, champs){
+    var r = await sb.from('projets').update(champs).eq('id', p.id).select();
+    if(r.error || !r.data || !r.data.length){
+      toast('Échec : ' + (r.error ? errMsg(r.error) : "Modification réservée au créateur du projet ou à l'administrateur."), 'err');
+      renderProjet(true); return false;
+    }
+    var n = r.data[0], i = state.projets.findIndex(function(x){ return x.id === n.id; });
+    if(i >= 0) state.projets[i] = n;
+    actsOf(n).forEach(function(a){ a.site = n.site || ''; a.dept = n.departement || ''; a.prio = n.priorite || ''; a.levier = n.titre || ''; });
+    if(!typingInline()) render();
+    return true;
+  }
+  var A_COL = {action:'action', pilote:'pilote', dinit:'date_initiale', dnouv:'date_nouvelle', statut:'statut', comment:'commentaires'};
+  async function patchAction(a, champs){
+    var payload = {};
+    Object.keys(champs).forEach(function(k){ var v = champs[k]; payload[A_COL[k]] = (v === '' || v == null) ? (k === 'action' ? '' : null) : v; });
+    var r = await sb.from('actions').update(payload).eq('id', a.row).select();
+    if(r.error || !r.data || !r.data.length){
+      toast('Échec : ' + (r.error ? errMsg(r.error) : "Modification réservée au pilote de l'action (" + (a.pilote || 'non attribuée') + ") ou à l'administrateur."), 'err');
+      renderProjet(true); return false;
+    }
+    var n = toLocal(r.data[0]), i = state.actions.findIndex(function(x){ return x.row === n.row; });
+    if(i >= 0) state.actions[i] = n;
+    if(!typingInline()) render();
+    return true;
+  }
+  async function setStatutP(p, s){
+    if(s === 'Clos' && p.statut !== 'Clos'){
+      var A = actsOf(p), open = A.filter(function(a){ return !isFait(a); }).length;
+      if(open || !A.length){
+        var msg = !A.length ? "Ce projet n'a aucune action."
+          : open > 1 ? 'Il reste ' + open + ' actions non soldées. Elles resteront non cochées dans le projet (historique).'
+          : 'Il reste 1 action non soldée. Elle restera non cochée dans le projet (historique).';
+        if(!confirm(msg + '\n\nClôturer le projet quand même ?')) return false;
+      }
+    }
+    return await patchProjet(p, {statut:s});
+  }
+
+  /* ---------- Rendu de la fiche ---------- */
+  function renderProjet(full){
+    var p = projetById(curProjet);
+    if(!p){ if(curProjet) closeProjet(); return; }
+    var P = $('tkpanel');
+    var ae = document.activeElement;
+    if(!full && ae && P.contains(ae) && ae.dataset && ae.dataset.focus) return;   // ne pas réécrire pendant une saisie
+    var A = byPlanP(actsOf(p)), d = A.filter(isFait).length, moved = lastMovedA; lastMovedA = null;
+    var PJ = state.pjs[p.id] || [], ed = canEditProjet(p), dis = ed ? '' : ' disabled';
+    var clos = p.statut === 'Clos', nOpen = A.length - d;
+    var note = clos ? '<div class="tk-note ok">Projet clos le ' + fmtD(p.date_cloture) + (nOpen ? ' avec ' + nOpen + ' action' + (nOpen > 1 ? 's' : '') + ' non soldée' + (nOpen > 1 ? 's' : '') : '') + '.</div>'
+      : nOpen ? '<div class="tk-note">' + nOpen + ' action' + (nOpen > 1 ? 's' : '') + ' encore ouverte' + (nOpen > 1 ? 's' : '') + ' : la clôture reste possible (confirmation demandée).</div>'
+      : A.length ? '<div class="tk-note ok">Toutes les actions sont faites : le projet peut être clôturé.</div>'
+      : '<div class="tk-note">Aucune action : ajoute le plan d\'actions du projet.</div>';
+    var primary = !ed ? '' : clos ? '<button class="tk-btn" id="pReopen">Rouvrir le projet</button>' : '<button class="tk-btn" id="pCloseT">Clôturer le projet</button>';
+    var pil = pilotesConnus();
+    var pOpts = function(sel){ return '<option value="">— Pilote —</option>' + pil.map(function(n){ return '<option' + (n === sel ? ' selected' : '') + '>' + escH(n) + '</option>'; }).join('')
+      + (isAdmin() ? '<option value="__new">＋ Autre pilote…</option>' : ''); };
+    P.innerHTML =
+    '<div class="tk">'
+    + '<div class="tk-top">'
+      + '<div class="tk-h"><div><div class="tk-id">' + pnum(p) + '</div><div class="tk-sub">Ouvert le ' + fmtD(p.date_ouverture) + ' · ' + ageJ(p) + ' j</div></div>'
+        + '<div class="tk-hr"><span class="tk-st ' + stCls(p.statut) + '">' + escH(p.statut) + '</span><button class="tk-x" id="pClose" title="Fermer (Échap)">✕</button></div></div>'
+      + '<div class="tk-pb fl"><label>Projet</label><input class="big" data-focus="titre" id="pTitre" value="' + escH(p.titre) + '" placeholder="Titre du projet" title="' + escH(p.titre) + '"' + dis + '></div>'
+    + '</div>'
+    + '<div class="tk-b">'
+      + '<div class="g2">'
+        + '<div class="fl"><label>Site</label><select id="pSite"' + dis + '>' + optsL(state.listes.sites, p.site || '', true) + '</select></div>'
+        + '<div class="fl"><label>Département</label><select id="pDept"' + dis + '>' + optsL(state.listes.depts, p.departement || '', true) + '</select></div>'
+        + '<div class="fl"><label>Priorité</label><select id="pPrio"' + dis + '>' + optsL(state.listes.prios.length ? state.listes.prios : ['1-Haute','2-Moyenne','3-Basse'], p.priorite || '', true) + '</select></div>'
+        + '<div class="fl"><label>Statut</label><select id="pStatut"' + dis + '>' + optsL(STATUTS_P, p.statut) + '</select></div>'
+        + '<div class="fl"><label>Émetteur</label><input data-focus="em" id="pEm" list="pilotes" value="' + escH(p.emetteur || '') + '" placeholder="—"' + dis + '></div>'
+        + '<div class="fl"><label>Ouvert le</label><input disabled value="' + fmtD(p.date_ouverture) + '"></div>'
+      + '</div>'
+      + '<div class="fl"><label>Description — constat factuel</label><textarea data-focus="desc" id="pDesc" placeholder="Quoi, où, quand, combien"' + dis + '>' + escH(p.description || '') + '</textarea></div>'
+      + '<div class="tk-sec"><label>Pièces jointes</label><span class="chip" id="pPjN">' + PJ.length + '</span><button class="sec-add" id="pPjAdd" title="Word, Excel, PDF, photo… (25 Mo maximum par fichier)">📎 Ajouter un fichier</button><input type="file" id="pPjFile" multiple hidden></div>'
+      + '<div class="pj-zone pj-ok" id="pPjZone"></div>'
+      + '<div class="tk-sec"><label>Plan d\'actions</label><span class="chip ' + (d === A.length && A.length ? 'ok' : '') + '">' + d + '/' + A.length + '</span><button class="sec-add" id="pAdd">+ Ajouter une action</button></div>'
+      + '<div class="acts">' + A.map(function(a, i){
+          var e = etatA(a), f = isFait(a), okA = canEdit(a);
+          var sep = f && (i === 0 || !isFait(A[i-1])) ? '<div class="act-sep">Réalisées · ' + d + '</div>' : '';
+          var com = String(a.comment || '').trim();
+          return sep + '<div class="act ' + (f ? 'done ' : '') + (a.row === moved ? 'moved' : '') + '" data-a="' + a.row + '">'
+            + '<span class="n">' + (i + 1) + '</span>'
+            + '<input type="checkbox" class="aFait"' + (f ? ' checked' : '') + (okA ? '' : ' disabled') + ' title="' + (f ? 'Réalisée le ' + fmtD(a.date_fait) : 'Marquer comme réalisée') + '">'
+            + '<input type="text" class="aTxt" data-focus="a' + a.row + '" value="' + escH(a.action) + '" placeholder="Action à réaliser"' + (okA ? '' : ' disabled') + '>'
+            + '<select class="aPil"' + (isAdmin() ? '' : ' disabled') + '>' + pOpts(a.pilote) + '</select>'
+            + '<div class="aDw"><input type="date" class="aDel ' + (f ? '' : 'd-' + e) + '" data-focus="d' + a.row + '" value="' + delaiOf(a) + '"' + (okA ? '' : ' disabled') + '>'
+              + (a.dnouv && a.dinit && a.dnouv !== a.dinit ? '<small class="aIni" title="Échéance initiale, avant report">initiale : ' + fmtD(a.dinit) + '</small>' : '') + '</div>'
+            + (isAdmin() || a.created_by === state.uid ? '<button class="del aDelete" title="Supprimer l\'action">✕</button>' : '<span></span>')
+            + (!f || com ? '<textarea class="aCom ' + (com ? 'has' : '') + '" rows="1" data-focus="c' + a.row + '" placeholder="💬 Ajouter un commentaire…"' + (okA ? '' : ' disabled') + '>' + escH(a.comment || '') + '</textarea>' : '')
+            + '</div>';
+        }).join('') + '</div>'
+      + note + primary
+      + (isAdmin() ? '<button class="tk-btn out" id="pDelT">✕ Supprimer le projet (créé par erreur)</button>' : '')
+      + '<div class="tk-links"><button id="pPrint">Imprimer la fiche</button></div>'
+    + '</div>'
+    + '<div class="tk-bar"><button class="tk-bar-x" id="pClose2">✕ Fermer</button></div>'
+    + '</div>';
+
+    $('pClose').onclick = closeProjet; $('pClose2').onclick = closeProjet;
+    /* Champs du projet : enregistrement automatique */
+    var bindTxt = function(id, col){ P.querySelector('#' + id).addEventListener('input', function(e){ var v = e.target.value; p[col] = v; debounce('p' + p.id + col, function(){ var c = {}; c[col] = v.trim() || (col === 'titre' ? '' : null); return patchProjet(p, c); }); }); };
+    bindTxt('pTitre', 'titre'); bindTxt('pDesc', 'description'); bindTxt('pEm', 'emetteur');
+    var bindSel = function(id, col){ P.querySelector('#' + id).addEventListener('change', function(e){ var c = {}; c[col] = e.target.value || null; patchProjet(p, c); }); };
+    bindSel('pSite', 'site'); bindSel('pDept', 'departement'); bindSel('pPrio', 'priorite');
+    $('pStatut').onchange = async function(e){ if(!await setStatutP(p, e.target.value)) e.target.value = p.statut; renderProjet(true); };
+    /* Plan d'actions */
+    P.querySelectorAll('.act').forEach(function(row){
+      var a = state.actions.find(function(x){ return x.row === +row.dataset.a; }); if(!a) return;
+      row.querySelector('.aTxt').oninput = function(e){ var v = e.target.value; a.action = v; debounce('a' + a.row, function(){ return patchAction(a, {action:v}); }); };
+      var com = row.querySelector('.aCom');
+      if(com){
+        var ht = function(){ com.style.height = 'auto'; com.style.height = com.scrollHeight + 2 + 'px'; }; ht();
+        com.oninput = function(e){ var v = e.target.value; a.comment = v; com.classList.toggle('has', !!v.trim()); ht(); debounce('c' + a.row, function(){ return patchAction(a, {comment:v}); }); };
+      }
+      row.querySelector('.aPil').onchange = async function(e){
+        var v = e.target.value;
+        if(v === '__new'){ v = (prompt('Nom du nouveau pilote (ex : Rocco V.) :') || '').trim(); if(!v){ e.target.value = a.pilote || ''; return; } }
+        if(await patchAction(a, {pilote:v})){ renderProjet(true); toast('Pilote attribué' + (v ? ' : ' + v : '') + '.', 'ok'); }
+      };
+      var dEl = row.querySelector('.aDel'), dChg = false;
+      dEl.onchange = function(e){
+        var v = e.target.value, champs;
+        if(!v) champs = a.dnouv ? {dnouv:''} : {dinit:''};
+        else if(!a.dinit) champs = {dinit:v};
+        else champs = {dnouv: v === a.dinit ? '' : v};   // l'échéance initiale est conservée : seule l'échéance révisée bouge
+        Object.keys(champs).forEach(function(k){ a[k] = champs[k]; });
+        dChg = true; e.target.className = 'aDel ' + (isFait(a) ? '' : 'd-' + etatA(a));
+        patchAction(a, champs);
+      };
+      dEl.onblur = function(){ if(!dChg) return; dChg = false; lastMovedA = a.row; setTimeout(function(){ renderProjet(true); }, 150); };
+      row.querySelector('.aFait').onchange = async function(e){
+        lastMovedA = a.row;
+        if(await patchAction(a, {statut: e.target.checked ? 'Terminée' : 'Encours'})){
+          if(e.target.checked && p.statut === 'Ouvert' && canEditProjet(p)) await patchProjet(p, {statut:'En cours'});
+          renderProjet(true);
+        }
+      };
+      var del = row.querySelector('.aDelete');
+      if(del) del.onclick = async function(){
+        if(!confirm('Supprimer cette action ?')) return;
+        var r = await sb.from('actions').delete().eq('id', a.row);
+        if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); return; }
+        state.actions = state.actions.filter(function(x){ return x.row !== a.row; });
+        renderProjet(true); render();
+      };
+    });
+    $('pAdd').onclick = async function(){
+      var ins = {projet_id:p.id, action:'', statut:'Non commencée', pilote: isAdmin() ? null : (state.profil.nom_pilote || null)};
+      var r = await sb.from('actions').insert(ins).select().single();
+      if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); return; }
+      state.actions.push(toLocal(r.data)); sortActions();
+      if(p.statut === 'Ouvert' && ed) await patchProjet(p, {statut:'En cours'});
+      renderProjet(true); render();
+      var inp = P.querySelector('[data-a="' + r.data.id + '"] .aTxt'); if(inp) inp.focus();
+    };
+    var pc = $('pCloseT'); if(pc) pc.onclick = async function(){ if(await setStatutP(p, 'Clos')) renderProjet(true); };
+    var pr = $('pReopen'); if(pr) pr.onclick = async function(){ if(await patchProjet(p, {statut:'En cours'})) renderProjet(true); };
+    var pdel = $('pDelT'); if(pdel) pdel.onclick = async function(){
+      if(!confirm('Supprimer définitivement le projet ' + pnum(p) + ', ses actions et ses pièces jointes ?')) return;
+      var chemins = (state.pjs[p.id] || []).map(function(x){ return x.chemin; });
+      if(chemins.length) await sb.storage.from('pieces-jointes').remove(chemins);
+      var r = await sb.from('projets').delete().eq('id', p.id);
+      if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); return; }
+      state.projets = state.projets.filter(function(x){ return x.id !== p.id; });
+      state.actions = state.actions.filter(function(x){ return x.projet_id !== p.id; });
+      curProjet = null; document.body.classList.remove('panelopen');
+      $('tkpanel').classList.remove('open'); $('tkovl').classList.remove('open');
+      refreshUI(); toast('Projet supprimé.', 'ok');
+    };
+    $('pPrint').onclick = function(){ printProjet(p); };
+    /* Pièces jointes */
+    $('pPjAdd').onclick = function(){ $('pPjFile').click(); };
+    $('pPjFile').onchange = function(e){ var F = Array.from(e.target.files || []); e.target.value = ''; addPJ(p.id, F); };
+    var Z = $('pPjZone');
+    Z.ondragover = function(e){ e.preventDefault(); Z.classList.add('over'); };
+    Z.ondragleave = function(){ Z.classList.remove('over'); };
+    Z.ondrop = function(e){ e.preventDefault(); Z.classList.remove('over'); var F = Array.from((e.dataTransfer && e.dataTransfer.files) || []); if(F.length) addPJ(p.id, F); };
+    renderPJ();
+    if(full && !p.titre && ed) $('pTitre').focus();
+    if(moved){ var mv = P.querySelector('[data-a="' + moved + '"]'); if(mv && mv.scrollIntoView) mv.scrollIntoView({block:'center'}); }
+  }
+
+  /* ---------- Pièces jointes (stockage en ligne privé) ---------- */
+  function pjIcone(pj){ var n = (pj.nom || '').toLowerCase();
+    return /\.pdf$/.test(n) ? '📕' : /\.(xlsx?|csv)$/.test(n) ? '📗' : /\.(docx?|rtf)$/.test(n) ? '📘' : /\.(pptx?)$/.test(n) ? '📙' : /\.(zip|7z|rar)$/.test(n) ? '🗜️' : /\.(eml|msg)$/.test(n) ? '✉️' : '📄'; }
+  function pjImg(pj){ return /^image\//.test(pj.type_mime || '') || /\.(png|jpe?g|gif|webp|heic)$/i.test(pj.nom || ''); }
+  function pjTaille(o){ o = +o || 0; return o > 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko'; }
+  async function loadPJ(pid){
+    var r = await sb.from('pieces_jointes').select('*').eq('projet_id', pid).order('created_at');
+    state.pjs[pid] = r.data || [];
+    if(curProjet === pid) renderPJ();
+  }
+  async function renderPJ(){
+    var p = projetById(curProjet), Z = $('pPjZone'); if(!p || !Z) return;
+    var PJ = state.pjs[p.id] || [];
+    if($('pPjN')) $('pPjN').textContent = PJ.length;
+    Z.innerHTML = PJ.map(function(pj){
+      var del = isAdmin() || pj.created_by === state.uid;
+      return '<div class="pj" data-pj="' + pj.id + '"><span class="pj-ic">' + (pjImg(pj) ? '<img alt="" data-ch="' + escH(pj.chemin) + '">' : pjIcone(pj)) + '</span>'
+        + '<button class="pj-name" title="Ouvrir">' + escH(pj.nom) + '</button>'
+        + '<span class="pj-meta">' + pjTaille(pj.taille) + ' · ' + fmtD(pj.created_at) + '</span>'
+        + (del ? '<button class="del pjDel" title="Retirer du projet">✕</button>' : '') + '</div>';
+    }).join('') + '<div class="pj-drop">' + (PJ.length ? '' : 'Aucune pièce jointe. ') + 'Glisse un fichier ici, ou colle une capture d\'écran (Ctrl+V).</div>';
+    Z.querySelectorAll('.pj').forEach(function(r){
+      var pj = PJ.find(function(x){ return x.id === +r.dataset.pj; }); if(!pj) return;
+      r.querySelector('.pj-name').onclick = function(){ openPJ(pj); };
+      var x = r.querySelector('.pjDel');
+      if(x) x.onclick = async function(){
+        if(!confirm('Retirer « ' + pj.nom + ' » de ce projet ?')) return;
+        await sb.storage.from('pieces-jointes').remove([pj.chemin]);
+        var d = await sb.from('pieces_jointes').delete().eq('id', pj.id);
+        if(d.error){ toast('Échec : ' + errMsg(d.error), 'err'); return; }
+        loadPJ(p.id);
+      };
+    });
+    var imgs = Array.from(Z.querySelectorAll('img[data-ch]'));
+    if(imgs.length){
+      var s = await sb.storage.from('pieces-jointes').createSignedUrls(imgs.map(function(i){ return i.dataset.ch; }), 3600);
+      (s.data || []).forEach(function(u, k){ if(u && u.signedUrl && imgs[k]) imgs[k].src = u.signedUrl; });
+    }
+  }
+  async function addPJ(pid, files){
+    var max = 25 * 1048576, n = 0;
+    for(var i = 0; i < files.length; i++){
+      var f = files[i];
+      if(f.size > max){ toast('« ' + f.name + ' » dépasse 25 Mo : non ajouté.', 'err'); continue; }
+      var safe = (f.name || 'fichier').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\-]+/g, '_').slice(-120);
+      var chemin = 'projet-' + pid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + safe;
+      toast('Envoi de « ' + f.name + ' »…', 'ok');
+      var up = await sb.storage.from('pieces-jointes').upload(chemin, f, {contentType: f.type || 'application/octet-stream', upsert:false});
+      if(up.error){ toast("Échec de l'envoi : " + errMsg(up.error), 'err'); continue; }
+      var ins = await sb.from('pieces_jointes').insert({projet_id:pid, nom:f.name || safe, chemin:chemin, taille:f.size, type_mime:f.type || null});
+      if(ins.error){ await sb.storage.from('pieces-jointes').remove([chemin]); toast('Échec : ' + errMsg(ins.error), 'err'); continue; }
+      n++;
+    }
+    if(n) toast('✓ ' + n + ' fichier' + (n > 1 ? 's' : '') + ' ajouté' + (n > 1 ? 's' : '') + '.', 'ok');
+    loadPJ(pid);
+  }
+  async function openPJ(pj){
+    var w = window.open('', '_blank');   // ouverture immédiate (sinon bloquée sur iPhone)
+    var s = await sb.storage.from('pieces-jointes').createSignedUrl(pj.chemin, 600);
+    if(s.error){ if(w) w.close(); toast('Échec : ' + errMsg(s.error), 'err'); return; }
+    if(w) w.location.href = s.data.signedUrl; else location.href = s.data.signedUrl;
+  }
+  document.addEventListener('paste', function(e){
+    if(!curProjet || !e.clipboardData) return;
+    var F = Array.from(e.clipboardData.files || []).filter(function(f){ return /^image\//.test(f.type); });
+    if(!F.length) return;
+    e.preventDefault();
+    var d = new Date(), st = isoLocal(d).replace(/-/g, '') + '-' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0');
+    addPJ(curProjet, F.map(function(f, i){ return new File([f], 'capture-' + st + (i ? '-' + i : '') + '.' + ((f.type.split('/')[1] || 'png').replace('jpeg','jpg')), {type:f.type}); }));
+  });
+
+  /* ---------- Impression de la fiche ---------- */
+  function printProjet(p){
+    var A = byPlanP(actsOf(p)), PJ = state.pjs[p.id] || [];
+    var row = function(l, v){ return '<tr><th>' + l + '</th><td>' + escH(v || '—') + '</td></tr>'; };
+    var w = window.open('', '_blank'); if(!w) return;
+    w.document.write('<html><head><meta charset="utf-8"><title>' + pnum(p) + '</title><style>body{font-family:Arial;color:#1C2B3A;margin:24px}h1{border-bottom:3px solid #E63329;padding-bottom:6px;font-size:20px}'
+      + 'table{border-collapse:collapse;width:100%;margin:10px 0 18px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top;font-size:12px}th{background:#F1F5F9;width:150px}'
+      + 'h2{font-size:14px;margin:18px 0 6px;text-transform:uppercase;color:#64748B}.d{white-space:pre-line}</style></head><body>'
+      + '<h1>' + pnum(p) + ' — ' + escH(p.titre || '(sans titre)') + '</h1><table>'
+      + row('Statut', p.statut) + row('Site', p.site) + row('Département', p.departement) + row('Priorité', p.priorite) + row('Émetteur', p.emetteur)
+      + row('Ouvert le', fmtD(p.date_ouverture)) + (p.date_cloture ? row('Clos le', fmtD(p.date_cloture)) : '') + '</table>'
+      + '<h2>Description — constat factuel</h2><div class="d">' + escH(p.description || '—') + '</div>'
+      + '<h2>Plan d\'actions</h2><table><tr><th style="width:24px">#</th><th style="width:auto">Action</th><th>Pilote</th><th>Délai</th><th>Réalisée</th></tr>'
+      + A.map(function(a, i){ return '<tr><td>' + (i + 1) + '</td><td>' + escH(a.action) + (a.comment ? '<div class="d" style="color:#64748B;font-style:italic">' + escH(a.comment) + '</div>' : '') + '</td><td>' + escH(a.pilote || '') + '</td><td>' + fmtD(delaiOf(a)) + '</td><td>' + (isFait(a) ? '✓ ' + fmtD(a.date_fait) : '') + '</td></tr>'; }).join('')
+      + '</table>' + (PJ.length ? '<h2>Pièces jointes</h2><ul>' + PJ.map(function(x){ return '<li>' + escH(x.nom) + '</li>'; }).join('') + '</ul>' : '')
+      + '<p style="font-size:10px;color:#94A3B8;margin-top:24px">Fahrner Industries — Road Map Opérations — imprimé le ' + new Date().toLocaleDateString('fr-FR') + '</p>'
+      + '<script>window.onload=function(){window.print()}<\/script></body></html>');
+    w.document.close();
+  }
+
   /* ---------- Export Excel (format de la Road Map d'origine) ---------- */
   $('exportBtn').addEventListener('click', function(){
     if(typeof XLSX === 'undefined'){ toast("Module d'export indisponible (connexion ?).", 'err'); return; }
     function dt(v){ if(!v) return null; var p = String(v).slice(0,10).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
     var rows = state.actions.map(function(a){
-      return {'Priorité':a.prio, 'Site':a.site, 'Département':a.dept, 'Projet / Initiative':a.levier,
+      var pp = state.projets.find(function(x){ return x.id === a.projet_id; }) || {};
+      return {'N° projet':pp.num ? pnum(pp) : '', 'Statut projet':pp.statut || '', 'Priorité':a.prio, 'Site':a.site, 'Département':a.dept, 'Projet / Initiative':a.levier,
               'Actions':a.action, 'Pilote':a.pilote, 'Date Initiale':dt(a.dinit), 'Date Nouvelle':dt(a.dnouv),
               'Statut':a.statut, 'Commentaires':a.comment};
     });
     var ws = XLSX.utils.json_to_sheet(rows, {cellDates:true, dateNF:'dd/mm/yyyy'});
-    ws['!cols'] = [{wch:11},{wch:12},{wch:16},{wch:45},{wch:60},{wch:15},{wch:12},{wch:12},{wch:14},{wch:80}];
+    ws['!cols'] = [{wch:9},{wch:12},{wch:11},{wch:12},{wch:16},{wch:45},{wch:60},{wch:15},{wch:12},{wch:12},{wch:14},{wch:80}];
     ws['!autofilter'] = {ref: ws['!ref']};
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Road Map');
