@@ -457,6 +457,17 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
   .pj-meta{display:none}
 }
 @media (max-width:899px){ #toolbar #fClosWrap{display:none;order:5;flex:1 1 100%} #toolbar.open #fClosWrap{display:flex} }
+
+.tk-hl{min-width:0;flex:1}
+.tk-name{font-size:21px!important;line-height:1.25!important;letter-spacing:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:break-word}
+.tk-h{align-items:flex-start!important}
+.tk-hr{flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.tk-hb{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;height:32px;padding:0 11px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;font-family:var(--font-primary)}
+.tk-hb:hover{background:rgba(255,255,255,.12)}
+.tk-hb.close{background:#B45309;border-color:#B45309}
+.tk-hb.close:hover{filter:brightness(1.1);background:#B45309}
+.tk-hb.del:hover{background:var(--red);border-color:var(--red)}
+@media (max-width:760px){.tk-hb span{display:none}.tk-hb{padding:0 10px;font-size:15px}.tk-name{font-size:17px!important}.tk-h{flex-wrap:wrap;row-gap:10px}.tk-hl{flex:1 1 100%}.tk-hr{width:100%;gap:6px;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -634,7 +645,7 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.1 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.2 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -2128,18 +2139,17 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var PJ = state.pjs[p.id] || [], ed = canEditProjet(p), dis = ed ? '' : ' disabled';
     var clos = p.statut === 'Clos', nOpen = A.length - d;
     var note = clos ? '<div class="tk-note ok">Projet clos le ' + fmtD(p.date_cloture) + (nOpen ? ' avec ' + nOpen + ' action' + (nOpen > 1 ? 's' : '') + ' non soldée' + (nOpen > 1 ? 's' : '') : '') + '.</div>'
-      : nOpen ? '<div class="tk-note">' + nOpen + ' action' + (nOpen > 1 ? 's' : '') + ' encore ouverte' + (nOpen > 1 ? 's' : '') + ' : la clôture reste possible (confirmation demandée).</div>'
-      : A.length ? '<div class="tk-note ok">Toutes les actions sont faites : le projet peut être clôturé.</div>'
-      : '<div class="tk-note">Aucune action : ajoute le plan d\'actions du projet.</div>';
-    var primary = !ed ? '' : clos ? '<button class="tk-btn" id="pReopen">Rouvrir le projet</button>' : '<button class="tk-btn" id="pCloseT">Clôturer le projet</button>';
+      : '';
+    var primary = !ed ? '' : clos ? '<button class="tk-hb" id="pReopen" title="Rouvrir le projet">↺<span> Rouvrir</span></button>' : '<button class="tk-hb close" id="pCloseT" title="Clôturer le projet">✓<span> Clôturer</span></button>';
+    var delBtn = isAdmin() ? '<button class="tk-hb del" id="pDelT" title="Supprimer le projet (créé par erreur)">🗑<span> Supprimer</span></button>' : '';
     var pil = pilotesConnus();
     var pOpts = function(sel){ return '<option value="">— Pilote —</option>' + pil.map(function(n){ return '<option' + (n === sel ? ' selected' : '') + '>' + escH(n) + '</option>'; }).join('')
       + (isAdmin() ? '<option value="__new">＋ Autre pilote…</option>' : ''); };
     P.innerHTML =
     '<div class="tk">'
     + '<div class="tk-top">'
-      + '<div class="tk-h"><div><div class="tk-id">' + pnum(p) + '</div><div class="tk-sub">Ouvert le ' + fmtD(p.date_ouverture) + ' · ' + ageJ(p) + ' j</div></div>'
-        + '<div class="tk-hr"><span class="tk-st ' + stCls(p.statut) + '">' + escH(p.statut) + '</span><button class="tk-x" id="pClose" title="Fermer (Échap)">✕</button></div></div>'
+      + '<div class="tk-h"><div class="tk-hl"><div class="tk-id tk-name" id="pHeadName" title="' + escH(p.titre) + '">' + escH(p.titre || 'Nouveau projet') + '</div><div class="tk-sub">' + pnum(p) + ' · Ouvert le ' + fmtD(p.date_ouverture) + ' · ' + ageJ(p) + ' j</div></div>'
+        + '<div class="tk-hr">' + delBtn + primary + '<span class="tk-st ' + stCls(p.statut) + '">' + escH(p.statut) + '</span><button class="tk-x" id="pClose" title="Fermer (Échap)">✕</button></div></div>'
       + '<div class="tk-pb fl"><label>Projet</label><input class="big" data-focus="titre" id="pTitre" value="' + escH(p.titre) + '" placeholder="Titre du projet" title="' + escH(p.titre) + '"' + dis + '></div>'
     + '</div>'
     + '<div class="tk-b">'
@@ -2170,8 +2180,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
             + (!f || com ? '<textarea class="aCom ' + (com ? 'has' : '') + '" rows="1" data-focus="c' + a.row + '" placeholder="💬 Ajouter un commentaire…"' + (okA ? '' : ' disabled') + '>' + escH(a.comment || '') + '</textarea>' : '')
             + '</div>';
         }).join('') + '</div>'
-      + note + primary
-      + (isAdmin() ? '<button class="tk-btn out" id="pDelT">✕ Supprimer le projet (créé par erreur)</button>' : '')
+      + note
       + '<div class="tk-links"><button id="pPrint">Imprimer la fiche</button></div>'
     + '</div>'
     + '<div class="tk-bar"><button class="tk-bar-x" id="pClose2">✕ Fermer</button></div>'
@@ -2181,6 +2190,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     /* Champs du projet : enregistrement automatique */
     var bindTxt = function(id, col){ P.querySelector('#' + id).addEventListener('input', function(e){ var v = e.target.value; p[col] = v; debounce('p' + p.id + col, function(){ var c = {}; c[col] = v.trim() || (col === 'titre' ? '' : null); return patchProjet(p, c); }); }); };
     bindTxt('pTitre', 'titre'); bindTxt('pDesc', 'description'); bindTxt('pEm', 'emetteur');
+    $('pTitre').addEventListener('input', function(e){ $('pHeadName').textContent = e.target.value.trim() || 'Nouveau projet'; });
     var bindSel = function(id, col){ P.querySelector('#' + id).addEventListener('change', function(e){ var c = {}; c[col] = e.target.value || null; patchProjet(p, c); }); };
     bindSel('pSite', 'site'); bindSel('pDept', 'departement'); bindSel('pPrio', 'priorite');
     $('pStatut').onchange = async function(e){ if(!await setStatutP(p, e.target.value)) e.target.value = p.statut; renderProjet(true); };
