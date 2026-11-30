@@ -547,7 +547,7 @@ td.ppil{font-size:12px;color:var(--fahrner-dgray);max-width:260px}
     <p><span class="sq">■</span> <b>Accès direct</b> : chaque membre ouvre l'outil avec son lien personnel, sans mot de passe ; l'appareil le mémorise. « 🔗 Mon lien » le copie pour un autre appareil.</p>
     <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
     <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — fichier .xlsx au format de la Road Map d'origine (TCD, revues, archivage).</p>
-    <p><span class="sq">■</span> <b>iPhone</b> : ouvre l'adresse dans Safari, puis Partager &gt; « Sur l'écran d'accueil ». Touche l'entête bleu d'un projet pour le déplier ; « Mes actions » n'affiche que tes actions ; « Filtres » donne accès aux filtres et au tri.</p>
+    <p><span class="sq">■</span> <b>iPhone</b> : ouvre ton lien personnel dans Safari, puis Partager &gt; « Sur l'écran d'accueil » : l'icône garde ton accès direct. Touche l'entête bleu d'un projet pour le déplier ; « Mes actions » n'affiche que tes actions ; « Filtres » donne accès aux filtres et au tri.</p>
   </div>
 
   <!-- Toolbar -->
@@ -666,7 +666,7 @@ td.ppil{font-size:12px;color:var(--fahrner-dgray);max-width:260px}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.3 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.4 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -736,15 +736,17 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
      Le serveur l'échange contre un jeton de connexion à usage unique. */
   var CLE_KEY = 'rm_cle_acces', cleTentee = false;
   function lireCle(){
-    var m = /(?:^|[#&])cle=([a-f0-9]{64})/.exec(location.hash);
-    if(m){
-      try{ localStorage.setItem(CLE_KEY, m[1]); }catch(e){}
-      history.replaceState(null, '', location.pathname + location.search);
-      return m[1];
-    }
+    var m = /[?&]cle=([a-f0-9]{64})/.exec(location.search) || /(?:^|[#&])cle=([a-f0-9]{64})/.exec(location.hash);
+    if(m){ try{ localStorage.setItem(CLE_KEY, m[1]); }catch(e){} return m[1]; }
     try{ return localStorage.getItem(CLE_KEY) || ''; }catch(e){ return ''; }
   }
+  var deepAction0 = (function(){ var m = /[?&]action=(\d+)/.exec(location.search); return m ? +m[1] : null; })();
   var cleAcces = lireCle();
+  /* Adresse affichée = adresse de l'outil + clé personnelle : un favori ou une icône
+     « Sur l'écran d'accueil » (iPhone) créés depuis cette page contiennent ainsi l'accès direct. */
+  function urlPropre(){ return location.pathname + (cleAcces ? '?cle=' + cleAcces : ''); }
+  function fixerUrl(){ try{ history.replaceState(null, '', urlPropre()); }catch(e){} }
+  fixerUrl();
   async function connexionParCle(){
     if(!cleAcces || cleTentee) return false;
     cleTentee = true;
@@ -759,7 +761,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       return true;
     }catch(err){
       try{ localStorage.removeItem(CLE_KEY); }catch(e){}
-      cleAcces = '';
+      cleAcces = ''; fixerUrl();
       $('autoLogin').style.display = 'none'; $('noLink').style.display = 'block';
       $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">' + escH(/Failed to fetch|Load failed/i.test(err.message) ? 'Connexion internet indisponible.' : (err.message || 'Lien refusé')) + '</span>';
       return false;
@@ -768,9 +770,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   async function memoriserMaCle(){
     if(cleAcces) return;
     var r = await sb.rpc('ma_cle_acces');
-    if(!r.error && r.data){ cleAcces = r.data; try{ localStorage.setItem(CLE_KEY, r.data); }catch(e){} }
+    if(!r.error && r.data){ cleAcces = r.data; try{ localStorage.setItem(CLE_KEY, r.data); }catch(e){} fixerUrl(); }
   }
-  function lienDe(cle){ return location.origin + location.pathname + '#cle=' + cle; }
+  function lienDe(cle){ return location.origin + location.pathname + '?cle=' + cle; }
   async function copierLien(lien, msg){
     var ok = false;
     try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lien); ok = true; } }catch(e){}
@@ -808,13 +810,13 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   $('logoutBtn').addEventListener('click', async function(){
     if(!confirm("Se déconnecter de cet appareil ?\nPour revenir, il faudra rouvrir ton lien d'accès personnel.")) return;
     try{ localStorage.removeItem(CLE_KEY); }catch(e){}
-    cleAcces = ''; cleTentee = true;
+    cleAcces = ''; cleTentee = true; fixerUrl();
     if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
     await sb.auth.signOut();
   });
   $('naReload').addEventListener('click', function(){ location.reload(); });
 
-  var deepAction = (function(){ var m = /[?&]action=(\d+)/.exec(location.search); return m ? +m[1] : null; })();
+  var deepAction = deepAction0;
   sb.auth.onAuthStateChange(function(ev, session){ setTimeout(function(){ handleSession(session); }, 0); });
 
   async function handleSession(session){
@@ -829,7 +831,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     if(state.uid === session.user.id && state.profil) return;
     state.uid = session.user.id;
     memoriserMaCle();
-    if(location.hash.indexOf('access_token') !== -1) history.replaceState(null, '', location.pathname + location.search);
+    if(location.hash.indexOf('access_token') !== -1) fixerUrl();
     $('who').textContent = session.user.email;
     var p = null;
     for(var i = 0; i < 3 && !p; i++){
@@ -851,7 +853,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     subscribeRealtime();
     if(deepAction){
       var cible = deepAction; deepAction = null;
-      if(location.search) history.replaceState(null, '', location.pathname);
+      fixerUrl();
       var a0 = state.actions.find(function(x){ return x.row === cible; });
       if(a0){
         if(!openProjetForAction(cible)) openView(cible);
@@ -2489,7 +2491,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         if(regen && !confirm("Révoquer le lien actuel de " + email + " ?\nL'ancien lien cessera immédiatement de fonctionner.")) return;
         var rk = await sb.rpc('cle_acces_obtenir', {p_email: email, p_regenerer: regen});
         if(rk.error) throw rk.error;
-        if(regen && rk.data && email === (state.profil && state.profil.email)){ cleAcces = rk.data; try{ localStorage.setItem(CLE_KEY, rk.data); }catch(x){} }
+        if(regen && rk.data && email === (state.profil && state.profil.email)){ cleAcces = rk.data; try{ localStorage.setItem(CLE_KEY, rk.data); }catch(x){} fixerUrl(); }
         await copierLien(lienDe(rk.data), (regen ? 'Nouveau lien généré et copié' : 'Lien copié') + ' — à transmettre uniquement à ' + email + '.');
         return;
       }
