@@ -468,6 +468,27 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
 .tk-hb.close:hover{filter:brightness(1.1);background:#B45309}
 .tk-hb.del:hover{background:var(--red);border-color:var(--red)}
 @media (max-width:760px){.tk-hb span{display:none}.tk-hb{padding:0 10px;font-size:15px}.tk-name{font-size:17px!important}.tk-h{flex-wrap:wrap;row-gap:10px}.tk-hl{flex:1 1 100%}.tk-hr{width:100%;gap:6px;justify-content:flex-end}}
+
+/* ===== v4.3 : vue par projet compacte ===== */
+tr.prow{cursor:pointer}
+tr.prow>td{vertical-align:middle;padding:11px 8px;background:#fff}
+tr.prow:hover>td{background:#fdeceb}
+.pnum{display:inline-block;font-size:11px;font-weight:800;color:var(--fahrner-navy);background:#E8EDF4;border-radius:5px;padding:2px 7px;letter-spacing:.3px;white-space:nowrap}
+.ptitre{font-weight:700;font-size:14px;color:var(--fahrner-charcoal);text-decoration:none;line-height:1.35}
+.ptitre:hover{color:var(--fahrner-red);text-decoration:underline}
+.pmeta{font-size:11px;color:var(--fahrner-dgray);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.pav{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.pavbar{width:70px;height:7px;border-radius:4px;background:#E2E8F0;overflow:hidden}
+.pavbar span{display:block;height:100%;background:#4F9D5D}
+.pavtxt{font-size:12px;font-weight:700;color:var(--fahrner-charcoal)}
+.pech{font-size:12px;font-weight:600;color:var(--fahrner-dgray)}
+.pech.late{color:#fff;background:var(--fahrner-red);border-radius:10px;padding:2px 9px}
+.pech.none{color:var(--fahrner-gray)}
+td.ppil{font-size:12px;color:var(--fahrner-dgray);max-width:260px}
+.pcard{padding:12px 14px;border-left:4px solid var(--fahrner-navy);cursor:pointer}
+.pcard .pmeta{display:flex;gap:7px;align-items:center;margin:0 0 5px}
+.pcard .ptitre{display:block;font-size:15px;margin-bottom:8px}
+.pchips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 </style>
 </head>
 <body>
@@ -520,7 +541,7 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
     <h3>Aide</h3>
     <p><span class="sq">■</span> <b>Vue consolidée</b> : les actions sont regroupées sous leur <b>projet / initiative</b> (Site + Département + Projet/Initiative). L'entête de bloc affiche la priorité, l'avancement (fait / total) et les actions en retard. <b>☰ Vue</b> bascule vers la liste à plat.</p>
     <p><span class="sq">■</span> <b>Pilote et échéances</b> se modifient en cliquant directement dessus. Une échéance dépassée sur une action non terminée s'affiche en rouge. La case à cocher marque l'action terminée.</p>
-    <p><span class="sq">■</span> <b>Fiche projet</b> : clic sur l'entête bleu d'un projet (ou « 📋 Fiche ») — numéro, statut, site, département, priorité, émetteur, description, pièces jointes et plan d'actions, enregistrés automatiquement. <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
+    <p><span class="sq">■</span> <b>Fiche projet</b> : clic sur le titre d'un projet — numéro, statut, site, département, priorité, émetteur, description, pièces jointes et plan d'actions, enregistrés automatiquement. <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
     <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
     <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
     <p><span class="sq">■</span> <b>Accès direct</b> : chaque membre ouvre l'outil avec son lien personnel, sans mot de passe ; l'appareil le mémorise. « 🔗 Mon lien » le copie pour un autre appareil.</p>
@@ -645,7 +666,7 @@ tr.grow .gmain[data-projet]:hover .glev{text-decoration:underline}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.2 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.3 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -1236,70 +1257,41 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var late  = groups.reduce(function(n, g){ return n + g.late; }, 0);
     $('count').textContent = groups.length + ' projet(s) · ' + shown + ' / ' + totalItems() + ' actions'
       + (late ? ' · ' + late + ' en retard' : '');
+    function avancement(g){
+      var pct = g.total ? Math.round(100 * g.done / g.total) : 0;
+      return '<div class="pav"><div class="pavbar"><span style="width:' + pct + '%"></span></div><span class="pavtxt">' + g.done + ' / ' + g.total + '</span></div>';
+    }
+    function echeance(g){
+      if(g.late) return '<span class="pech late">⚠ ' + g.late + ' en retard</span>';
+      if(g.next) return '<span class="pech">⏳ ' + fdate(g.next) + '</span>';
+      return '<span class="pech none">—</span>';
+    }
+    function pilotesDe(g){ return uniq(g.rows.map(function(a){ return a.pilote; })).join(', '); }
     if(isMobile){
-      $('cards').innerHTML = groups.map(function(g, gi){
-        var isOpen = openGroups[g.key] || !!$('q').value.trim() || mineOnly || groups.length <= 3;
-        return '<div class="card gcard' + (isOpen ? '' : ' collapsed') + '">'
-          + '<div class="ghd" data-gtoggle="' + escH(g.key) + '"><span class="gtog">&#9662;</span>'
-            + '<div class="gmeta"><span class="gnum">' + pnum(g.projet) + '</span>' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
-            + '<div class="glev">' + escH(g.levier || '(projet non renseigné)') + '</div>'
-            + (g.ctx.length ? '<div class="gctx">' + escH(g.ctx.join('\n')) + '</div>' : '')
-            + (g.commonComment ? '<div class="gcom"><b>Commentaire :</b> ' + escH(g.commonComment) + '</div>' : '')
-            + '<div class="gsub" style="margin-top:8px"><span class="tk-st sm ' + stCls(g.projet.statut) + '">' + escH(g.projet.statut) + '</span> ' + groupChips(g) + ' <button type="button" class="gbtn fiche" data-projet="' + g.projet.id + '">📋 Fiche</button></div>'
-          + '</div>'
-          + '<div class="gbody">'
-          + g.items.map(function(it){
-              var op = it.dnouv ? 'dnouv' : 'dinit';
-              return '<div class="gitem' + (it.done ? ' done' : '') + '" data-row="' + it.row + '">'
-                + itemBox(it)
-                + '<div class="gtxt">'
-                  + '<div class="glbl">' + escH(it.label || '(action sans libellé)') + '</div>'
-                  + '<div class="gsub" data-noview="1">'
-                    + '👤 ' + cellSpan(it.row, 'pilote', it.pilote, '', true)
-                    + ' ⏳ ' + cellSpan(it.row, op, it.dnouv || it.dinit, itemLate(it) ? 'late' : '', true)
-                    + ' ' + statutBadge(it.statut)
-                    + ' <span style="margin-left:auto">' + btns(it.row, true) + '</span>'
-                  + '</div>'
-                  + (it.comment && !g.commonComment ? '<div class="sub" style="margin-top:5px;color:var(--fahrner-dgray);font-size:12px"><div class="clamp">' + escH(it.comment) + '</div></div>' : '')
-                + '</div></div>';
-            }).join('')
-          + addFormHtml(gi, true)
-          + '</div></div>';
+      $('cards').innerHTML = groups.map(function(g){
+        var p = g.projet;
+        return '<div class="card pcard" data-projet="' + p.id + '">'
+          + '<div class="pmeta"><span class="pnum">' + pnum(p) + '</span>' + escH(p.site || '—') + ' · ' + escH(p.departement || '—') + '</div>'
+          + '<a class="ptitre" href="#" data-projet="' + p.id + '">' + escH(p.titre || '(projet sans titre)') + '</a>'
+          + '<div class="pchips"><span class="tk-st sm ' + stCls(p.statut) + '">' + escH(p.statut) + '</span>' + (p.priorite ? prioBadge(p.priorite) : '') + avancement(g) + echeance(g) + '</div>'
+          + '</div>';
       }).join('') || '<div class="card" style="padding:20px;text-align:center;color:var(--fahrner-gray)">Aucun projet</div>';
       return;
     }
-    $('thead').innerHTML = '<tr>'
-      + '<th style="width:1%"></th><th>Action</th><th style="width:1%">Pilote</th>'
-      + '<th style="width:1%">Éch. initiale</th><th style="width:1%">Éch. révisée</th>'
-      + '<th style="width:1%">Statut</th><th>Commentaire</th><th style="width:1%"></th></tr>';
-    var html = '';
-    groups.forEach(function(g, gi){
-      html += '<tr class="grow"><td colspan="8"><div class="ghead">'
-        + '<div class="gmain" data-projet="' + g.projet.id + '" title="Ouvrir la fiche projet">'
-          + '<div class="gmeta"><span class="gnum">' + pnum(g.projet) + '</span>' + escH(g.site) + ' · ' + escH(g.dept) + '</div>'
-          + '<div class="glev">' + escH(g.levier || '(projet non renseigné)') + '</div>'
-          + (g.ctx.length ? '<div class="gctx">' + escH(g.ctx.join('\n')) + '</div>' : '')
-          + (g.commonComment ? '<div class="gcom"><b>Commentaire :</b> ' + escH(g.commonComment) + '</div>' : '')
-        + '</div>'
-        + '<div class="gright"><span class="tk-st sm ' + stCls(g.projet.statut) + '">' + escH(g.projet.statut) + '</span> ' + groupChips(g)
-        + ' <button type="button" class="gbtn" data-add-open="' + gi + '">+ Action</button>'
-        + ' <button type="button" class="gbtn fiche" data-projet="' + g.projet.id + '">📋 Fiche</button></div>'
-        + '</div></td></tr>';
-      g.items.forEach(function(it){
-        var lateInit = itemLate(it) && !it.dnouv, lateNouv = itemLate(it) && !!it.dnouv;
-        html += '<tr class="arow' + (it.done ? ' done' : '') + '" data-row="' + it.row + '">'
-          + '<td>' + itemBox(it) + '</td>'
-          + '<td class="action-cell"><div class="alabel">' + escH(it.label || '(action sans libellé)') + '</div></td>'
-          + '<td class="pil-cell" data-noview="1">' + cellSpan(it.row, 'pilote', it.pilote) + '</td>'
-          + '<td class="date-cell" data-noview="1">' + cellSpan(it.row, 'dinit', it.dinit, lateInit ? 'late' : '') + '</td>'
-          + '<td class="date-cell" data-noview="1">' + cellSpan(it.row, 'dnouv', it.dnouv, lateNouv ? 'late' : '') + '</td>'
-          + '<td style="white-space:nowrap">' + statutBadge(it.statut) + '</td>'
-          + '<td class="comment-cell"><div class="clamp">' + escH(g.commonComment ? '' : it.comment) + '</div></td>'
-          + '<td class="rowbtns" data-noview="1">' + btns(it.row, true) + '</td></tr>';
-      });
-      html += '<tr class="addr"><td colspan="8" data-noview="1">' + addFormHtml(gi, false) + '</td></tr>';
-    });
-    $('tbody').innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:var(--fahrner-gray);padding:24px">Aucune action</td></tr>';
+    $('thead').innerHTML = '<tr><th style="width:1%">N°</th><th>Projet / Initiative</th><th style="width:1%">Statut</th><th style="width:1%">Priorité</th>'
+      + '<th style="width:1%">Avancement</th><th style="width:1%">Échéance</th><th>Pilotes</th></tr>';
+    $('tbody').innerHTML = groups.map(function(g){
+      var p = g.projet;
+      return '<tr class="prow" data-projet="' + p.id + '">'
+        + '<td><span class="pnum">' + pnum(p) + '</span></td>'
+        + '<td><a class="ptitre" href="#" data-projet="' + p.id + '">' + escH(p.titre || '(projet sans titre)') + '</a>'
+        + '<div class="pmeta">' + escH(p.site || '—') + ' · ' + escH(p.departement || '—') + '</div></td>'
+        + '<td><span class="tk-st sm ' + stCls(p.statut) + '">' + escH(p.statut) + '</span></td>'
+        + '<td>' + (p.priorite ? prioBadge(p.priorite) : '') + '</td>'
+        + '<td>' + avancement(g) + '</td>'
+        + '<td style="white-space:nowrap">' + echeance(g) + '</td>'
+        + '<td class="ppil">' + escH(pilotesDe(g)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--fahrner-gray);padding:24px">Aucun projet</td></tr>';
   }
 
   function renderFlat(list, isMobile){
@@ -1483,7 +1475,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     if(!e.target.closest) return;
     if(e.target.closest('#tkpanel')) return;
     var pjc = e.target.closest('[data-projet]');
-    if(pjc && !e.target.closest('input,select,textarea,[data-cell]')){ openProjet(+pjc.getAttribute('data-projet')); return; }
+    if(pjc && !e.target.closest('input,select,textarea,[data-cell]')){ e.preventDefault(); openProjet(+pjc.getAttribute('data-projet')); return; }
     var gt = e.target.closest('[data-gtoggle]');
     if(gt && !e.target.closest('button,input,[data-cell]')){
       var gk = gt.getAttribute('data-gtoggle');
