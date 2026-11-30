@@ -489,6 +489,26 @@ td.ppil{font-size:12px;color:var(--fahrner-dgray);max-width:260px}
 .pcard .pmeta{display:flex;gap:7px;align-items:center;margin:0 0 5px}
 .pcard .ptitre{display:block;font-size:15px;margin-bottom:8px}
 .pchips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+
+/* ===== v4.5 : projets sur fond bleu (identité des blocs projet) ===== */
+.pcard{background:var(--fahrner-navy)!important;border:0!important;border-left:4px solid var(--fahrner-red)!important;color:#fff;box-shadow:0 2px 6px rgba(28,45,80,.25)}
+.pcard .pmeta{color:#aebbd0}
+.pcard .ptitre{color:#fff}
+.pcard .ptitre:hover{color:#fff;text-decoration:underline}
+.pnum{background:rgba(255,255,255,.16)!important;color:#fff!important}
+.pcard .pavbar,tr.prow .pavbar{background:rgba(255,255,255,.22)}
+.pcard .pavtxt,tr.prow .pavtxt{color:#fff}
+.pcard .pech,tr.prow .pech{color:#dbe2ec}
+.pcard .pech.none,tr.prow .pech.none{color:#8fa0bb}
+.pcard .pech.late,tr.prow .pech.late{color:#fff}
+tr.prow>td{background:var(--fahrner-navy)!important;color:#fff;border-bottom:3px solid var(--fahrner-light)!important}
+tr.prow>td:first-child{border-left:4px solid var(--fahrner-red)}
+tr.prow:hover>td{background:#24396a!important}
+tr.prow .ptitre{color:#fff}
+tr.prow .ptitre:hover{color:#fff}
+tr.prow .pmeta{color:#aebbd0}
+tr.prow td.ppil{color:#cdd6e4}
+.pcard:active,tr.prow:active>td{filter:brightness(1.15)}
 </style>
 </head>
 <body>
@@ -666,7 +686,7 @@ td.ppil{font-size:12px;color:var(--fahrner-dgray);max-width:260px}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.4 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.5 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
