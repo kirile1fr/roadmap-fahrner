@@ -509,6 +509,63 @@ tr.prow .ptitre:hover{color:#fff}
 tr.prow .pmeta{color:#aebbd0}
 tr.prow td.ppil{color:#cdd6e4}
 .pcard:active,tr.prow:active>td{filter:brightness(1.15)}
+
+/* ===== v4.6 : vue Actions (format Tickets), statut À planifier ===== */
+.tk-st.p{background:#6D28D9}
+.vseg{display:inline-flex;border:1px solid var(--fahrner-gray);border-radius:6px;overflow:hidden;flex:0 0 auto}
+.vseg button{border:0;background:#fff;padding:9px 13px;font-family:var(--font-primary);font-weight:700;font-size:12.5px;color:var(--fahrner-dgray);cursor:pointer;white-space:nowrap}
+.vseg button.on{background:var(--fahrner-navy);color:#fff}
+#aFilter{display:none}
+body.vue-actions #aFilter{display:block}
+body.vue-actions #fClosWrap,body.vue-actions #sortSel{display:none!important}
+#count .al-pill{margin-left:4px}
+body.vue-actions #count{white-space:normal;line-height:2}
+.al-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:3px 10px;font-weight:700;font-size:11.5px;color:#1C2B3A;white-space:nowrap}
+.al-pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.al-sec{margin:0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(28,43,58,.08)}
+.al-h{display:flex;align-items:center;gap:10px;background:var(--fahrner-navy);color:#fff;padding:11px 16px;font-weight:800;font-size:14px;letter-spacing:.2px}
+.al-h i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.al-h .chip{background:rgba(255,255,255,.16);color:#fff;font-size:12px;padding:3px 10px;border-radius:7px;font-weight:700}
+.al-h small{margin-left:auto;font-weight:500;font-size:12px;color:rgba(255,255,255,.72);letter-spacing:0}
+.al-row{display:grid;grid-template-columns:38px minmax(220px,1.1fr) minmax(240px,2fr) 200px 150px;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid #E2E8F0}
+.al-row:first-of-type{border-top:0}
+.al-row:hover{background:#F8FAFC}
+.al-row.done .al-txt{text-decoration:line-through;color:#94A3B8}
+.al-chk{width:20px;height:20px;accent-color:#2D4A6B;cursor:pointer;margin:0}
+.al-tk{display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer;border:0;background:none;padding:4px 6px;margin:-4px -6px;border-radius:7px;text-align:left;color:#1C2B3A;font:inherit;font-family:var(--font-primary)}
+.al-tk:hover{background:#EEF2F7}
+.al-tk .n{display:flex;align-items:center;gap:7px;min-width:0}
+.al-tk b{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-tk em{font-style:normal;color:#64748B;font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-num{flex:0 0 auto;font-size:11px;font-weight:800;color:#2D4A6B;background:#EEF2F7;border-radius:5px;padding:2px 6px;letter-spacing:.3px}
+.al-txt{font-size:13px;line-height:1.4}
+.al-com{display:block;width:100%;margin-top:3px;font-size:12px;color:#64748B;font-style:italic;white-space:pre-line}
+.al-pil{display:flex;align-items:center;gap:9px;min-width:0;font-weight:600;font-size:13px}
+.al-pil span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-av{flex:0 0 auto;width:28px;height:28px;border-radius:50%;color:#fff!important;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.3px}
+.al-av.none{background:#E2E8F0;color:#94A3B8!important}
+.al-pil.none span{color:#94A3B8;font-style:italic;font-weight:500}
+.al-del{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.al-del small{color:#64748B;font-size:11px;font-weight:600}
+.al-del .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:7px;font-weight:700;background:#E2E8F0;color:#1C2B3A}
+.al-del .chip.late{background:#FDE7E9;color:#A4262C}
+.al-del .chip.warn{background:#FFF4CE;color:#8A5A00}
+.al-del .chip.ok{background:#DFF6DD;color:#107C10}
+.al-del .chip.today{background:#FFE8D6;color:#9A3412}
+.al-empty{background:#fff;border-radius:10px;padding:26px;text-align:center;color:#64748B;font-weight:600}
+@media (min-width:761px){.al-meta{display:contents}}
+@media (max-width:760px){
+  .al-row{grid-template-columns:30px 1fr;grid-template-areas:"chk tk" "chk txt" "chk meta";gap:6px 10px;padding:12px}
+  .al-row>.al-chk{grid-area:chk;align-self:start;margin-top:3px;width:24px;height:24px}.al-row>.al-tk{grid-area:tk}.al-row>.al-txt{grid-area:txt}
+  .al-row>.al-meta{grid-area:meta;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .al-h small{display:none}
+}
+@media (max-width:899px){
+  #toolbar .vseg{order:1;flex:1 1 100%;display:flex}
+  #toolbar .vseg button{flex:1;padding:10px}
+  body.vue-actions #toolbar #aFilter{display:block!important;order:2;flex:1 1 100%}
+  #count .al-pill{margin:3px 2px 0}
+}
 </style>
 </head>
 <body>
@@ -564,6 +621,7 @@ tr.prow td.ppil{color:#cdd6e4}
     <p><span class="sq">■</span> <b>Fiche projet</b> : clic sur le titre d'un projet — numéro, statut, site, département, priorité, émetteur, description, pièces jointes et plan d'actions, enregistrés automatiquement. <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
     <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
     <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
+    <p><span class="sq">■</span> <b>Vue Actions</b> : bouton « ☑ Actions » — toutes les actions classées par échéance (en retard, aujourd'hui, proche, dans les temps, sans délai), comme dans l'outil Tickets. La case coche l'action ; clic sur le projet = ouverture de sa fiche.</p>
     <p><span class="sq">■</span> <b>Accès direct</b> : chaque membre ouvre l'outil avec son lien personnel, sans mot de passe ; l'appareil le mémorise. « 🔗 Mon lien » le copie pour un autre appareil.</p>
     <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
     <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — fichier .xlsx au format de la Road Map d'origine (TCD, revues, archivage).</p>
@@ -573,6 +631,13 @@ tr.prow td.ppil{color:#cdd6e4}
   <!-- Toolbar -->
   <div id="toolbar" class="card">
     <button class="btn btn-red" id="newBtn">+ <span class="nl">Nouveau </span>projet</button>
+    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button></div>
+    <select id="aFilter" title="Actions à afficher">
+      <option value="open">Actions ouvertes</option>
+      <option value="today">À traiter aujourd'hui (retard + jour)</option>
+      <option value="late">En retard</option>
+      <option value="all">Toutes</option>
+    </select>
     <input type="search" id="q" placeholder="Rechercher (action, pilote, projet...)">
     <button class="btn btn-ghost" id="mineBtn" title="N'afficher que les actions dont je suis pilote">&#128100;<span class="tl"> Mes actions</span></button>
     <button class="btn btn-ghost" id="filtBtn" title="Filtres et tri">&#9881;<span class="tl"> Filtres</span></button>
@@ -590,7 +655,7 @@ tr.prow td.ppil{color:#cdd6e4}
       <option value="avance">Tri : avancement (le moins avancé)</option>
       <option value="site">Tri : site</option>
     </select>
-    <button class="btn btn-ghost" id="viewBtn" title="Basculer entre la vue consolidée par projet et la liste à plat">&#9776; Vue : à plat</button>
+    <button class="btn btn-ghost" id="viewBtn" style="display:none!important"></button>
     <span id="count"></span>
     <button class="btn btn-ghost" id="exportBtn" title="Exporter toute la Road Map en Excel">&#10515;<span class="tl"> Excel</span></button>
     <button class="btn btn-ghost" id="reloadBtn" title="Recharger les données">&#8635;</button>
@@ -686,7 +751,7 @@ tr.prow td.ppil{color:#cdd6e4}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.5 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.6 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -1126,10 +1191,15 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     sortState.dir = 1;
     render();
   });
-  if($('viewBtn')) $('viewBtn').addEventListener('click', function(){
-    viewMode = (viewMode === 'group') ? 'flat' : 'group';
-    render();
+  try{ var vm0 = localStorage.getItem('rm_vue'); if(vm0 === 'actions') viewMode = 'actions'; }catch(e){}
+  document.querySelectorAll('#vseg [data-vm]').forEach(function(b){
+    b.addEventListener('click', function(){
+      viewMode = b.getAttribute('data-vm');
+      try{ localStorage.setItem('rm_vue', viewMode); }catch(e){}
+      render();
+    });
   });
+  $('aFilter').addEventListener('change', function(){ render(); });
 
   /* ---------- Consolidation : une ligne Excel = une action, groupee par levier ----------
      Cle de regroupement : Site + Departement + Levier de progres.
@@ -1264,7 +1334,13 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   function render(){
     var list = visibleActions();
     var isMobile = window.innerWidth < 900;
-    if($('viewBtn')) $('viewBtn').innerHTML = (viewMode === 'group') ? '&#9776; Vue : à plat' : '&#9776; Vue : par projet';
+    document.querySelectorAll('#vseg [data-vm]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-vm') === viewMode); });
+    document.body.classList.toggle('vue-actions', viewMode === 'actions');
+    if(viewMode === 'actions'){
+      $('tablewrap').style.display = 'none'; $('cards').style.display = 'flex';
+      renderActionsVue(list);
+      return;
+    }
     $('tablewrap').style.display = isMobile ? 'none' : 'block';
     $('cards').style.display = isMobile ? 'flex' : 'none';
     if(viewMode === 'group') renderGrouped(list, isMobile);
@@ -1496,6 +1572,8 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     if($('overlay').style.display === 'flex') return;
     if(!e.target.closest) return;
     if(e.target.closest('#tkpanel')) return;
+    var aop = e.target.closest('[data-aopen]');
+    if(aop){ e.preventDefault(); openProjetForAction(+aop.getAttribute('data-aopen')); return; }
     var pjc = e.target.closest('[data-projet]');
     if(pjc && !e.target.closest('input,select,textarea,[data-cell]')){ e.preventDefault(); openProjet(+pjc.getAttribute('data-projet')); return; }
     var gt = e.target.closest('[data-gtoggle]');
@@ -2014,11 +2092,11 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
 
 
   /* ===================== Fiche PROJET (format Ticket) ===================== */
-  var STATUTS_P = ['Ouvert','En cours','À vérifier','Clos'];
+  var STATUTS_P = ['Ouvert','À planifier','En cours','À vérifier','Clos'];
   var curProjet = null, lastMovedA = null, pTimers = {};
   function projetById(id){ return state.projets.find(function(p){ return p.id === id; }); }
   function pnum(p){ return 'P-' + String(p.num || 0).padStart(4, '0'); }
-  function stCls(s){ return {'Ouvert':'o','En cours':'c','À vérifier':'v','Clos':'k'}[s] || ''; }
+  function stCls(s){ return {'Ouvert':'o','À planifier':'p','En cours':'c','À vérifier':'v','Clos':'k'}[s] || ''; }
   function canEditProjet(p){ return isAdmin() || (!!state.profil && state.profil.role === 'contributeur' && p.created_by === state.uid); }
   function actsOf(p){ return state.actions.filter(function(a){ return a.projet_id === p.id; }); }
   function isFait(a){ return isDone(a.statut); }
@@ -2168,12 +2246,12 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     + '</div>'
     + '<div class="tk-b">'
       + '<div class="g2">'
-        + '<div class="fl"><label>Site</label><select id="pSite"' + dis + '>' + optsL(state.listes.sites, p.site || '', true) + '</select></div>'
-        + '<div class="fl"><label>Département</label><select id="pDept"' + dis + '>' + optsL(state.listes.depts, p.departement || '', true) + '</select></div>'
+        + '<div class="fl"><label>Site</label><select id="pSite"' + dis + '>' + optsL(state.listes.sites, p.site || '', true) + (isAdmin() ? '<option value="__new">＋ Nouveau site…</option>' : '') + '</select></div>'
+        + '<div class="fl"><label>Département</label><select id="pDept"' + dis + '>' + optsL(state.listes.depts, p.departement || '', true) + (isAdmin() ? '<option value="__new">＋ Nouveau département…</option>' : '') + '</select></div>'
         + '<div class="fl"><label>Priorité</label><select id="pPrio"' + dis + '>' + optsL(state.listes.prios.length ? state.listes.prios : ['1-Haute','2-Moyenne','3-Basse'], p.priorite || '', true) + '</select></div>'
         + '<div class="fl"><label>Statut</label><select id="pStatut"' + dis + '>' + optsL(STATUTS_P, p.statut) + '</select></div>'
         + '<div class="fl"><label>Émetteur</label><input data-focus="em" id="pEm" list="pilotes" value="' + escH(p.emetteur || '') + '" placeholder="—"' + dis + '></div>'
-        + '<div class="fl"><label>Ouvert le</label><input disabled value="' + fmtD(p.date_ouverture) + '"></div>'
+        + '<div class="fl"><label>Ouvert le</label><input type="date" id="pOuv" value="' + String(p.date_ouverture || '').slice(0, 10) + '" max="' + todayISO() + '"' + dis + '></div>'
       + '</div>'
       + '<div class="fl"><label>Description — constat factuel</label><textarea data-focus="desc" id="pDesc" placeholder="Quoi, où, quand, combien"' + dis + '>' + escH(p.description || '') + '</textarea></div>'
       + '<div class="tk-sec"><label>Pièces jointes</label><span class="chip" id="pPjN">' + PJ.length + '</span><button class="sec-add" id="pPjAdd" title="Word, Excel, PDF, photo… (25 Mo maximum par fichier)">📎 Ajouter un fichier</button><input type="file" id="pPjFile" multiple hidden></div>'
@@ -2206,7 +2284,34 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     bindTxt('pTitre', 'titre'); bindTxt('pDesc', 'description'); bindTxt('pEm', 'emetteur');
     $('pTitre').addEventListener('input', function(e){ $('pHeadName').textContent = e.target.value.trim() || 'Nouveau projet'; });
     var bindSel = function(id, col){ P.querySelector('#' + id).addEventListener('change', function(e){ var c = {}; c[col] = e.target.value || null; patchProjet(p, c); }); };
-    bindSel('pSite', 'site'); bindSel('pDept', 'departement'); bindSel('pPrio', 'priorite');
+    bindSel('pPrio', 'priorite');
+    var bindListe = function(id, col, type, cle, libelle){
+      P.querySelector('#' + id).addEventListener('change', async function(e){
+        var v = e.target.value;
+        if(v === '__new'){
+          v = (prompt('Nom du nouveau ' + libelle + ' :') || '').replace(/\s+/g, ' ').trim();
+          if(!v){ e.target.value = p[col] || ''; return; }
+          var deja = state.listes[cle].find(function(x){ return x.toLowerCase() === v.toLowerCase(); });
+          if(deja) v = deja;
+          else {
+            var r = await sb.from('listes').insert({type:type, valeur:v, ordre: state.listes[cle].length + 1});
+            if(r.error){ toast('Échec : ' + errMsg(r.error), 'err'); e.target.value = p[col] || ''; return; }
+            state.listes[cle].push(v);
+            buildFilters();
+            toast('✓ ' + libelle.charAt(0).toUpperCase() + libelle.slice(1) + ' « ' + v + ' » ajouté à la liste.', 'ok');
+          }
+        }
+        var c = {}; c[col] = v || null;
+        if(await patchProjet(p, c)) renderProjet(true);
+      });
+    };
+    bindListe('pSite', 'site', 'site', 'sites', 'site');
+    bindListe('pDept', 'departement', 'departement', 'depts', 'département');
+    $('pOuv').addEventListener('change', async function(e){
+      var v = e.target.value;
+      if(!v){ e.target.value = String(p.date_ouverture || '').slice(0, 10); toast("La date d'ouverture est obligatoire.", 'err'); return; }
+      if(await patchProjet(p, {date_ouverture: v})) renderProjet(true);
+    });
     $('pStatut').onchange = async function(e){ if(!await setStatutP(p, e.target.value)) e.target.value = p.statut; renderProjet(true); };
     /* Plan d'actions */
     P.querySelectorAll('.act').forEach(function(row){
@@ -2375,6 +2480,66 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       + '<script>window.onload=function(){window.print()}<\/script></body></html>');
     w.document.close();
   }
+
+
+  /* ===================== Vue ACTIONS (format Tickets) ===================== */
+  var AV_COL = ['#2D4A6B','#0E7490','#7C3AED','#B45309','#047857','#BE185D','#4338CA','#9A3412'];
+  function initiales(n){ var w = String(n || '').replace(/[._-]+/g, ' ').trim().split(/\s+/).filter(Boolean); if(!w.length) return '?';
+    return (w.length > 1 ? w[0][0] + w[w.length-1][0] : w[0].slice(0, 2)).toUpperCase(); }
+  function avColor(n){ var h = 0; String(n || '').split('').forEach(function(ch){ h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return AV_COL[h % AV_COL.length]; }
+  var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  function ecartJ(d){ if(!d) return null; return Math.round((new Date(d + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 864e5); }
+  function libEcart(a){ var d = delaiOf(a), j = ecartJ(d); if(j === null || isFait(a)) return '';
+    if(j < 0) return (-j) + ' j de retard'; if(j === 0) return "aujourd'hui"; if(j === 1) return 'demain';
+    if(j <= 6) return JOURS[new Date(d + 'T12:00:00').getDay()]; return 'dans ' + j + ' j'; }
+  var SECTIONS_A = [['late','En retard','#A4262C'],['today',"Aujourd'hui",'#EA580C'],['warn','Échéance proche','#E8A33D'],['ok','Dans les temps','#107C10'],['none','Sans délai','#94A3B8'],['done','Terminées','#94A3B8']];
+  function renderActionsVue(list){
+    var f = $('aFilter').value, tdy = todayISO(), rows = [];
+    list.forEach(function(a){
+      var p = state.projets.find(function(x){ return x.id === a.projet_id; }); if(!p) return;
+      var e0 = etatA(a), e = (e0 === 'warn' && delaiOf(a) === tdy) ? 'today' : e0;
+      if(f === 'open' && isFait(a)) return;
+      if(f === 'late' && e !== 'late') return;
+      if(f === 'today' && e !== 'late' && e !== 'today') return;
+      if(f !== 'all' && p.statut === 'Clos') return;   // projet clos : ses actions ne sont plus à faire
+      rows.push({a:a, p:p, e:e});
+    });
+    rows.sort(function(x, y){ return (delaiOf(x.a) || '9').localeCompare(delaiOf(y.a) || '9') || (x.p.num - y.p.num); });
+    var cnt = function(k){ return rows.filter(function(r){ return r.e === k; }).length; };
+    $('count').innerHTML = rows.length + ' action' + (rows.length > 1 ? 's' : '') + ' · ' + SECTIONS_A.filter(function(s){ return cnt(s[0]); })
+      .map(function(s){ return '<span class="al-pill"><i style="background:' + s[2] + '"></i>' + s[1] + ' · ' + cnt(s[0]) + '</span>'; }).join(' ');
+    var ligne = function(r){
+      var a = r.a, p = r.p, pn = a.pilote || '', ok = canEdit(a), f2 = isFait(a);
+      var chipCls = r.e === 'today' ? 'today' : ({late:'late', warn:'warn', ok:'ok'})[r.e] || '';
+      return '<div class="al-row' + (f2 ? ' done' : '') + '">'
+        + '<input type="checkbox" class="al-chk" data-achk="' + a.row + '"' + (f2 ? ' checked' : '') + (ok ? '' : ' disabled') + ' title="' + (f2 ? "Rouvrir l'action" : 'Marquer comme faite') + '">'
+        + '<button class="al-tk" data-aopen="' + a.row + '" title="' + escH(pnum(p) + ' · ' + (p.titre || '')) + '"><span class="n"><span class="al-num">' + pnum(p) + '</span><b>' + escH(p.titre || '(projet sans titre)') + '</b></span>'
+        + '<em>' + escH([p.site, p.departement].filter(Boolean).join(' · ') || '—') + (p.statut === 'Clos' ? ' · projet clos' : '') + '</em></button>'
+        + '<div class="al-txt">' + escH(a.action || '(action sans libellé)') + (String(a.comment || '').trim() ? '<span class="al-com">💬 ' + escH(String(a.comment).trim()) + '</span>' : '') + '</div>'
+        + '<div class="al-meta">'
+          + '<div class="al-pil' + (pn ? '' : ' none') + '"><span class="al-av' + (pn ? '' : ' none') + '" style="' + (pn ? 'background:' + avColor(pn) : '') + '">' + (pn ? escH(initiales(pn)) : '?') + '</span><span>' + (pn ? escH(pn) : 'Non affectée') + '</span></div>'
+          + '<div class="al-del"><span class="chip ' + chipCls + '">' + (fmtD(delaiOf(a)) || 'Sans délai') + '</span>' + (libEcart(a) ? '<small>' + libEcart(a) + '</small>' : '') + '</div>'
+        + '</div></div>';
+    };
+    var limite = procheLim();
+    $('cards').innerHTML = rows.length ? SECTIONS_A.map(function(s){
+        var R = rows.filter(function(r){ return r.e === s[0]; }); if(!R.length) return '';
+        var sub = s[0] === 'warn' ? '<small>jusqu\'au ' + JOURS[new Date(limite + 'T12:00:00').getDay()] + ' ' + fmtD(limite).slice(0, 5) + ' · 2 prochains jours ouvrés</small>' : '';
+        return '<section class="al-sec"><div class="al-h"><i style="background:' + s[2] + '"></i>' + s[1] + '<span class="chip">' + R.length + '</span>' + sub + '</div>' + R.map(ligne).join('') + '</section>';
+      }).join('')
+      : '<div class="al-empty">' + (f === 'late' ? 'Aucune action en retard 👍' : f === 'today' ? "Rien à traiter aujourd'hui 👍" : 'Aucune action à afficher.') + '</div>';
+  }
+  document.addEventListener('change', async function(e){
+    var c = e.target.closest && e.target.closest('[data-achk]'); if(!c) return;
+    var a = state.actions.find(function(x){ return x.row === +c.getAttribute('data-achk'); }); if(!a) return;
+    c.disabled = true;
+    if(await patchAction(a, {statut: c.checked ? 'Terminée' : 'Encours'})){
+      var p = state.projets.find(function(x){ return x.id === a.projet_id; });
+      if(c.checked && p && p.statut === 'Ouvert' && canEditProjet(p)) await patchProjet(p, {statut:'En cours'});
+      toast(c.checked ? '✓ Action réalisée' : 'Action rouverte', 'ok');
+    }
+    render();
+  });
 
   /* ---------- Export Excel (format de la Road Map d'origine) ---------- */
   $('exportBtn').addEventListener('click', function(){
