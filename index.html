@@ -566,6 +566,59 @@ body.vue-actions #count{white-space:normal;line-height:2}
   body.vue-actions #toolbar #aFilter{display:block!important;order:2;flex:1 1 100%}
   #count .al-pill{margin:3px 2px 0}
 }
+
+/* ===== v4.7 : tableau de bord ===== */
+body.vue-dash #aFilter,body.vue-dash #fClosWrap,body.vue-dash #sortSel,body.vue-dash #fStatut,body.vue-dash #fPilote,body.vue-dash #mineBtn,body.vue-dash #q{display:none!important}
+.db{display:flex;flex-direction:column;gap:14px;width:100%}
+.db-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.db-kpi{background:#fff;border-radius:10px;padding:14px 16px;border-left:5px solid var(--fahrner-navy);box-shadow:0 1px 3px rgba(28,43,58,.08);display:flex;flex-direction:column;gap:2px}
+.db-kpi[data-dgo]{cursor:pointer}.db-kpi[data-dgo]:hover{box-shadow:0 3px 10px rgba(28,43,58,.16)}
+.db-kpi b{font-size:30px;line-height:1.1;color:var(--fahrner-navy)}
+.db-kpi span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--fahrner-charcoal)}
+.db-kpi small{font-size:11.5px;color:var(--fahrner-dgray)}
+.db-kpi.red{border-left-color:var(--fahrner-red)}.db-kpi.red b{color:var(--fahrner-red)}
+.db-kpi.green{border-left-color:#107C10}.db-kpi.green b{color:#107C10}
+.db-kpi.orange{border-left-color:#B45309}.db-kpi.orange b{color:#B45309}
+.db-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.db-card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(28,43,58,.08);overflow:hidden}
+.db-card.db-wide{grid-column:1/-1}
+.db-card h3{margin:0;background:var(--fahrner-navy);color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.6px;padding:11px 16px;display:flex;align-items:baseline;gap:8px}
+.db-card h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:rgba(255,255,255,.7);font-size:11.5px}
+table.db-t{width:100%;border-collapse:collapse}
+table.db-t th{position:static;background:#F1F5F9;color:var(--fahrner-dgray);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:7px 10px;text-align:left}
+table.db-t td{padding:8px 10px;border-bottom:1px solid #EEF2F6;font-size:13px;vertical-align:middle}
+table.db-t tr[data-dsite],table.db-t tr[data-dpil]{cursor:pointer}
+table.db-t tr[data-dsite]:hover td,table.db-t tr[data-dpil]:hover td{background:#F8FAFC}
+table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;width:24px;height:24px;font-size:10px}
+.db-av{display:flex;align-items:center;gap:8px}.db-av span{font-size:12px;font-weight:700;min-width:32px}
+.db-bar{flex:1;min-width:60px;max-width:140px;height:8px;border-radius:4px;background:#E2E8F0;overflow:hidden}
+.db-bar i{display:block;height:100%;background:#4F9D5D}.db-bar.navy i{background:var(--fahrner-navy)}
+.db-late{display:inline-block;background:#FDE7E9;color:#A4262C;font-weight:800;border-radius:7px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.db-ok{color:#107C10;font-weight:700}
+.db-none{color:var(--fahrner-gray);padding:16px;text-align:center}
+.db-stack{display:flex;height:22px;margin:16px 16px 10px;border-radius:6px;overflow:hidden;background:#E2E8F0}
+.db-stack i{display:block;height:100%}
+.db-leg{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 14px;font-size:12px;color:var(--fahrner-charcoal)}
+.db-leg span{display:inline-flex;align-items:center;gap:5px}.db-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.db-top{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-bottom:1px solid #EEF2F6;cursor:pointer}
+.db-top:hover{background:#F8FAFC}
+.db-top b{display:block;font-size:13px;font-weight:600}.db-top small{display:block;font-size:11.5px;color:var(--fahrner-dgray);margin-top:2px}
+.db-q{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+.db-q>div{border-radius:9px;padding:12px;font-size:12.5px;font-weight:600;line-height:1.35}
+.db-q>div b{display:block;font-size:24px;margin-bottom:2px}
+.db-q small{display:block;font-weight:500;margin-top:4px}
+.db-q a{color:inherit;font-weight:800;margin-right:6px}
+.db-q .warn{background:#FFF4CE;color:#8A5A00}.db-q .ok{background:#DFF6DD;color:#107C10}
+@media (max-width:1100px){.db-kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:899px){
+  .db-kpis{grid-template-columns:1fr 1fr;gap:8px}.db-kpi{padding:11px 12px}.db-kpi b{font-size:24px}
+  .db-grid{grid-template-columns:1fr}.db-q{grid-template-columns:1fr 1fr}
+  table.db-t th,table.db-t td{padding:7px 6px;font-size:12px}
+  .db-bar{min-width:40px}
+  body.vue-dash #toolbar #fSite,body.vue-dash #toolbar #fDept,body.vue-dash #toolbar #fPrio{display:none}
+  body.vue-dash #toolbar.open #fSite,body.vue-dash #toolbar.open #fDept,body.vue-dash #toolbar.open #fPrio{display:block}
+  #toolbar .vseg button{padding:10px 4px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -622,6 +675,7 @@ body.vue-actions #count{white-space:normal;line-height:2}
     <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
     <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
     <p><span class="sq">■</span> <b>Vue Actions</b> : bouton « ☑ Actions » — toutes les actions classées par échéance (en retard, aujourd'hui, proche, dans les temps, sans délai), comme dans l'outil Tickets. La case coche l'action ; clic sur le projet = ouverture de sa fiche.</p>
+    <p><span class="sq">■</span> <b>Tableau de bord</b> : indicateurs clés, synthèse par site et par pilote, projets par statut, plus forts retards et qualité du plan. Les filtres Site / Département / Priorité s'appliquent ; un clic sur un site, un pilote ou un indicateur ouvre la liste correspondante.</p>
     <p><span class="sq">■</span> <b>Accès direct</b> : chaque membre ouvre l'outil avec son lien personnel, sans mot de passe ; l'appareil le mémorise. « 🔗 Mon lien » le copie pour un autre appareil.</p>
     <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
     <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — fichier .xlsx au format de la Road Map d'origine (TCD, revues, archivage).</p>
@@ -631,7 +685,7 @@ body.vue-actions #count{white-space:normal;line-height:2}
   <!-- Toolbar -->
   <div id="toolbar" class="card">
     <button class="btn btn-red" id="newBtn">+ <span class="nl">Nouveau </span>projet</button>
-    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button></div>
+    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button><button type="button" data-vm="dash">📊 Tableau de bord</button></div>
     <select id="aFilter" title="Actions à afficher">
       <option value="open">Actions ouvertes</option>
       <option value="today">À traiter aujourd'hui (retard + jour)</option>
@@ -751,7 +805,7 @@ body.vue-actions #count{white-space:normal;line-height:2}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.6 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.7 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -1191,7 +1245,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     sortState.dir = 1;
     render();
   });
-  try{ var vm0 = localStorage.getItem('rm_vue'); if(vm0 === 'actions') viewMode = 'actions'; }catch(e){}
+  try{ var vm0 = localStorage.getItem('rm_vue'); if(vm0 === 'actions' || vm0 === 'dash') viewMode = vm0; }catch(e){}
   document.querySelectorAll('#vseg [data-vm]').forEach(function(b){
     b.addEventListener('click', function(){
       viewMode = b.getAttribute('data-vm');
@@ -1336,6 +1390,12 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var isMobile = window.innerWidth < 900;
     document.querySelectorAll('#vseg [data-vm]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-vm') === viewMode); });
     document.body.classList.toggle('vue-actions', viewMode === 'actions');
+    document.body.classList.toggle('vue-dash', viewMode === 'dash');
+    if(viewMode === 'dash'){
+      $('tablewrap').style.display = 'none'; $('cards').style.display = 'flex';
+      renderDashboard();
+      return;
+    }
     if(viewMode === 'actions'){
       $('tablewrap').style.display = 'none'; $('cards').style.display = 'flex';
       renderActionsVue(list);
@@ -2481,6 +2541,108 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     w.document.close();
   }
 
+
+
+  /* ===================== TABLEAU DE BORD ===================== */
+  function renderDashboard(){
+    var fs = $('fSite').value, fd = $('fDept').value, fp = $('fPrio').value, tdy = todayISO();
+    var J7 = (function(){ var d = new Date(); d.setDate(d.getDate() + 7); return isoLocal(d); })();
+    var J30 = (function(){ var d = new Date(); d.setDate(d.getDate() - 30); return isoLocal(d); })();
+    var P = state.projets.filter(function(p){ return (!fs || p.site === fs) && (!fd || p.departement === fd) && (!fp || p.priorite === fp); });
+    var pid = {}; P.forEach(function(p){ pid[p.id] = p; });
+    var A = state.actions.filter(function(a){ return pid[a.projet_id]; });
+    var actifs = P.filter(function(p){ return p.statut !== 'Clos'; });
+    var actifIds = {}; actifs.forEach(function(p){ actifIds[p.id] = 1; });
+    var ouvertes = A.filter(function(a){ return actifIds[a.projet_id] && !isFait(a); });
+    var retard = ouvertes.filter(function(a){ return etatA(a) === 'late'; });
+    var sem = ouvertes.filter(function(a){ var d = delaiOf(a); return d && d >= tdy && d <= J7; });
+    var faites = A.filter(isFait), faites30 = faites.filter(function(a){ return a.date_fait && String(a.date_fait).slice(0, 10) >= J30; });
+    var sansPil = ouvertes.filter(function(a){ return !a.pilote; }), sansDate = ouvertes.filter(function(a){ return !delaiOf(a); });
+    var vides = actifs.filter(function(p){ return !A.some(function(a){ return a.projet_id === p.id; }); });
+    var reportees = A.filter(function(a){ return a.dinit && a.dnouv && a.dnouv > a.dinit; });
+    var glis = reportees.length ? Math.round(reportees.reduce(function(n, a){ return n + (new Date(a.dnouv) - new Date(a.dinit)) / 864e5; }, 0) / reportees.length) : 0;
+    var datees = A.filter(function(a){ return a.dinit; }), fiab = datees.length ? Math.round(100 * (datees.length - reportees.length) / datees.length) : null;
+    var pct = function(n, d){ return d ? Math.round(100 * n / d) : 0; };
+    var tauxRetard = pct(retard.length, ouvertes.filter(function(a){ return delaiOf(a); }).length);
+
+    var kpi = function(val, lib, sub, cls, go){ return '<div class="db-kpi ' + (cls || '') + '"' + (go ? ' data-dgo="' + go + '"' : '') + '><b>' + val + '</b><span>' + lib + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
+    var bar = function(n, d, cls){ var v = pct(n, d); return '<div class="db-bar ' + (cls || '') + '"><i style="width:' + v + '%"></i></div>'; };
+
+    /* --- Par site --- */
+    var sites = uniq(P.map(function(p){ return p.site || '(sans site)'; }));
+    var parSite = sites.map(function(sn){
+      var ps = actifs.filter(function(p){ return (p.site || '(sans site)') === sn; }), ids = {}; ps.forEach(function(p){ ids[p.id] = 1; });
+      var all = A.filter(function(a){ return pid[a.projet_id] && (pid[a.projet_id].site || '(sans site)') === sn; });
+      var ouv = all.filter(function(a){ return ids[a.projet_id] && !isFait(a); });
+      return {nom:sn, projets:ps.length, ouv:ouv.length, late:ouv.filter(function(a){ return etatA(a) === 'late'; }).length, done:all.filter(isFait).length, total:all.length};
+    }).filter(function(x){ return x.total || x.projets; }).sort(function(a, b){ return b.late - a.late || b.ouv - a.ouv; });
+
+    /* --- Par pilote --- */
+    var pils = uniq(A.map(function(a){ return a.pilote; }));
+    var parPil = pils.map(function(n){
+      var mine = A.filter(function(a){ return a.pilote === n; }), ouv = mine.filter(function(a){ return actifIds[a.projet_id] && !isFait(a); });
+      return {nom:n, ouv:ouv.length, late:ouv.filter(function(a){ return etatA(a) === 'late'; }).length,
+              sem:ouv.filter(function(a){ var d = delaiOf(a); return d && d >= tdy && d <= J7; }).length,
+              f30:mine.filter(function(a){ return isFait(a) && a.date_fait && String(a.date_fait).slice(0, 10) >= J30; }).length};
+    }).filter(function(x){ return x.ouv || x.f30; }).sort(function(a, b){ return b.late - a.late || b.ouv - a.ouv; });
+    var maxOuv = Math.max.apply(null, [1].concat(parPil.map(function(x){ return x.ouv; })));
+
+    /* --- Projets par statut --- */
+    var stCol = {'Ouvert':'#A4262C','À planifier':'#6D28D9','En cours':'#B45309','À vérifier':'#2D6CB0','Clos':'#107C10'};
+    var stats = STATUTS_P.map(function(st){ return {st:st, n:P.filter(function(p){ return p.statut === st; }).length}; });
+    var nP = P.length || 1;
+
+    /* --- Top retards --- */
+    var top = retard.slice().sort(function(a, b){ return delaiOf(a).localeCompare(delaiOf(b)); }).slice(0, 6);
+
+    var html = ''
+    + '<div class="db-kpis">'
+      + kpi(actifs.length, 'Projets actifs', P.filter(function(p){ return p.statut === 'À planifier'; }).length + ' à planifier', '', 'projets')
+      + kpi(ouvertes.length, 'Actions ouvertes', sem.length + ' à échéance sous 7 j', '', 'open')
+      + kpi(retard.length, 'Actions en retard', tauxRetard + ' % des actions datées', retard.length ? 'red' : 'green', 'late')
+      + kpi(faites30.length, 'Réalisées sur 30 j', faites.length + ' au total · ' + pct(faites.length, A.length) + ' % du plan', 'green', '')
+      + kpi(fiab === null ? '—' : fiab + ' %', 'Engagements tenus', reportees.length + ' report(s) · ' + glis + ' j de glissement moyen', fiab !== null && fiab < 80 ? 'orange' : '', '')
+    + '</div>'
+    + '<div class="db-grid">'
+      + '<section class="db-card"><h3>Par site</h3><table class="db-t"><thead><tr><th>Site</th><th>Projets</th><th>Ouvertes</th><th>Retard</th><th>Avancement</th></tr></thead><tbody>'
+        + (parSite.map(function(x){ return '<tr data-dsite="' + escH(x.nom) + '"><td><b>' + escH(x.nom) + '</b></td><td>' + x.projets + '</td><td>' + x.ouv + '</td>'
+          + '<td>' + (x.late ? '<span class="db-late">' + x.late + '</span>' : '<span class="db-ok">0</span>') + '</td>'
+          + '<td><div class="db-av">' + bar(x.done, x.total) + '<span>' + pct(x.done, x.total) + ' %</span></div></td></tr>'; }).join('') || '<tr><td colspan="5" class="db-none">Aucune donnée</td></tr>')
+      + '</tbody></table></section>'
+      + '<section class="db-card"><h3>Par pilote <small>charge = actions ouvertes</small></h3><table class="db-t"><thead><tr><th>Pilote</th><th>Charge</th><th>Retard</th><th>≤ 7 j</th><th>Faites 30 j</th></tr></thead><tbody>'
+        + (parPil.map(function(x){ return '<tr data-dpil="' + escH(x.nom) + '"><td><span class="al-av" style="background:' + avColor(x.nom) + '">' + escH(initiales(x.nom)) + '</span><b>' + escH(x.nom) + '</b></td>'
+          + '<td><div class="db-av">' + bar(x.ouv, maxOuv, 'navy') + '<span>' + x.ouv + '</span></div></td>'
+          + '<td>' + (x.late ? '<span class="db-late">' + x.late + '</span>' : '<span class="db-ok">0</span>') + '</td><td>' + x.sem + '</td><td>' + x.f30 + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="db-none">Aucune donnée</td></tr>')
+      + '</tbody></table></section>'
+      + '<section class="db-card"><h3>Projets par statut</h3><div class="db-stack">'
+        + stats.filter(function(x){ return x.n; }).map(function(x){ return '<i title="' + x.st + ' : ' + x.n + '" style="width:' + (100 * x.n / nP) + '%;background:' + stCol[x.st] + '"></i>'; }).join('')
+        + '</div><div class="db-leg">' + stats.map(function(x){ return '<span><i style="background:' + stCol[x.st] + '"></i>' + x.st + ' <b>' + x.n + '</b></span>'; }).join('') + '</div></section>'
+      + '<section class="db-card"><h3>Plus forts retards</h3>'
+        + (top.length ? top.map(function(a){ var p = pid[a.projet_id];
+            return '<div class="db-top" data-aopen="' + a.row + '"><span class="db-late">' + (-ecartJ(delaiOf(a))) + ' j</span><div><b>' + escH(a.action || '(sans libellé)') + '</b><small>' + pnum(p) + ' · ' + escH(p.titre || '') + ' · ' + escH(a.pilote || 'non affectée') + '</small></div></div>'; }).join('')
+          : '<div class="db-none">Aucune action en retard 👍</div>')
+      + '</section>'
+      + '<section class="db-card db-wide"><h3>Qualité du plan <small>ce qui empêche de piloter</small></h3><div class="db-q">'
+        + '<div class="' + (sansPil.length ? 'warn' : 'ok') + '"><b>' + sansPil.length + '</b>action(s) ouverte(s) sans pilote</div>'
+        + '<div class="' + (sansDate.length ? 'warn' : 'ok') + '"><b>' + sansDate.length + '</b>action(s) ouverte(s) sans échéance</div>'
+        + '<div class="' + (vides.length ? 'warn' : 'ok') + '"><b>' + vides.length + '</b>projet(s) actif(s) sans action' + (vides.length ? '<small>' + vides.slice(0, 3).map(function(p){ return '<a href="#" data-projet="' + p.id + '">' + pnum(p) + '</a>'; }).join(' ') + (vides.length > 3 ? ' …' : '') + '</small>' : '') + '</div>'
+        + '<div class="' + (reportees.length ? 'warn' : 'ok') + '"><b>' + reportees.length + '</b>action(s) reportée(s)' + (reportees.length ? '<small>glissement moyen ' + glis + ' j</small>' : '') + '</div>'
+      + '</div></section>'
+    + '</div>';
+    $('cards').innerHTML = '<div class="db">' + html + '</div>';
+    $('count').textContent = 'Tableau de bord' + (fs || fd || fp ? ' · filtré : ' + [fs, fd, fp].filter(Boolean).join(' · ') : ' · tous sites');
+  }
+  /* Navigation depuis le tableau de bord */
+  document.addEventListener('click', function(e){
+    if(viewMode !== 'dash' || !e.target.closest) return;
+    var k = e.target.closest('[data-dgo]'), ss = e.target.closest('[data-dsite]'), pl = e.target.closest('[data-dpil]');
+    var go = function(vm){ viewMode = vm; try{ localStorage.setItem('rm_vue', vm); }catch(x){} render(); };
+    if(k){ var g = k.getAttribute('data-dgo');
+      if(g === 'projets') go('group');
+      else { $('aFilter').value = g === 'late' ? 'late' : 'open'; go('actions'); } return; }
+    if(ss){ var v = ss.getAttribute('data-dsite'); if(v !== '(sans site)'){ $('fSite').value = v; } go('group'); return; }
+    if(pl){ $('fPilote').value = pl.getAttribute('data-dpil'); $('aFilter').value = 'open'; go('actions'); return; }
+  });
 
   /* ===================== Vue ACTIONS (format Tickets) ===================== */
   var AV_COL = ['#2D4A6B','#0E7490','#7C3AED','#B45309','#047857','#BE185D','#4338CA','#9A3412'];
