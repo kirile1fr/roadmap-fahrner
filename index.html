@@ -619,6 +619,35 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
   body.vue-dash #toolbar.open #fSite,body.vue-dash #toolbar.open #fDept,body.vue-dash #toolbar.open #fPrio{display:block}
   #toolbar .vseg button{padding:10px 4px;font-size:12px}
 }
+
+/* ===== v4.8 : tableau de bord adapté à l'iPhone ===== */
+.db-ml{display:none}
+.vl-court{display:none}
+@media (max-width:899px){
+  table.db-t{display:none}
+  .db-ml{display:block}
+  .db-mr{padding:10px 14px;border-bottom:1px solid #EEF2F6;cursor:pointer}
+  .db-mr:last-child{border-bottom:0}
+  .db-mr:active{background:#F1F5F9}
+  .db-mr1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .db-mr1 b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .db-who{display:flex;align-items:center;gap:8px;min-width:0}
+  .db-who .al-av{width:26px;height:26px;font-size:10px}
+  .db-mr2{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--fahrner-dgray)}
+  .db-mr2 .db-av{flex:1;max-width:55%}
+  .db-mr2 .db-bar{max-width:none}
+  .db-mr2 .db-av span{font-size:12px;white-space:nowrap;min-width:0}
+  .db-kpi:last-child{grid-column:1/-1}
+  .db-kpi span{font-size:11px}
+  .db-card h3{font-size:12px;padding:10px 14px}
+  .db-card h3 small{display:none}
+  .db-top{padding:9px 12px}
+  .db-q{gap:8px;padding:10px}
+  .db-q>div{padding:10px;font-size:12px}
+  .db-q>div b{font-size:20px}
+  .vl-long{display:none}.vl-court{display:inline}
+  #cards .db{overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -685,7 +714,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
   <!-- Toolbar -->
   <div id="toolbar" class="card">
     <button class="btn btn-red" id="newBtn">+ <span class="nl">Nouveau </span>projet</button>
-    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button><button type="button" data-vm="dash">📊 Tableau de bord</button></div>
+    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button><button type="button" data-vm="dash">📊 <span class="vl-long">Tableau de bord</span><span class="vl-court">Tableau</span></button></div>
     <select id="aFilter" title="Actions à afficher">
       <option value="open">Actions ouvertes</option>
       <option value="today">À traiter aujourd'hui (retard + jour)</option>
@@ -805,7 +834,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.7 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.8 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -2608,12 +2637,19 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + (parSite.map(function(x){ return '<tr data-dsite="' + escH(x.nom) + '"><td><b>' + escH(x.nom) + '</b></td><td>' + x.projets + '</td><td>' + x.ouv + '</td>'
           + '<td>' + (x.late ? '<span class="db-late">' + x.late + '</span>' : '<span class="db-ok">0</span>') + '</td>'
           + '<td><div class="db-av">' + bar(x.done, x.total) + '<span>' + pct(x.done, x.total) + ' %</span></div></td></tr>'; }).join('') || '<tr><td colspan="5" class="db-none">Aucune donnée</td></tr>')
-      + '</tbody></table></section>'
+      + '</tbody></table>'
+      + '<div class="db-ml">' + (parSite.map(function(x){ return '<div class="db-mr" data-dsite="' + escH(x.nom) + '"><div class="db-mr1"><b>' + escH(x.nom) + '</b>' + (x.late ? '<span class="db-late">' + x.late + ' en retard</span>' : '<span class="db-ok">à jour</span>') + '</div>'
+          + '<div class="db-mr2"><span>' + x.projets + ' projet' + (x.projets > 1 ? 's' : '') + ' · ' + x.ouv + ' ouverte' + (x.ouv > 1 ? 's' : '') + '</span><div class="db-av">' + bar(x.done, x.total) + '<span>' + pct(x.done, x.total) + ' %</span></div></div></div>'; }).join('') || '<div class="db-none">Aucune donnée</div>') + '</div>'
+      + '</section>'
       + '<section class="db-card"><h3>Par pilote <small>charge = actions ouvertes</small></h3><table class="db-t"><thead><tr><th>Pilote</th><th>Charge</th><th>Retard</th><th>≤ 7 j</th><th>Faites 30 j</th></tr></thead><tbody>'
         + (parPil.map(function(x){ return '<tr data-dpil="' + escH(x.nom) + '"><td><span class="al-av" style="background:' + avColor(x.nom) + '">' + escH(initiales(x.nom)) + '</span><b>' + escH(x.nom) + '</b></td>'
           + '<td><div class="db-av">' + bar(x.ouv, maxOuv, 'navy') + '<span>' + x.ouv + '</span></div></td>'
           + '<td>' + (x.late ? '<span class="db-late">' + x.late + '</span>' : '<span class="db-ok">0</span>') + '</td><td>' + x.sem + '</td><td>' + x.f30 + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="db-none">Aucune donnée</td></tr>')
-      + '</tbody></table></section>'
+      + '</tbody></table>'
+      + '<div class="db-ml">' + (parPil.map(function(x){ return '<div class="db-mr" data-dpil="' + escH(x.nom) + '"><div class="db-mr1"><span class="db-who"><span class="al-av" style="background:' + avColor(x.nom) + '">' + escH(initiales(x.nom)) + '</span><b>' + escH(x.nom) + '</b></span>'
+          + (x.late ? '<span class="db-late">' + x.late + ' en retard</span>' : '<span class="db-ok">à jour</span>') + '</div>'
+          + '<div class="db-mr2"><div class="db-av">' + bar(x.ouv, maxOuv, 'navy') + '<span>' + x.ouv + ' ouverte' + (x.ouv > 1 ? 's' : '') + '</span></div><span>≤ 7 j : ' + x.sem + ' · faites 30 j : ' + x.f30 + '</span></div></div>'; }).join('') || '<div class="db-none">Aucune donnée</div>') + '</div>'
+      + '</section>'
       + '<section class="db-card"><h3>Projets par statut</h3><div class="db-stack">'
         + stats.filter(function(x){ return x.n; }).map(function(x){ return '<i title="' + x.st + ' : ' + x.n + '" style="width:' + (100 * x.n / nP) + '%;background:' + stCol[x.st] + '"></i>'; }).join('')
         + '</div><div class="db-leg">' + stats.map(function(x){ return '<span><i style="background:' + stCol[x.st] + '"></i>' + x.st + ' <b>' + x.n + '</b></span>'; }).join('') + '</div></section>'
