@@ -834,7 +834,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.8 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.9 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -2356,7 +2356,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
             + '<input type="text" class="aTxt" data-focus="a' + a.row + '" value="' + escH(a.action) + '" placeholder="Action à réaliser"' + (okA ? '' : ' disabled') + '>'
             + '<select class="aPil"' + (isAdmin() ? '' : ' disabled') + '>' + pOpts(a.pilote) + '</select>'
             + '<div class="aDw"><input type="date" class="aDel ' + (f ? '' : 'd-' + e) + '" data-focus="d' + a.row + '" value="' + delaiOf(a) + '"' + (okA ? '' : ' disabled') + '>'
-              + (a.dnouv && a.dinit && a.dnouv !== a.dinit ? '<small class="aIni" title="Échéance initiale, avant report">initiale : ' + fmtD(a.dinit) + '</small>' : '') + '</div>'
+              + '</div>'
             + (isAdmin() || a.created_by === state.uid ? '<button class="del aDelete" title="Supprimer l\'action">✕</button>' : '<span></span>')
             + (!f || com ? '<textarea class="aCom ' + (com ? 'has' : '') + '" rows="1" data-focus="c' + a.row + '" placeholder="💬 Ajouter un commentaire…"' + (okA ? '' : ' disabled') + '>' + escH(a.comment || '') + '</textarea>' : '')
             + '</div>';
