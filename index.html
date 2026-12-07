@@ -834,7 +834,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.9 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.10 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -903,10 +903,18 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
      La clé est lue dans l'adresse, mémorisée sur l'appareil puis retirée de l'adresse.
      Le serveur l'échange contre un jeton de connexion à usage unique. */
   var CLE_KEY = 'rm_cle_acces', cleTentee = false;
+  /* SESS_KEY = clé du compte actuellement connecté sur cet appareil.
+     Un lien ouvert avec une AUTRE clé (ex. email reçu sur une autre adresse) force la bascule vers ce compte. */
+  var SESS_KEY = 'rm_cle_session', basculerCompte = false;
+  function lsGet(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function lsSet(k, v){ try{ if(v) localStorage.setItem(k, v); else localStorage.removeItem(k); }catch(e){} }
   function lireCle(){
     var m = /[?&]cle=([a-f0-9]{64})/.exec(location.search) || /(?:^|[#&])cle=([a-f0-9]{64})/.exec(location.hash);
-    if(m){ try{ localStorage.setItem(CLE_KEY, m[1]); }catch(e){} return m[1]; }
-    try{ return localStorage.getItem(CLE_KEY) || ''; }catch(e){ return ''; }
+    if(m){
+      if(lsGet(SESS_KEY) !== m[1]) basculerCompte = true;
+      lsSet(CLE_KEY, m[1]); return m[1];
+    }
+    return lsGet(CLE_KEY);
   }
   var deepAction0 = (function(){ var m = /[?&]action=(\d+)/.exec(location.search); return m ? +m[1] : null; })();
   var cleAcces = lireCle();
@@ -926,6 +934,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(!r.ok || !j.token_hash) throw new Error(j.error || 'Lien refusé');
       var v = await sb.auth.verifyOtp({token_hash: j.token_hash, type: j.type || 'magiclink'});
       if(v.error) throw v.error;
+      lsSet(SESS_KEY, cleAcces);
       return true;
     }catch(err){
       try{ localStorage.removeItem(CLE_KEY); }catch(e){}
@@ -935,10 +944,10 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       return false;
     }
   }
+  /* Aligne la clé mémorisée et l'adresse affichée sur le compte RÉELLEMENT connecté */
   async function memoriserMaCle(){
-    if(cleAcces) return;
     var r = await sb.rpc('ma_cle_acces');
-    if(!r.error && r.data){ cleAcces = r.data; try{ localStorage.setItem(CLE_KEY, r.data); }catch(e){} fixerUrl(); }
+    if(!r.error && r.data){ cleAcces = r.data; lsSet(CLE_KEY, r.data); lsSet(SESS_KEY, r.data); fixerUrl(); }
   }
   function lienDe(cle){ return location.origin + location.pathname + '?cle=' + cle; }
   async function copierLien(lien, msg){
@@ -978,7 +987,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   $('logoutBtn').addEventListener('click', async function(){
     if(!confirm("Se déconnecter de cet appareil ?\nPour revenir, il faudra rouvrir ton lien d'accès personnel.")) return;
     try{ localStorage.removeItem(CLE_KEY); }catch(e){}
-    cleAcces = ''; cleTentee = true; fixerUrl();
+    cleAcces = ''; cleTentee = true; lsSet(SESS_KEY, ''); fixerUrl();
     if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
     await sb.auth.signOut();
   });
@@ -995,6 +1004,13 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       $('autoLogin').style.display = 'none';
       if($('loginForm').style.display === 'none') $('noLink').style.display = 'block';
       show('login'); return;
+    }
+    if(basculerCompte){
+      /* Lien d'un autre compte que celui déjà connecté : on ferme la session locale,
+         puis la connexion se fait avec la clé du lien (événement suivant). */
+      basculerCompte = false;
+      await sb.auth.signOut({scope:'local'});
+      return;
     }
     if(state.uid === session.user.id && state.profil) return;
     state.uid = session.user.id;
