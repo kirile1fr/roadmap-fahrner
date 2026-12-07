@@ -834,7 +834,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.11 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.12 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -930,17 +930,27 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     show('login');
     try{
       var r = await fetch(SUPABASE_URL + '/functions/v1/acces-direct', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY}, body: JSON.stringify({cle: cleAcces})});
-      var j = await r.json();
-      if(!r.ok || !j.token_hash) throw new Error(j.error || 'Lien refusé');
+      var j = {}; try{ j = await r.json(); }catch(x){}
+      if(r.status === 400 || r.status === 403){ var e1 = new Error(j.error || "Lien d'accès invalide ou révoqué"); e1.invalide = true; throw e1; }
+      if(!r.ok || !j.token_hash) throw new Error(j.error || 'Serveur momentanément indisponible');
       var v = await sb.auth.verifyOtp({token_hash: j.token_hash, type: j.type || 'magiclink'});
       if(v.error) throw v.error;
+      basculerCompte = false;
       lsSet(SESS_KEY, cleAcces);
       return true;
     }catch(err){
-      try{ localStorage.removeItem(CLE_KEY); }catch(e){}
-      cleAcces = ''; fixerUrl();
       $('autoLogin').style.display = 'none'; $('noLink').style.display = 'block';
-      $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">' + escH(/Failed to fetch|Load failed/i.test(err.message) ? 'Connexion internet indisponible.' : (err.message || 'Lien refusé')) + '</span>';
+      if(err.invalide){
+        /* Clé réellement refusée par le serveur : on l'oublie */
+        try{ localStorage.removeItem(CLE_KEY); }catch(e){}
+        cleAcces = ''; lsSet(SESS_KEY, ''); fixerUrl();
+        $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">' + escH(err.message) + '. Demande un nouveau lien à l\'administrateur.</span>';
+      } else {
+        /* Échec passager (réseau, navigateur intégré…) : la clé est CONSERVÉE dans l'adresse et sur l'appareil */
+        $('loginMsg').innerHTML = '<span style="color:var(--fahrner-red)">Connexion impossible pour le moment (' + escH(/Failed to fetch|Load failed|NetworkError/i.test(err.message) ? 'réseau' : (err.message || 'erreur')) + ').</span>'
+          + '<br><button type="button" class="btn btn-red" id="retryCle" style="margin-top:12px">Réessayer</button>';
+        var rb = $('retryCle'); if(rb) rb.onclick = function(){ cleTentee = false; $('loginMsg').innerHTML = ''; connexionParCle(); };
+      }
       return false;
     }
   }
@@ -1001,6 +1011,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var seq = ++sessSeq;
     var perime = function(){ return seq !== sessSeq; };
     if(!session){
+      basculerCompte = false;
       state.uid = null; state.profil = null; state.wb = null;
       if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
       if(await connexionParCle()) return;   // la session arrive par l'événement suivant
