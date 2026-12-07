@@ -834,7 +834,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.10 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.11 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -996,7 +996,10 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   var deepAction = deepAction0;
   sb.auth.onAuthStateChange(function(ev, session){ setTimeout(function(){ handleSession(session); }, 0); });
 
+  var sessSeq = 0, reprises = 0;
   async function handleSession(session){
+    var seq = ++sessSeq;
+    var perime = function(){ return seq !== sessSeq; };
     if(!session){
       state.uid = null; state.profil = null; state.wb = null;
       if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
@@ -1012,6 +1015,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       await sb.auth.signOut({scope:'local'});
       return;
     }
+    /* Ignorer un événement qui ne correspond pas à la session réellement active (autre onglet, ancien jeton) */
+    try{ var cs = (await sb.auth.getSession()).data.session; if(cs && cs.user && cs.user.id !== session.user.id) return; }catch(e){}
+    if(perime()) return;
     if(state.uid === session.user.id && state.profil) return;
     state.uid = session.user.id;
     memoriserMaCle();
@@ -1021,10 +1027,24 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     for(var i = 0; i < 3 && !p; i++){
       var r = await sb.from('profils').select('*').eq('id', session.user.id).maybeSingle();
       p = r.data; if(!p) await new Promise(function(ok){ setTimeout(ok, 600); });
+      if(perime()) return;
     }
+    if(perime()) return;
     state.profil = p;
     if(!p || p.role === 'aucun'){
+      /* Compte sans droits (ex. ancien compte désactivé) alors que l'appareil connaît une clé d'accès :
+         on ferme cette session et on se reconnecte automatiquement avec la clé. */
+      if(cleAcces && (!cleTentee || (lsGet(SESS_KEY) === cleAcces && reprises < 2))){
+        if(cleTentee) reprises++;
+        cleTentee = false;
+        state.uid = null; state.profil = null;
+        await sb.auth.signOut({scope:'local'});
+        return;
+      }
       $('naEmail').textContent = session.user.email;
+      $('who').textContent = session.user.email;
+      state.actions = []; state.projets = [];
+      if(state.channel){ sb.removeChannel(state.channel); state.channel = null; }
       $('roleBadge').textContent = 'sans accès'; $('roleBadge').className = 'role contrib';
       $('membersBtn').style.display = 'none';
       show('noaccess'); return;
@@ -1034,6 +1054,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     $('membersBtn').style.display = p.role === 'admin' ? 'inline-block' : 'none';
     show('app');
     await loadAll();
+    if(perime()) return;
     subscribeRealtime();
     if(deepAction){
       var cible = deepAction; deepAction = null;
@@ -1431,6 +1452,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   }
 
   function render(){
+    if(!state.profil || state.profil.role === 'aucun' || $('toolbar').style.display !== 'flex'){
+      $('tablewrap').style.display = 'none'; $('cards').style.display = 'none'; return;
+    }
     var list = visibleActions();
     var isMobile = window.innerWidth < 900;
     document.querySelectorAll('#vseg [data-vm]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-vm') === viewMode); });
