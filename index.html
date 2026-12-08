@@ -651,6 +651,59 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 
 /* v4.14 : description sur 5 lignes, défilement au-delà */
 .tk .fl textarea#pDesc{height:calc(5 * 1.45em + 10px);min-height:calc(5 * 1.45em + 10px);overflow-y:auto}
+
+/* ===================== v4.16 — barre de menus « cristal » ===================== */
+header{position:relative;z-index:50;
+  background:
+    radial-gradient(120% 160% at 8% 130%, rgba(230,51,41,.55) 0%, rgba(230,51,41,0) 45%),
+    radial-gradient(90% 140% at 92% -30%, rgba(96,140,220,.45) 0%, rgba(96,140,220,0) 55%),
+    radial-gradient(60% 120% at 55% 120%, rgba(160,90,200,.30) 0%, rgba(160,90,200,0) 60%),
+    linear-gradient(120deg,#1C2D50 0%,#26324a 55%,#3C3C3B 100%)}
+#cbarwrap{display:none;flex:1 1 100%;justify-content:center;order:10}
+#cbar{display:flex;align-items:center;gap:4px;padding:6px;max-width:100%;
+  background:linear-gradient(135deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.06) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid rgba(255,255,255,.26);border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)}
+.cb-it{position:relative;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;color:#fff;
+  background:transparent;border:1px solid transparent;font:600 12.5px var(--font-primary);letter-spacing:.2px;cursor:pointer;white-space:nowrap;
+  transition:background .18s,border-color .18s,box-shadow .18s,transform .18s;-webkit-tap-highlight-color:transparent}
+.cb-it svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.cb-it .car{font-size:9px;opacity:.55;margin-left:-2px;transition:transform .18s}
+.cb-it:hover,.cb-it.open{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22)}
+.cb-it.open .car{transform:rotate(180deg)}
+.cb-it.on{background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.10));border-color:rgba(255,255,255,.55);
+  box-shadow:0 0 16px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.cb-it.on::after{content:"";position:absolute;left:22%;right:22%;bottom:-7px;height:2px;border-radius:2px;background:var(--fahrner-red);box-shadow:0 0 8px var(--fahrner-red)}
+.cb-sep{width:1px;align-self:stretch;margin:6px 4px;background:linear-gradient(transparent,rgba(255,255,255,.35),transparent)}
+.cb-dd{position:fixed;z-index:3000;min-width:210px;padding:6px;display:none;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top left;
+  background:linear-gradient(160deg,rgba(40,58,98,.62),rgba(28,45,80,.48));
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.28);border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px rgba(15,23,42,.38);transition:opacity .16s,transform .16s}
+.cb-dd.show{display:block}
+.cb-dd.vis{opacity:1;transform:none}
+.cb-dd button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:9px;color:#fff;background:none;border:0;
+  font:500 12.5px var(--font-primary);cursor:pointer;white-space:nowrap}
+.cb-dd button:hover{background:rgba(255,255,255,.15)}
+.cb-dd button .ck{width:14px;text-align:center;color:#fff;opacity:.9}
+.cb-dd hr{border:0;height:1px;margin:5px 8px;background:rgba(255,255,255,.18)}
+.cb-dd .cb-h{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.55);padding:6px 12px 3px}
+/* ce qui est désormais dans la barre */
+body.cb-on #membersBtn,body.cb-on #myLinkBtn,body.cb-on #logoutBtn,body.cb-on #vseg,body.cb-on #exportBtn,body.cb-on #reloadBtn,body.cb-on #helpBtn{display:none!important}
+@media (max-width:899px){
+  header{flex-wrap:wrap!important}
+  #cbarwrap{justify-content:flex-start;margin:2px 0 0}
+  #cbar{overflow-x:auto;scrollbar-width:none;border-radius:16px;width:100%}
+  #cbar::-webkit-scrollbar{display:none}
+  .cb-it{flex-direction:column;gap:3px;padding:7px 10px;font-size:10.5px;flex:1 0 auto}
+  .cb-it .car{display:none}
+  .cb-it.on::after{bottom:-5px}
+  .cb-sep{display:none}
+  .cb-dd{min-width:220px}
+  .cb-dd button{padding:12px 14px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.cb-it,.cb-dd{transition:none}}
 </style>
 </head>
 <body>
@@ -665,6 +718,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
     <button class="hbtn" id="myLinkBtn" title="Mon lien d'accès direct (pour un autre appareil)">&#128279;<span class="hl"> Mon lien</span></button>
     <button class="hbtn" id="logoutBtn" title="Déconnexion de cet appareil">&#9211;<span class="hl"> Déconnexion</span></button>
   </div>
+  <nav id="cbarwrap" aria-label="Menu principal"><div id="cbar" role="menubar"><button type="button" class="cb-it" data-cb="proj"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h8M8 16h5"/></svg><span>Projets</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="act"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg><span>Actions</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="dash"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Tableau de bord</span></button><span class="cb-sep"></span><button type="button" class="cb-it" data-cb="tools"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Outils</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="set" id="cbSet" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Paramètres</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Moi</span><span class="car">▼</span></button></div></nav>
 </header>
 <main>
 
@@ -841,7 +895,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.15 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.16 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -894,6 +948,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     $('noaccess').style.display = screen === 'noaccess' ? 'block' : 'none';
     var app = screen === 'app';
     $('toolbar').style.display = app ? 'flex' : 'none';
+    $('cbarwrap').style.display = app ? 'flex' : 'none'; document.body.classList.toggle('cb-on', app);
     $('userbox').style.display = (screen === 'app' || screen === 'noaccess') ? 'flex' : 'none';
     if(!app){ $('tablewrap').style.display = 'none'; $('cards').style.display = 'none'; $('helpbox').style.display = 'none'; }
   }
@@ -3028,6 +3083,107 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
   });
 
+
+  /* ===================== v4.16 — barre de menus cristal ===================== */
+  (function(){
+    var bar = $('cbar'), dd = document.createElement('div');
+    dd.className = 'cb-dd'; dd.setAttribute('role', 'menu'); document.body.appendChild(dd);
+    var cur = null, tClose = null, survol = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    function clic(id){ var b = $(id); if(b) b.click(); }
+    function vue(vm){ var b = document.querySelector('#vseg [data-vm="' + vm + '"]'); if(b) b.click(); }
+    function setSel(id, v){ var el = $(id); if(!el) return; el.value = v; el.dispatchEvent(new Event('change', {bubbles:true})); }
+    function param(i){ clic('membersBtn'); setTimeout(function(){ var h = document.querySelectorAll('#mbody h4')[i]; if(h) h.scrollIntoView({behavior:'smooth', block:'start'}); }, 250); }
+    var ck = function(on){ return '<span class="ck">' + (on ? '✓' : '') + '</span>'; };
+    var menus = {
+      proj: function(){ return [
+        ['▦ Vue Projets', function(){ vue('group'); }],
+        ['＋ Nouveau projet', function(){ clic('newBtn'); }],
+        '-',
+        [ck($('fClos') && $('fClos').checked) + 'Masquer les projets clos', function(){ var c = $('fClos'); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles:true})); }]
+      ]; },
+      act: function(){ var f = $('aFilter') ? $('aFilter').value : 'open', mine = $('mineBtn') && $('mineBtn').classList.contains('on'); return [
+        ['☑ Vue Actions (par échéance)', function(){ vue('actions'); }],
+        [ck(mine) + 'Mes actions uniquement', function(){ clic('mineBtn'); }],
+        '-', 'Afficher dans les projets',
+        [ck(f === 'open') + 'Actions ouvertes', function(){ setSel('aFilter', 'open'); vue('group'); }],
+        [ck(f === 'today') + "À traiter aujourd'hui", function(){ setSel('aFilter', 'today'); vue('group'); }],
+        [ck(f === 'late') + 'En retard', function(){ setSel('aFilter', 'late'); vue('group'); }],
+        [ck(f === 'all') + 'Toutes', function(){ setSel('aFilter', 'all'); vue('group'); }]
+      ]; },
+      tools: function(){ return [
+        ['⤓ Exporter en Excel', function(){ clic('exportBtn'); }],
+        ['↻ Recharger les données', function(){ clic('reloadBtn'); }],
+        '-',
+        ['? Aide', function(){ clic('helpBtn'); }]
+      ]; },
+      set: function(){ return [
+        ['Membres et liens d\'accès', function(){ param(0); }],
+        ['Noms des pilotes', function(){ param(1); }],
+        ['Envoi des emails', function(){ param(2); }],
+        ['Derniers emails envoyés', function(){ param(3); }]
+      ]; },
+      me: function(){ var w = ($('who') && $('who').textContent) || ''; return [
+        w ? w : null,
+        ['🔗 Mon lien d\'accès direct', function(){ clic('myLinkBtn'); }],
+        '-',
+        ['⏻ Déconnexion de cet appareil', function(){ clic('logoutBtn'); }]
+      ]; }
+    };
+    function fermer(){
+      clearTimeout(tClose); if(!cur) return;
+      cur.classList.remove('open'); cur.setAttribute('aria-expanded', 'false'); cur = null;
+      dd.classList.remove('vis'); setTimeout(function(){ if(!cur) dd.classList.remove('show'); }, 160);
+    }
+    function ouvrir(btn){
+      clearTimeout(tClose);
+      if(cur === btn) return;
+      if(cur){ cur.classList.remove('open'); cur.setAttribute('aria-expanded', 'false'); }
+      cur = btn; btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+      var items = menus[btn.getAttribute('data-cb')]().filter(function(x){ return x !== null; }), acts = [];
+      dd.innerHTML = items.map(function(x){
+        if(x === '-') return '<hr>';
+        if(typeof x === 'string') return '<div class="cb-h">' + escH(x) + '</div>';
+        acts.push(x[1]); return '<button type="button" role="menuitem" data-i="' + (acts.length - 1) + '">' + x[0] + '</button>';
+      }).join('');
+      dd._acts = acts;
+      dd.classList.add('show');
+      var r = btn.getBoundingClientRect(), w = dd.offsetWidth, left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+      dd.style.left = left + 'px'; dd.style.top = (r.bottom + 8) + 'px';
+      requestAnimationFrame(function(){ dd.classList.add('vis'); });
+    }
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest('.cb-it'); if(!b) return;
+      var k = b.getAttribute('data-cb');
+      if(k === 'dash'){ fermer(); vue('dash'); return; }
+      if(cur === b){ fermer(); return; }
+      ouvrir(b);
+    });
+    if(survol){
+      bar.addEventListener('mouseover', function(e){ var b = e.target.closest('.cb-it'); if(b && b.getAttribute('data-cb') !== 'dash') ouvrir(b); else if(b) fermer(); });
+      bar.addEventListener('mouseleave', function(){ tClose = setTimeout(fermer, 220); });
+      dd.addEventListener('mouseenter', function(){ clearTimeout(tClose); });
+      dd.addEventListener('mouseleave', function(){ tClose = setTimeout(fermer, 220); });
+    }
+    dd.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-i]'); if(!b) return;
+      var f = dd._acts[+b.getAttribute('data-i')]; fermer(); if(f) f();
+    });
+    document.addEventListener('click', function(e){ if(cur && !e.target.closest('#cbar') && !e.target.closest('.cb-dd')) fermer(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') fermer(); });
+    window.addEventListener('resize', fermer);
+    $('cbar').addEventListener('scroll', fermer, {passive:true});
+    // État actif = vue courante ; Paramètres visible seulement pour l'admin
+    function sync(){
+      var on = document.querySelector('#vseg [data-vm].on'), vm = on ? on.getAttribute('data-vm') : 'group';
+      var map = {group:'proj', actions:'act', dash:'dash'};
+      bar.querySelectorAll('.cb-it').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-cb') === map[vm]); });
+      $('cbSet').style.display = ($('membersBtn').style.display === 'none') ? 'none' : '';
+    }
+    var mo = new MutationObserver(sync);
+    mo.observe($('vseg'), {subtree:true, attributes:true, attributeFilter:['class']});
+    mo.observe($('membersBtn'), {attributes:true, attributeFilter:['style']});
+    sync();
+  })();
 
   $('helpBtn').addEventListener('click', function(){
     var h = $('helpbox');
