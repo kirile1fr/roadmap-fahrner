@@ -648,6 +648,9 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
   .vl-long{display:none}.vl-court{display:inline}
   #cards .db{overflow:hidden}
 }
+
+/* v4.14 : description sur 5 lignes, défilement au-delà */
+.tk .fl textarea#pDesc{height:calc(5 * 1.45em + 10px);min-height:calc(5 * 1.45em + 10px);overflow-y:auto}
 </style>
 </head>
 <body>
@@ -702,7 +705,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
     <p><span class="sq">■</span> <b>Pilote et échéances</b> se modifient en cliquant directement dessus. Une échéance dépassée sur une action non terminée s'affiche en rouge. La case à cocher marque l'action terminée.</p>
     <p><span class="sq">■</span> <b>Fiche projet</b> : clic sur le titre d'un projet — numéro, statut, site, département, priorité, émetteur, description, pièces jointes et plan d'actions, enregistrés automatiquement. <b>Ajouter une action à un projet</b> : ligne « + Ajouter une action » sous chaque bloc (priorité, site, département et projet repris du bloc). <b>+ Nouveau projet</b> ouvre le formulaire complet.</p>
     <p><span class="sq">■</span> <b>Enregistrement automatique en ligne</b> : chaque saisie est enregistrée dans la base et <b>visible en temps réel</b> par tous les membres (point vert en haut = synchronisation active). Plus de fichier à ouvrir, fermer ou redéposer.</p>
-    <p><span class="sq">■</span> <b>Emails aux pilotes</b> : quand tu attribues une action à un pilote, il reçoit un email avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
+    <p><span class="sq">■</span> <b>Emails aux pilotes</b> : à la <b>fermeture de la fiche projet</b>, chaque pilote à qui tu as attribué de nouvelles actions reçoit <b>un seul email</b> les récapitulant, avec un bouton de connexion directe vers son action (réglages : ⚙ Paramètres).</p>
     <p><span class="sq">■</span> <b>Vue Actions</b> : bouton « ☑ Actions » — toutes les actions classées par échéance (en retard, aujourd'hui, proche, dans les temps, sans délai), comme dans l'outil Tickets. La case coche l'action ; clic sur le projet = ouverture de sa fiche.</p>
     <p><span class="sq">■</span> <b>Tableau de bord</b> : indicateurs clés, synthèse par site et par pilote, projets par statut, plus forts retards et qualité du plan. Les filtres Site / Département / Priorité s'appliquent ; un clic sur un site, un pilote ou un indicateur ouvre la liste correspondante.</p>
     <p><span class="sq">■</span> <b>Accès direct</b> : chaque membre ouvre l'outil avec son lien personnel, sans mot de passe ; l'appareil le mémorise. « 🔗 Mon lien » le copie pour un autre appareil.</p>
@@ -813,8 +816,12 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
       </form>
       <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Email</th><th>Nom pilote</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
 
-      <h4 style="margin-top:22px">2. Envoi automatique des emails</h4>
-      <div class="mnote" style="margin-bottom:12px">Quand un pilote est attribué à une action, il reçoit un email avec le sujet, l'action, l'échéance et un <b>bouton de connexion directe</b> qui ouvre son action. Pas d'email quand tu t'attribues une action à toi-même. Envoi via <b>Brevo</b> (gratuit jusqu'à 300 emails/jour).</div>
+      <h4 style="margin-top:22px">2. Noms des pilotes</h4>
+      <div class="mnote" style="margin-bottom:12px"><b>Renommer</b> : le nouveau nom remplace l'ancien partout (actions, membre, émetteur des projets). S'il existe déjà, les deux pilotes sont <b>fusionnés</b>. Aucun email n'est envoyé. <b>🗑</b> : le nom disparaît, ses actions deviennent « non affectées » (impossible pour un membre : supprime d'abord le membre).</div>
+      <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Pilote</th><th>Actions</th><th>Email</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
+
+      <h4 style="margin-top:22px">3. Envoi automatique des emails</h4>
+      <div class="mnote" style="margin-bottom:12px">À la <b>fermeture de la fiche projet</b>, chaque pilote à qui de nouvelles actions ont été attribuées reçoit <b>un seul email</b> les listant, avec le projet, les échéances et un <b>bouton de connexion directe</b> qui ouvre son action. Pas d'email quand tu t'attribues une action à toi-même. Envoi via <b>Brevo</b> (gratuit jusqu'à 300 emails/jour).</div>
       <form id="notifForm" class="nform">
         <label class="nchk"><input type="checkbox" id="n_actif"> <b>Activer l'envoi des emails aux pilotes</b></label>
         <div class="field"><label>Adresse d'expédition (validée dans Brevo)</label><input type="email" id="n_from" placeholder="roadmap@fahrner-industries.com"></div>
@@ -824,7 +831,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
         <div class="nbtns"><button type="submit" class="btn btn-red">Enregistrer</button><button type="button" class="btn btn-ghost" id="n_test">M'envoyer un email de test</button></div>
       </form>
 
-      <h4 style="margin-top:22px">3. Derniers emails envoyés</h4>
+      <h4 style="margin-top:22px">4. Derniers emails envoyés</h4>
       <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Date</th><th>Pilote</th><th>Action</th><th>Résultat</th></tr></thead><tbody id="nlist"></tbody></table></div>
     </div>
   </div>
@@ -834,7 +841,7 @@ table.db-t td .al-av{display:inline-flex;margin-right:8px;vertical-align:middle;
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.12 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.15 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -1066,6 +1073,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     show('app');
     await loadAll();
     if(perime()) return;
+    envoyerAttributions({flush_mien: true}, true);
     subscribeRealtime();
     if(deepAction){
       var cible = deepAction; deepAction = null;
@@ -2299,8 +2307,27 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         var r = await sb.from('projets').delete().eq('id', p.id);
         if(!r.error){ state.projets = state.projets.filter(function(x){ return x.id !== p.id; }); toast('Projet vide non enregistré.', 'ok'); }
       }
+      envoyerAttributions({flush_projet: p.id});
     }
     refreshUI();
+  }
+  /* Envoi des emails d'attribution en file (un email par pilote, listant ses nouvelles actions) */
+  async function envoyerAttributions(corps, silencieux){
+    try{
+      var r = await sb.functions.invoke('notify-pilote', {body: corps});
+      var d = r.data || {};
+      if(r.error){
+        var er = (d && d.error) || r.error.message;
+        if(r.error.context && r.error.context.json){ try{ er = (await r.error.context.json()).error || er; }catch(x){} }
+        if(!silencieux) toast("Emails non envoyés : " + er, 'err');
+        return;
+      }
+      var env = d.envoyes || [], sans = d.sans_email || [];
+      if(!silencieux && (env.length || sans.length)){
+        toast((env.length ? '📧 Email envoyé à ' + env.map(function(x){ return x.pilote + (x.n > 1 ? ' (' + x.n + ' actions)' : ''); }).join(', ') : '')
+          + (sans.length ? (env.length ? ' · ' : '') + '⚠ Pas d\'email paramétré pour ' + sans.join(', ') : ''), sans.length && !env.length ? 'err' : 'ok');
+      }
+    }catch(e){ if(!silencieux) toast('Emails non envoyés (connexion).', 'err'); }
   }
   $('tkovl').addEventListener('click', function(){ closeProjet(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && curProjet && !document.querySelector('.cellinp')) closeProjet(); });
@@ -2393,7 +2420,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '<div class="fl"><label>Émetteur</label><input data-focus="em" id="pEm" list="pilotes" value="' + escH(p.emetteur || '') + '" placeholder="—"' + dis + '></div>'
         + '<div class="fl"><label>Ouvert le</label><input type="date" id="pOuv" value="' + String(p.date_ouverture || '').slice(0, 10) + '" max="' + todayISO() + '"' + dis + '></div>'
       + '</div>'
-      + '<div class="fl"><label>Description — constat factuel</label><textarea data-focus="desc" id="pDesc" placeholder="Quoi, où, quand, combien"' + dis + '>' + escH(p.description || '') + '</textarea></div>'
+      + '<div class="fl"><label>Description — constat factuel</label><textarea data-focus="desc" id="pDesc" rows="5" placeholder="Quoi, où, quand, combien"' + dis + '>' + escH(p.description || '') + '</textarea></div>'
       + '<div class="tk-sec"><label>Pièces jointes</label><span class="chip" id="pPjN">' + PJ.length + '</span><button class="sec-add" id="pPjAdd" title="Word, Excel, PDF, photo… (25 Mo maximum par fichier)">📎 Ajouter un fichier</button><input type="file" id="pPjFile" multiple hidden></div>'
       + '<div class="pj-zone pj-ok" id="pPjZone"></div>'
       + '<div class="tk-sec"><label>Plan d\'actions</label><span class="chip ' + (d === A.length && A.length ? 'ok' : '') + '">' + d + '/' + A.length + '</span><button class="sec-add" id="pAdd">+ Ajouter une action</button></div>'
@@ -2413,7 +2440,6 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
             + '</div>';
         }).join('') + '</div>'
       + note
-      + '<div class="tk-links"><button id="pPrint">Imprimer la fiche</button></div>'
     + '</div>'
     + '<div class="tk-bar"><button class="tk-bar-x" id="pClose2">✕ Fermer</button></div>'
     + '</div>';
@@ -2517,7 +2543,6 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       $('tkpanel').classList.remove('open'); $('tkovl').classList.remove('open');
       refreshUI(); toast('Projet supprimé.', 'ok');
     };
-    $('pPrint').onclick = function(){ printProjet(p); };
     /* Pièces jointes */
     $('pPjAdd').onclick = function(){ $('pPjFile').click(); };
     $('pPjFile').onchange = function(e){ var F = Array.from(e.target.files || []); e.target.value = ''; addPJ(p.id, F); };
@@ -2847,10 +2872,57 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '<button type="button" class="btn btn-ghost m_link" style="padding:6px 10px" title="Copier son lien d\'accès direct">🔗 Lien</button> '
         + '<button type="button" class="btn btn-ghost m_mail" style="padding:6px 10px" title="Lui envoyer son lien par email">✉</button> '
         + '<button type="button" class="btn btn-ghost m_regen" style="padding:6px 10px" title="Révoquer et régénérer le lien (l\'ancien ne fonctionnera plus)">↻</button> '
-        + (self ? '' : '<button type="button" class="btn btn-ghost m_del" style="padding:6px 10px;color:var(--fahrner-red)">Retirer</button>')
+        + (self ? '' : '<button type="button" class="btn btn-ghost m_del" style="padding:6px 10px;color:var(--fahrner-red)" title="Supprimer définitivement ce contact (compte, lien, invitation)">🗑 Supprimer</button>')
         + '</td></tr>';
     }).join('') || '<tr><td colspan="5" style="color:var(--fahrner-gray)">Aucun membre.</td></tr>';
+    renderPilotes(rows);
   }
+  function renderPilotes(rows){
+    var info = {};
+    function add(nom){ if(!nom || !String(nom).trim()) return null; var k = String(nom).trim().toLowerCase(); return info[k] || (info[k] = {nom:String(nom).trim(), n:0, email:'', membre:false}); }
+    rows.forEach(function(m){ if(m.role === 'aucun' && !m.invite) return; var x = add(m.nom_pilote); if(x){ x.email = m.email; x.membre = true; } });
+    state.actions.forEach(function(a){ var x = add(a.pilote); if(x){ x.n++; } });
+    state.projets.forEach(function(p){ add(p.emetteur); });
+    var list = Object.keys(info).map(function(k){ return info[k]; }).sort(function(a, b){ return a.nom.localeCompare(b.nom, 'fr'); });
+    $('plist').innerHTML = list.map(function(x){
+      return '<tr data-pnom="' + escH(x.nom) + '">'
+        + '<td><input class="p_nom" value="' + escH(x.nom) + '" style="max-width:200px"></td>'
+        + '<td>' + x.n + '</td>'
+        + '<td>' + (x.email ? escH(x.email) : '<span style="color:var(--fahrner-gray)">—</span>') + '</td>'
+        + '<td style="white-space:nowrap"><button type="button" class="btn btn-ghost p_ren" style="padding:6px 10px">Renommer</button> '
+        + (x.membre ? '' : '<button type="button" class="btn btn-ghost p_del" style="padding:6px 10px;color:var(--fahrner-red)" title="Supprimer ce nom de pilote">🗑</button>')
+        + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" style="color:var(--fahrner-gray)">Aucun pilote.</td></tr>';
+  }
+  $('plist').addEventListener('click', async function(e){
+    var tr = e.target.closest('tr[data-pnom]'); if(!tr) return;
+    var ancien = tr.getAttribute('data-pnom');
+    try{
+      if(e.target.classList.contains('p_ren')){
+        var nv = tr.querySelector('.p_nom').value.replace(/\s+/g, ' ').trim();
+        if(!nv){ toast('Le nouveau nom est vide.', 'err'); return; }
+        if(nv === ancien){ toast('Modifie le nom dans la case avant de cliquer sur Renommer.', 'err'); return; }
+        var existe = Array.prototype.some.call($('plist').querySelectorAll('tr[data-pnom]'), function(t){ return t !== tr && t.getAttribute('data-pnom').toLowerCase() === nv.toLowerCase(); });
+        if(!confirm(existe ? '« ' + nv + ' » existe déjà.\nFusionner « ' + ancien + ' » dans « ' + nv + ' » ? Toutes ses actions lui seront transférées.'
+                           : 'Renommer « ' + ancien + ' » en « ' + nv + ' » partout ?')) return;
+        var r = await sb.rpc('pilote_renommer', {p_ancien: ancien, p_nouveau: nv});
+        if(r.error) throw r.error;
+        if(state.profil && (state.profil.nom_pilote || '').trim().toLowerCase() === ancien.toLowerCase()){
+          var rp = await sb.from('profils').select('*').eq('id', state.uid).maybeSingle(); if(rp.data) state.profil = rp.data;
+        }
+        await loadAll(); await loadMembers();
+        toast('✓ « ' + ancien + ' » → « ' + nv + ' » (' + (r.data || 0) + ' action(s) mise(s) à jour).', 'ok');
+        return;
+      }
+      if(e.target.classList.contains('p_del')){
+        if(!confirm('Supprimer le pilote « ' + ancien + ' » ?\nSes actions resteront mais deviendront « non affectées ».')) return;
+        var d = await sb.rpc('pilote_supprimer', {p_nom: ancien});
+        if(d.error) throw d.error;
+        await loadAll(); await loadMembers();
+        toast('Pilote supprimé — ' + (d.data || 0) + ' action(s) désormais non affectée(s).', 'ok');
+      }
+    }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
+  });
   $('pilotesSansEmail').addEventListener('click', async function(e){
     if(!e.target.closest('[data-psave]')) return;
     var box = e.target.closest('[data-psans]'), nom = box.getAttribute('data-psans'), em = box.querySelector('input').value.trim();
@@ -2892,7 +2964,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   async function loadNotifLog(){
     var r = await sb.from('notifications').select('*').order('created_at', {ascending:false}).limit(15);
     if(r.error){ $('nlist').innerHTML = ''; return; }
-    var lib = {envoye:['st-ok','Envoyé'], sans_email:['st-ko','Pas d\'email pour ce pilote'], erreur:['st-ko','Erreur'], en_attente:['st-wait','En cours…']};
+    var lib = {envoye:['st-ok','Envoyé'], sans_email:['st-ko','Pas d\'email pour ce pilote'], erreur:['st-ko','Erreur'], en_attente:['st-wait','En attente de fermeture de la fiche'], annule:['st-wait','Annulé (modifié avant envoi)']};
     $('nlist').innerHTML = r.data.map(function(n){
       var a = state.actions.find(function(x){ return x.row === n.action_id; });
       var l = lib[n.statut] || ['', n.statut];
@@ -2948,11 +3020,10 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         toast('Membre mis à jour.', 'ok'); loadMembers();
       }
       if(e.target.classList.contains('m_del')){
-        if(!confirm("Retirer l'accès de " + email + ' ?')) return;
-        if(tr.querySelector('.m_role').value === 'admin'){ toast("Passe d'abord ce membre en Contributeur avant de le retirer.", 'err'); return; }
-        var d = await sb.from('invitations').delete().eq('email', email);
+        if(!confirm('Supprimer définitivement le contact ' + email + ' ?\n\nSon compte, son lien personnel et son invitation seront effacés. Ses actions restent (son nom de pilote est conservé).')) return;
+        var d = await sb.rpc('membre_supprimer', {p_email: email});
         if(d.error) throw d.error;
-        toast('Accès retiré.', 'ok'); loadMembers();
+        toast('Contact supprimé.', 'ok'); loadMembers();
       }
     }catch(err){ toast('Échec : ' + errMsg(err), 'err'); }
   });
