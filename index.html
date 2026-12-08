@@ -704,6 +704,74 @@ body.cb-on #membersBtn,body.cb-on #myLinkBtn,body.cb-on #logoutBtn,body.cb-on #v
   .cb-dd button{padding:12px 14px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.cb-it,.cb-dd{transition:none}}
+
+/* ===================== v4.17 — filtres intégrés à la barre cristal ===================== */
+#cbarwrap{flex-direction:column;align-items:center}
+#cbglass{width:100%;max-width:1500px;padding:6px;
+  background:linear-gradient(135deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.06) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid rgba(255,255,255,.26);border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)}
+#cbar{background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;justify-content:center}
+.cbl-c{display:none}
+header #toolbar{background:none;border:0;border-top:1px solid rgba(255,255,255,.18);border-radius:0;box-shadow:none;
+  margin:7px 6px 0;padding:10px 2px 4px;justify-content:center;gap:8px;color-scheme:dark}
+header #toolbar input[type=search],header #toolbar select{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;transition:background .15s,border-color .15s}
+header #toolbar input[type=search]::placeholder{color:rgba(255,255,255,.62)}
+header #toolbar input[type=search]:hover,header #toolbar select:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45)}
+header #toolbar input:focus,header #toolbar select:focus{outline:none;border-color:rgba(255,255,255,.75);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+header #toolbar select option{background:#1C2D50;color:#fff}
+header #toolbar .btn{border-radius:10px}
+header #toolbar .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28)}
+header #toolbar .btn-ghost:hover{background:rgba(255,255,255,.2);opacity:1}
+header #toolbar .btn-ghost.on{background:rgba(255,255,255,.88);color:#1C2D50;border-color:#fff}
+header #toolbar .btn-red{box-shadow:0 4px 14px rgba(230,51,41,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+header #toolbar #count{color:rgba(255,255,255,.78)}
+header #toolbar #fClosWrap{color:#fff;font-size:12.5px;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+header #toolbar #fClosWrap input{accent-color:var(--fahrner-red);width:16px;height:16px}
+@media (min-width:900px){header #toolbar #fClosWrap{display:flex}}
+@media (max-width:899px){
+  header #toolbar.open #fClosWrap{display:flex}
+  html,body{overflow-x:hidden}
+  header{position:relative!important;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  #cbarwrap{margin:2px 0 0;width:100%;align-items:stretch}
+  #cbglass{padding:5px;border-radius:16px}
+  #cbar{display:flex;overflow:visible;width:100%;gap:2px}
+  .cb-it{flex:1 1 0;min-width:0;padding:7px 1px;font-size:9.5px;gap:3px;letter-spacing:0}
+  .cb-it>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .cb-it svg{width:18px;height:18px}
+  .cbl-l{display:none}.cbl-c{display:inline}
+  header #toolbar{margin:6px 2px 0;padding:8px 1px 2px;gap:6px}
+  header #toolbar #count{color:rgba(255,255,255,.7)}
+}
+
+/* ===================== v4.18 — tout dans les menus ===================== */
+body.cb-on header #toolbar{display:none!important}
+.cb-badge{position:absolute;top:3px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--fahrner-red);color:#fff;
+  font:700 10px/16px var(--font-primary);font-style:normal;text-align:center;box-shadow:0 0 8px rgba(230,51,41,.7);display:none}
+.cb-badge.dot{min-width:9px;width:9px;height:9px;padding:0;top:6px;right:9px}
+.cb-badge.vis{display:block}
+.cb-dd .cb-info{font-size:11.5px;color:rgba(255,255,255,.78);padding:8px 12px 6px;line-height:1.4}
+.cb-dd button .cb-v{margin-left:auto;padding-left:14px;color:rgba(255,255,255,.62);font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.cb-dd button .cb-arr{opacity:.6;margin-left:6px}
+.cb-dd button.cb-back{color:rgba(255,255,255,.75);font-weight:600}
+.cb-dd .cb-list{max-height:min(55vh,360px);overflow-y:auto}
+.cb-dd .cb-srch{display:flex;gap:6px;padding:6px;min-width:280px}
+.cb-dd .cb-srch input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:500 13px var(--font-primary);outline:none}
+.cb-dd .cb-srch input::placeholder{color:rgba(255,255,255,.6)}
+.cb-dd .cb-srch input:focus{border-color:rgba(255,255,255,.8);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.cb-dd .cb-srch button{width:auto;padding:0 12px;border:1px solid rgba(255,255,255,.3)}
+.cb-dd button.cb-prim{background:rgba(230,51,41,.85);font-weight:600;margin-bottom:3px}
+.cb-dd button.cb-prim:hover{background:var(--fahrner-red)}
+@media (max-width:899px){
+  .cb-it{font-size:9px;padding:7px 0}
+  .cb-it svg{width:17px;height:17px}
+  .cb-badge{right:2px;top:1px}
+  .cb-badge.dot{right:6px;top:5px}
+  .cb-dd{max-width:calc(100vw - 16px)}
+  .cb-dd .cb-srch{min-width:0}
+  .cb-dd .cb-srch input{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -718,7 +786,40 @@ body.cb-on #membersBtn,body.cb-on #myLinkBtn,body.cb-on #logoutBtn,body.cb-on #v
     <button class="hbtn" id="myLinkBtn" title="Mon lien d'accès direct (pour un autre appareil)">&#128279;<span class="hl"> Mon lien</span></button>
     <button class="hbtn" id="logoutBtn" title="Déconnexion de cet appareil">&#9211;<span class="hl"> Déconnexion</span></button>
   </div>
-  <nav id="cbarwrap" aria-label="Menu principal"><div id="cbar" role="menubar"><button type="button" class="cb-it" data-cb="proj"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h8M8 16h5"/></svg><span>Projets</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="act"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg><span>Actions</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="dash"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Tableau de bord</span></button><span class="cb-sep"></span><button type="button" class="cb-it" data-cb="tools"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Outils</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="set" id="cbSet" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Paramètres</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Moi</span><span class="car">▼</span></button></div></nav>
+  <nav id="cbarwrap" aria-label="Menu principal"><div id="cbglass"><div id="cbar" role="menubar"><button type="button" class="cb-it" data-cb="proj"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h8M8 16h5"/></svg><span>Projets</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="act"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg><span>Actions</span><span class="car">▼</span><i class="cb-badge" id="cbBAct"></i></button><button type="button" class="cb-it" data-cb="dash"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="cbl-l">Tableau de bord</span><span class="cbl-c">Tableau</span></button><span class="cb-sep"></span><button type="button" class="cb-it" data-cb="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span class="cbl-l">Rechercher</span><span class="cbl-c">Chercher</span><i class="cb-badge" id="cbBFind"></i></button><button type="button" class="cb-it" data-cb="filt"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg><span>Filtres</span><span class="car">▼</span><i class="cb-badge" id="cbBFilt"></i></button><button type="button" class="cb-it" data-cb="tools"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Outils</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="set" id="cbSet" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="cbl-l">Paramètres</span><span class="cbl-c">Réglages</span><span class="car">▼</span></button><button type="button" class="cb-it" data-cb="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Moi</span><span class="car">▼</span></button></div>
+  <div id="toolbar">
+    <button class="btn btn-red" id="newBtn">+ <span class="nl">Nouveau </span>projet</button>
+    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button><button type="button" data-vm="dash">📊 <span class="vl-long">Tableau de bord</span><span class="vl-court">Tableau</span></button></div>
+    <select id="aFilter" title="Actions à afficher">
+      <option value="open">Actions ouvertes</option>
+      <option value="today">À traiter aujourd'hui (retard + jour)</option>
+      <option value="late">En retard</option>
+      <option value="all">Toutes</option>
+    </select>
+    <input type="search" id="q" placeholder="Rechercher (action, pilote, projet...)">
+    <button class="btn btn-ghost" id="mineBtn" title="N'afficher que les actions dont je suis pilote">&#128100;<span class="tl"> Mes actions</span></button>
+    <button class="btn btn-ghost" id="filtBtn" title="Filtres et tri">&#9881;<span class="tl"> Filtres</span></button>
+    <select id="fSite"><option value="">Site : tous</option></select>
+    <select id="fDept"><option value="">Département : tous</option></select>
+    <select id="fStatut"><option value="">Statut : tous</option></select>
+    <select id="fPrio"><option value="">Priorité : toutes</option></select>
+    <select id="fPilote"><option value="">Pilote : tous</option></select>
+    <label id="fClosWrap" title="Masquer les projets clôturés"><input type="checkbox" id="fClos" checked> Masquer les clos</label>
+    <select id="sortSel">
+      <option value="file">Tri : ordre du fichier</option>
+      <option value="prio">Tri : priorité</option>
+      <option value="date">Tri : échéance la plus proche</option>
+      <option value="late">Tri : retards d'abord</option>
+      <option value="avance">Tri : avancement (le moins avancé)</option>
+      <option value="site">Tri : site</option>
+    </select>
+    <button class="btn btn-ghost" id="viewBtn" style="display:none!important"></button>
+    <span id="count"></span>
+    <button class="btn btn-ghost" id="exportBtn" title="Exporter toute la Road Map en Excel">&#10515;<span class="tl"> Excel</span></button>
+    <button class="btn btn-ghost" id="reloadBtn" title="Recharger les données">&#8635;</button>
+    <button class="btn btn-ghost" id="helpBtn">?</button>
+  </div>
+  </div></nav>
 </header>
 <main>
 
@@ -766,40 +867,6 @@ body.cb-on #membersBtn,body.cb-on #myLinkBtn,body.cb-on #logoutBtn,body.cb-on #v
     <p><span class="sq">■</span> <b>Droits</b> : l'administrateur modifie et supprime tout et gère les paramètres. Un contributeur voit tout, crée des actions et modifie celles dont il est pilote.</p>
     <p><span class="sq">■</span> <b>Export Excel</b> : bouton ⤓ — fichier .xlsx au format de la Road Map d'origine (TCD, revues, archivage).</p>
     <p><span class="sq">■</span> <b>iPhone</b> : ouvre ton lien personnel dans Safari, puis Partager &gt; « Sur l'écran d'accueil » : l'icône garde ton accès direct. Touche l'entête bleu d'un projet pour le déplier ; « Mes actions » n'affiche que tes actions ; « Filtres » donne accès aux filtres et au tri.</p>
-  </div>
-
-  <!-- Toolbar -->
-  <div id="toolbar" class="card">
-    <button class="btn btn-red" id="newBtn">+ <span class="nl">Nouveau </span>projet</button>
-    <div class="vseg" id="vseg"><button type="button" data-vm="group" class="on">▦ Projets</button><button type="button" data-vm="actions">☑ Actions</button><button type="button" data-vm="dash">📊 <span class="vl-long">Tableau de bord</span><span class="vl-court">Tableau</span></button></div>
-    <select id="aFilter" title="Actions à afficher">
-      <option value="open">Actions ouvertes</option>
-      <option value="today">À traiter aujourd'hui (retard + jour)</option>
-      <option value="late">En retard</option>
-      <option value="all">Toutes</option>
-    </select>
-    <input type="search" id="q" placeholder="Rechercher (action, pilote, projet...)">
-    <button class="btn btn-ghost" id="mineBtn" title="N'afficher que les actions dont je suis pilote">&#128100;<span class="tl"> Mes actions</span></button>
-    <button class="btn btn-ghost" id="filtBtn" title="Filtres et tri">&#9881;<span class="tl"> Filtres</span></button>
-    <select id="fSite"><option value="">Site : tous</option></select>
-    <select id="fDept"><option value="">Département : tous</option></select>
-    <select id="fStatut"><option value="">Statut : tous</option></select>
-    <select id="fPrio"><option value="">Priorité : toutes</option></select>
-    <select id="fPilote"><option value="">Pilote : tous</option></select>
-    <label id="fClosWrap" title="Masquer les projets clôturés"><input type="checkbox" id="fClos" checked> Masquer les clos</label>
-    <select id="sortSel">
-      <option value="file">Tri : ordre du fichier</option>
-      <option value="prio">Tri : priorité</option>
-      <option value="date">Tri : échéance la plus proche</option>
-      <option value="late">Tri : retards d'abord</option>
-      <option value="avance">Tri : avancement (le moins avancé)</option>
-      <option value="site">Tri : site</option>
-    </select>
-    <button class="btn btn-ghost" id="viewBtn" style="display:none!important"></button>
-    <span id="count"></span>
-    <button class="btn btn-ghost" id="exportBtn" title="Exporter toute la Road Map en Excel">&#10515;<span class="tl"> Excel</span></button>
-    <button class="btn btn-ghost" id="reloadBtn" title="Recharger les données">&#8635;</button>
-    <button class="btn btn-ghost" id="helpBtn">?</button>
   </div>
 
   <!-- Desktop table -->
@@ -895,7 +962,7 @@ body.cb-on #membersBtn,body.cb-on #myLinkBtn,body.cb-on #logoutBtn,body.cb-on #v
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.16 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.18 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -3084,22 +3151,35 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   });
 
 
-  /* ===================== v4.16 — barre de menus cristal ===================== */
+  /* ===================== v4.18 — barre de menus cristal (menus + sous-menus) ===================== */
   (function(){
     var bar = $('cbar'), dd = document.createElement('div');
     dd.className = 'cb-dd'; dd.setAttribute('role', 'menu'); document.body.appendChild(dd);
-    var cur = null, tClose = null, survol = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    var cur = null, tClose = null, pile = [], survol = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
     function clic(id){ var b = $(id); if(b) b.click(); }
     function vue(vm){ var b = document.querySelector('#vseg [data-vm="' + vm + '"]'); if(b) b.click(); }
-    function setSel(id, v){ var el = $(id); if(!el) return; el.value = v; el.dispatchEvent(new Event('change', {bubbles:true})); }
+    function vueCourante(){ var b = document.querySelector('#vseg [data-vm].on'); return b ? b.getAttribute('data-vm') : 'group'; }
+    function setSel(id, v){ var el = $(id); if(!el) return; el.value = v; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); }
     function param(i){ clic('membersBtn'); setTimeout(function(){ var h = document.querySelectorAll('#mbody h4')[i]; if(h) h.scrollIntoView({behavior:'smooth', block:'start'}); }, 250); }
-    var ck = function(on){ return '<span class="ck">' + (on ? '✓' : '') + '</span>'; };
+    function ck(on){ return '<span class="ck">' + (on ? '✓' : '') + '</span>'; }
+    function optTxt(o){ return o.value === '' ? 'Tous' : o.text; }
+    function valTxt(id){ var el = $(id); if(!el || el.selectedIndex < 0) return ''; var o = el.options[el.selectedIndex]; return o.value === '' ? 'Tous' : o.text; }
+    function compte(){ return ($('count') && $('count').textContent) || ''; }
+    // Sous-menu « liste de choix » construit depuis le <select> d'origine
+    function sousListe(id, titre){
+      return {sub: titre, val: valTxt(id).replace(/^Tri\s*:\s*/, ''), on: id !== 'sortSel' && $(id) && $(id).value !== '', items: function(){
+        var el = $(id), v = el.value;
+        return [{list: Array.prototype.map.call(el.options, function(o){ return [ck(o.value === v) + escH(id === 'sortSel' ? o.text.replace(/^Tri\s*:\s*/, '') : optTxt(o)), function(){ setSel(id, o.value); }]; })}];
+      }};
+    }
     var menus = {
       proj: function(){ return [
+        ['＋ Nouveau projet', function(){ clic('newBtn'); }, 'cb-prim'],
         ['▦ Vue Projets', function(){ vue('group'); }],
-        ['＋ Nouveau projet', function(){ clic('newBtn'); }],
         '-',
-        [ck($('fClos') && $('fClos').checked) + 'Masquer les projets clos', function(){ var c = $('fClos'); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles:true})); }]
+        [ck($('fClos') && $('fClos').checked) + 'Masquer les projets clos', function(){ var c = $('fClos'); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles:true})); }],
+        sousListe('sortSel', 'Trier'),
+        '-', {info: compte()}
       ]; },
       act: function(){ var f = $('aFilter') ? $('aFilter').value : 'open', mine = $('mineBtn') && $('mineBtn').classList.contains('on'); return [
         ['☑ Vue Actions (par échéance)', function(){ vue('actions'); }],
@@ -3110,6 +3190,18 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         [ck(f === 'late') + 'En retard', function(){ setSel('aFilter', 'late'); vue('group'); }],
         [ck(f === 'all') + 'Toutes', function(){ setSel('aFilter', 'all'); vue('group'); }]
       ]; },
+      find: function(){ return [{search: true}, {info: compte()}]; },
+      filt: function(){
+        var dash = vueCourante() === 'dash', L = [ sousListe('fSite', 'Site'), sousListe('fDept', 'Département') ];
+        if(!dash) L.push(sousListe('fStatut', 'Statut'));
+        L.push(sousListe('fPrio', 'Priorité'));
+        if(!dash) L.push(sousListe('fPilote', 'Pilote'));
+        L.push('-');
+        if(!dash) L.push([ck($('fClos') && $('fClos').checked) + 'Masquer les projets clos', function(){ var c = $('fClos'); c.checked = !c.checked; c.dispatchEvent(new Event('change', {bubbles:true})); }]);
+        if(nbFiltres()) L.push(['✕ Effacer tous les filtres', function(){ ['fSite','fDept','fStatut','fPrio','fPilote'].forEach(function(id){ setSel(id, ''); }); }]);
+        L.push('-', {info: compte()});
+        return L;
+      },
       tools: function(){ return [
         ['⤓ Exporter en Excel', function(){ clic('exportBtn'); }],
         ['↻ Recharger les données', function(){ clic('reloadBtn'); }],
@@ -3129,9 +3221,41 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         ['⏻ Déconnexion de cet appareil', function(){ clic('logoutBtn'); }]
       ]; }
     };
+    function nbFiltres(){ return ['fSite','fDept','fStatut','fPrio','fPilote'].filter(function(id){ return $(id) && $(id).value !== ''; }).length; }
+
+    // Rendu d'un niveau de menu (pile = sous-menus ouverts)
+    function dessiner(){
+      var niveau = pile[pile.length - 1], items = niveau.items().filter(function(x){ return x !== null; }), acts = [], h = '';
+      if(pile.length > 1){ acts.push(function(){ pile.pop(); dessiner(); return 'keep'; }); h += '<button type="button" class="cb-back" data-i="0">‹ ' + escH(niveau.titre) + '</button><hr>'; }
+      function btn(lbl, fn, cls){ acts.push(fn); return '<button type="button" role="menuitem" data-i="' + (acts.length - 1) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + lbl + '</button>'; }
+      items.forEach(function(x){
+        if(x === '-'){ h += '<hr>'; return; }
+        if(typeof x === 'string'){ h += '<div class="cb-h">' + escH(x) + '</div>'; return; }
+        if(Array.isArray(x)){ h += btn(x[0], x[1], x[2]); return; }
+        if(x.info !== undefined){ if(x.info) h += '<div class="cb-info">' + escH(x.info) + '</div>'; return; }
+        if(x.list){ h += '<div class="cb-list">' + x.list.map(function(y){ return btn(y[0], y[1]); }).join('') + '</div>'; return; }
+        if(x.search){ h += '<div class="cb-srch"><input type="search" id="cbQ" placeholder="Action, pilote, projet…" value="' + escH($('q').value) + '" autocomplete="off">' + ($('q').value ? '<button type="button" id="cbQx" title="Effacer">✕</button>' : '') + '</div>'; return; }
+        if(x.sub){ var sx = x; h += btn('<span class="ck">' + (sx.on ? '●' : '') + '</span>' + escH(sx.sub) + '<span class="cb-v">' + escH(sx.val) + '</span><span class="cb-arr">›</span>',
+                     function(){ pile.push({titre: sx.sub, items: sx.items}); dessiner(); return 'keep'; }); }
+      });
+      dd.innerHTML = h; dd._acts = acts;
+      placer();
+      var qi = dd.querySelector('#cbQ');
+      if(qi){
+        qi.addEventListener('input', function(){ $('q').value = qi.value; $('q').dispatchEvent(new Event('input', {bubbles:true})); badges(); var ci = dd.querySelector('.cb-info'); if(ci) ci.textContent = compte(); });
+        qi.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); fermer(); } });
+        var qx = dd.querySelector('#cbQx'); if(qx) qx.addEventListener('click', function(e){ e.stopPropagation(); qi.value = ''; qi.dispatchEvent(new Event('input')); qi.focus(); });
+        setTimeout(function(){ try{ qi.focus(); qi.select(); }catch(x){} }, 30);
+      }
+    }
+    function placer(){
+      if(!cur) return;
+      var r = cur.getBoundingClientRect(), w = dd.offsetWidth, left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+      dd.style.left = left + 'px'; dd.style.top = (r.bottom + 8) + 'px';
+    }
     function fermer(){
       clearTimeout(tClose); if(!cur) return;
-      cur.classList.remove('open'); cur.setAttribute('aria-expanded', 'false'); cur = null;
+      cur.classList.remove('open'); cur.setAttribute('aria-expanded', 'false'); cur = null; pile = [];
       dd.classList.remove('vis'); setTimeout(function(){ if(!cur) dd.classList.remove('show'); }, 160);
     }
     function ouvrir(btn){
@@ -3139,49 +3263,56 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(cur === btn) return;
       if(cur){ cur.classList.remove('open'); cur.setAttribute('aria-expanded', 'false'); }
       cur = btn; btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
-      var items = menus[btn.getAttribute('data-cb')]().filter(function(x){ return x !== null; }), acts = [];
-      dd.innerHTML = items.map(function(x){
-        if(x === '-') return '<hr>';
-        if(typeof x === 'string') return '<div class="cb-h">' + escH(x) + '</div>';
-        acts.push(x[1]); return '<button type="button" role="menuitem" data-i="' + (acts.length - 1) + '">' + x[0] + '</button>';
-      }).join('');
-      dd._acts = acts;
-      dd.classList.add('show');
-      var r = btn.getBoundingClientRect(), w = dd.offsetWidth, left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
-      dd.style.left = left + 'px'; dd.style.top = (r.bottom + 8) + 'px';
+      pile = [{titre: '', items: menus[btn.getAttribute('data-cb')]}];
+      dd.classList.add('show'); dessiner();
       requestAnimationFrame(function(){ dd.classList.add('vis'); });
     }
     bar.addEventListener('click', function(e){
       var b = e.target.closest('.cb-it'); if(!b) return;
-      var k = b.getAttribute('data-cb');
-      if(k === 'dash'){ fermer(); vue('dash'); return; }
+      if(b.getAttribute('data-cb') === 'dash'){ fermer(); vue('dash'); return; }
       if(cur === b){ fermer(); return; }
       ouvrir(b);
     });
     if(survol){
-      bar.addEventListener('mouseover', function(e){ var b = e.target.closest('.cb-it'); if(b && b.getAttribute('data-cb') !== 'dash') ouvrir(b); else if(b) fermer(); });
-      bar.addEventListener('mouseleave', function(){ tClose = setTimeout(fermer, 220); });
+      bar.addEventListener('mouseover', function(e){
+        var b = e.target.closest('.cb-it'); if(!b) return;
+        if(b.getAttribute('data-cb') === 'dash'){ fermer(); return; }
+        if(cur && cur.getAttribute('data-cb') === 'find' && dd.querySelector('#cbQ') === document.activeElement && b !== cur) return; // ne pas perdre la saisie
+        ouvrir(b);
+      });
+      bar.addEventListener('mouseleave', function(){ if(!dd.contains(document.activeElement)) tClose = setTimeout(fermer, 260); });
       dd.addEventListener('mouseenter', function(){ clearTimeout(tClose); });
-      dd.addEventListener('mouseleave', function(){ tClose = setTimeout(fermer, 220); });
+      dd.addEventListener('mouseleave', function(){ if(!dd.contains(document.activeElement) || !dd.querySelector('#cbQ')) tClose = setTimeout(fermer, 260); });
     }
     dd.addEventListener('click', function(e){
+      e.stopPropagation();
       var b = e.target.closest('button[data-i]'); if(!b) return;
-      var f = dd._acts[+b.getAttribute('data-i')]; fermer(); if(f) f();
+      var f = dd._acts[+b.getAttribute('data-i')];
+      var r = f ? f() : null;
+      if(r !== 'keep'){ fermer(); setTimeout(badges, 60); }
     });
     document.addEventListener('click', function(e){ if(cur && !e.target.closest('#cbar') && !e.target.closest('.cb-dd')) fermer(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') fermer(); });
-    window.addEventListener('resize', fermer);
-    $('cbar').addEventListener('scroll', fermer, {passive:true});
-    // État actif = vue courante ; Paramètres visible seulement pour l'admin
+    window.addEventListener('resize', function(){ if(!(dd.querySelector('#cbQ') && document.activeElement === dd.querySelector('#cbQ'))) fermer(); });
+
+    // Pastilles : filtres actifs, recherche en cours, « mes actions »
+    function badges(){
+      var n = nbFiltres(), bf = $('cbBFilt'), bq = $('cbBFind'), ba = $('cbBAct');
+      bf.textContent = n || ''; bf.classList.toggle('vis', n > 0);
+      bq.className = 'cb-badge dot' + ($('q').value.trim() ? ' vis' : '');
+      ba.className = 'cb-badge dot' + ($('mineBtn').classList.contains('on') ? ' vis' : '');
+    }
     function sync(){
-      var on = document.querySelector('#vseg [data-vm].on'), vm = on ? on.getAttribute('data-vm') : 'group';
-      var map = {group:'proj', actions:'act', dash:'dash'};
+      var map = {group:'proj', actions:'act', dash:'dash'}, vm = vueCourante();
       bar.querySelectorAll('.cb-it').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-cb') === map[vm]); });
       $('cbSet').style.display = ($('membersBtn').style.display === 'none') ? 'none' : '';
+      badges();
     }
     var mo = new MutationObserver(sync);
     mo.observe($('vseg'), {subtree:true, attributes:true, attributeFilter:['class']});
     mo.observe($('membersBtn'), {attributes:true, attributeFilter:['style']});
+    mo.observe($('mineBtn'), {attributes:true, attributeFilter:['class']});
+    ['fSite','fDept','fStatut','fPrio','fPilote','q'].forEach(function(id){ $(id).addEventListener('input', badges); $(id).addEventListener('change', badges); });
     sync();
   })();
 
