@@ -953,6 +953,14 @@ button.hkpi:focus-visible{outline:2px solid #E63329;outline-offset:-2px}
 .rted ul,.rted ol{margin:.3em 0;padding-left:1.4em}
 .rted p,.rted div{margin:0}
 @media (max-width:899px){.rted{font-size:16px}.rtb select{font-size:14px!important}}
+
+/* ===================== v4.31 — en-tête pleine largeur sous le menu latéral ===================== */
+header{z-index:30!important}                 /* le menu (z 40) et ses panneaux passent toujours au-dessus */
+@media (min-width:900px){
+  body.cb-on header{margin-left:-310px;padding-left:calc(310px + clamp(14px,2.4vw,30px))!important;transition:margin .25s,padding .25s}
+  body.cb-on.mini header{margin-left:-110px;padding-left:calc(110px + clamp(14px,2.4vw,30px))!important}
+  body.cb-on header{min-height:64px;box-shadow:0 6px 18px rgba(16,24,40,.18)}
+}
 </style>
 </head>
 <body>
@@ -1156,7 +1164,7 @@ button.hkpi:focus-visible{outline:2px solid #E63329;outline-offset:-2px}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.30 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.31 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
