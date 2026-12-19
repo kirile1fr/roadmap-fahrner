@@ -894,6 +894,19 @@ body.vue-home main{display:none!important}
   .hcard .htop{padding:18px}
   .hkpi b{font-size:24px}
 }
+
+/* ===================== v4.21 — lisibilité iPhone : fenêtres opaques, menu fermé à l'ouverture d'une fenêtre ===================== */
+.mhead{background:radial-gradient(circle at 0% 140%,#E6332966,transparent 40%),linear-gradient(165deg,#1d2a40 0%,#38476b 60%,#2b2f38 100%)!important}
+#overlay,#voverlay,#moverlay{background:rgba(17,24,39,.72)!important}
+.cb-dd{background:linear-gradient(180deg,#24324f 0%,#3a4868 55%,#4d5a78 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (max-width:899px){
+  /* la fenêtre grandit avec son contenu : le fond blanc couvre toute la hauteur */
+  #overlay,#voverlay,#moverlay{align-items:flex-start!important}
+  #modal,#vmodal,#mmodal{height:auto!important;min-height:100%}
+  /* menu latéral opaque sur téléphone */
+  .side{background:linear-gradient(185deg,#1c2a44 0%,#2a3858 45%,#4a4150 85%,#6e4a36 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .sback{background:#0b1220d9!important}
+}
 </style>
 </head>
 <body>
@@ -1065,7 +1078,7 @@ body.vue-home main{display:none!important}
       <div id="pilotesSansEmail"></div>
       <form class="minv" id="invForm">
         <input type="email" id="invEmail" placeholder="email professionnel" required>
-        <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Rocco V.)" autocomplete="off">
+        <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Cyril de P.)" autocomplete="off">
         <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select>
         <button type="submit" class="btn btn-red">Ajouter</button>
       </form>
@@ -1096,7 +1109,7 @@ body.vue-home main{display:none!important}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.20 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.22 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -2749,7 +2762,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       }
       row.querySelector('.aPil').onchange = async function(e){
         var v = e.target.value;
-        if(v === '__new'){ v = (prompt('Nom du nouveau pilote (ex : Rocco V.) :') || '').trim(); if(!v){ e.target.value = a.pilote || ''; return; } }
+        if(v === '__new'){ v = (prompt('Nom du nouveau pilote (ex : Cyril de P.) :') || '').trim(); if(!v){ e.target.value = a.pilote || ''; return; } }
         if(await patchAction(a, {pilote:v})){ renderProjet(true); toast('Pilote attribué' + (v ? ' : ' + v : '') + '.', 'ok'); }
       };
       var dEl = row.querySelector('.aDel'), dChg = false;
@@ -3403,7 +3416,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       e.stopPropagation();
       var b = e.target.closest('button[data-i]'); if(!b) return;
       var f = dd._acts[+b.getAttribute('data-i')], r = f ? f() : null;
-      if(r !== 'keep'){ fermer(); setTimeout(rendreSide, 60); }
+      if(r !== 'keep'){ fermer(); if(innerWidth < 900) tiroir(false); setTimeout(rendreSide, 60); }
     });
     document.addEventListener('click', function(e){ if(cur && !e.target.closest('.cb-dd') && !e.target.closest('#side')) fermer(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ fermer(); tiroir(false); } });
@@ -3434,6 +3447,8 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     }
     function ouvrirCarnet(noteId){ fermer(); chargerCarnet(noteId); if(appVue !== 'carnet') montrer('carnet'); }
     window.ouvrirCarnet = ouvrirCarnet; window.allerRM = allerRM; window.allerAccueil = allerAccueil;
+    var moFen = new MutationObserver(function(){ if(document.body.classList.contains('drawer') && ['overlay','voverlay','moverlay'].some(function(id){ var o = $(id); return o && o.style.display && o.style.display !== 'none'; })) tiroir(false); });
+    ['overlay','voverlay','moverlay'].forEach(function(id){ if($(id)) moFen.observe($(id), {attributes:true, attributeFilter:['style']}); });
     $('vseg').addEventListener('click', function(){ if(appVue !== 'rm') montrer('rm'); }, true);
     window.addEventListener('message', function(e){
       if(e.origin !== location.origin || !e.data || e.data.carnet !== 'etat') return;
