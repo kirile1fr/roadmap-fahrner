@@ -1137,7 +1137,7 @@ button.hkpi:focus-visible{outline:2px solid #E63329;outline-offset:-2px}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.27 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.28 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -3539,14 +3539,15 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         late: ouv.filter(function(a){ var d = delaiOf(a); return d && String(d).slice(0, 10) < t; }).length,
         miennes: moi ? ouv.filter(function(a){ return String(a.pilote || '').trim().toLowerCase() === moi; }).length : 0};
     }
+    function majHTML(el, h){ if(el && el._h !== h){ el._h = h; el.innerHTML = h; } }
     function kpi(n, l, alerte, k){ return '<button type="button" class="hkpi' + (alerte ? ' al' : '') + '" data-k="' + k + '" title="Afficher : ' + l + '"><b>' + (n == null ? '–' : n) + '</b><span>' + l + '</span></button>'; }
     function renderHome(){
       var k = compterRM(), c = C, p = moiNom().split(/\s+/)[0];
       $('hName').textContent = p;
       var dt = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}); $('hDate').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
-      $('hkRM').innerHTML = kpi(k.projets, 'projets ouverts', false, 'rm-projets') + kpi(k.late, 'actions en retard', k.late > 0, 'rm-retard') + kpi(k.miennes, 'mes actions ouvertes', false, 'rm-miennes');
-      $('hkCA').innerHTML = c ? kpi(c.ouvertes, 'notes ouvertes', false, 'ca-ouvertes') + kpi(c.nonlues, 'non lues', c.nonlues > 0, 'ca-nonlues') + kpi(c.retard, 'en retard', c.retard > 0, 'ca-retard')
-                              : '<div class="hload">Chargement du Carnet…</div>';
+      majHTML($('hkRM'), kpi(k.projets, 'projets ouverts', false, 'rm-projets') + kpi(k.late, 'actions en retard', k.late > 0, 'rm-retard') + kpi(k.miennes, 'mes actions ouvertes', false, 'rm-miennes'));
+      majHTML($('hkCA'), c ? kpi(c.ouvertes, 'notes ouvertes', false, 'ca-ouvertes') + kpi(c.nonlues, 'non lues', c.nonlues > 0, 'ca-nonlues') + kpi(c.retard, 'en retard', c.retard > 0, 'ca-retard')
+                              : '<div class="hload">Chargement du Carnet…</div>');
     }
     function reinitRM(){
       ['fSite','fDept','fStatut','fPrio','fPilote'].forEach(function(id){ if($(id).value) setSel(id, ''); });
@@ -3555,14 +3556,19 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       var cl = $('fClos'); if(cl && !cl.checked){ cl.checked = true; cl.dispatchEvent(new Event('change', {bubbles:true})); }
     }
     function ouvrirKPI(k){
-      if(k === 'rm-projets'){ reinitRM(); setSel('aFilter', 'all'); allerRM('group'); }
-      else if(k === 'rm-retard'){ reinitRM(); setSel('aFilter', 'late'); allerRM('actions'); }
-      else if(k === 'rm-miennes'){ reinitRM(); setSel('aFilter', 'open'); if(!(state.profil && state.profil.nom_pilote)){ toast("Ton nom pilote n'est pas renseigné.", 'err'); return; } clic('mineBtn'); allerRM('actions'); }
+      var kk = compterRM();
+      if(k === 'rm-projets'){ reinitRM(); setSel('aFilter', 'all'); allerRM('group'); toast(kk.projets + ' projets ouverts', 'ok'); }
+      else if(k === 'rm-retard'){ reinitRM(); setSel('aFilter', 'late'); allerRM('actions'); toast(kk.late + ' actions en retard', 'ok'); }
+      else if(k === 'rm-miennes'){ reinitRM(); setSel('aFilter', 'open'); if(!(state.profil && state.profil.nom_pilote)){ toast("Ton nom pilote n'est pas renseigné.", 'err'); return; } clic('mineBtn'); allerRM('actions'); toast(kk.miennes + ' actions ouvertes à ton nom', 'ok'); }
       else if(k.indexOf('ca-') === 0){ ouvrirCarnet(); cmd('vue', {filtre: k.slice(3)}); }
       rendreSide();
     }
+    var kAppui = null, tAppui = 0;
+    $('homeView').addEventListener('pointerdown', function(e){ var kb = e.target.closest('[data-k]'); kAppui = kb ? kb.dataset.k : null; tAppui = Date.now(); });
     $('homeView').addEventListener('click', function(e){
-      var kb = e.target.closest('[data-k]'); if(kb){ e.stopPropagation(); ouvrirKPI(kb.dataset.k); return; }
+      var kb = e.target.closest('[data-k]'), k = kb ? kb.dataset.k : (Date.now() - tAppui < 1500 ? kAppui : null);
+      kAppui = null;
+      if(k){ e.stopPropagation(); ouvrirKPI(k); return; }
       var b = e.target.closest('[data-go]'); if(!b) return;
       if(b.dataset.go === 'rm') allerRM(); else ouvrirCarnet();
     });
@@ -3579,7 +3585,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       var sites = c.sites || SITES0.map(function(x){ return {id: x[0], n: x[1], c: x[2], open: 0, nu: 0}; });
       var estMini = mini && innerWidth >= 900;
       S.classList.toggle('mini', estMini); document.body.classList.toggle('mini', estMini);
-      S.innerHTML = '<button type="button" class="sx" data-x="mini" aria-label="' + (mini ? 'Déplier' : 'Replier') + ' le menu">' + (mini ? '›' : '‹') + '</button>'
+      var hS = '<button type="button" class="sx" data-x="mini" aria-label="' + (mini ? 'Déplier' : 'Replier') + ' le menu">' + (mini ? '›' : '‹') + '</button>'
         + '<div class="sh"><span class="lg">F</span><div><b>Fahrner</b><small>Opérations</small></div></div>'
         + '<div class="sc">'
         + it('data-x="find"', svg('search'), ca ? 'Rechercher une note' : 'Rechercher', (!ca && q) || (ca && c.search) ? '<span class="sb2 r">•</span>' : '', false, 'srch')
@@ -3607,10 +3613,13 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + (adm ? it('data-x="set"', svg('set'), 'Paramètres', '', false) : '')
         + '</div>'
         + '<button type="button" class="sme" data-x="me" title="Mon compte"><span class="av2">' + escH(initiales(nom)) + '<i></i></span><div><b>' + escH(nom) + '</b><small>' + (state.profil && state.profil.role === 'admin' ? 'Administrateur' : 'Contributeur') + '</small></div></button>';
+      majHTML(S, hS);
       var sc = S.querySelector('.sc'); if(sc) sc.scrollTop = st;
       var pil = [['fSite', ''], ['fDept', ''], ['fStatut', 'Statut '], ['fPrio', ''], ['fPilote', '']].filter(function(x){ return $(x[0]) && $(x[0]).value; }).map(function(x){
         var v = $(x[0]).value; return '<button type="button" class="rmpill" data-k="' + x[0] + '">' + (x[0] === 'fSite' ? '<span class="sdot" style="background:' + couleurSite(v) + '"></span>' : '') + escH(x[1] + v) + '<b>×</b></button>'; });
       if($('q').value.trim()) pil.push('<button type="button" class="rmpill" data-k="q">« ' + escH($('q').value.trim()) + ' »<b>×</b></button>');
+      var af = $('aFilter').value, afl = {late:'Actions en retard', today:'À traiter aujourd\'hui', all:''}[af];
+      if(rm && afl) pil.unshift('<button type="button" class="rmpill" data-k="aFilter">' + afl + '<b>×</b></button>');
       if($('mineBtn').classList.contains('on')) pil.push('<button type="button" class="rmpill" data-k="mine">Mes actions<b>×</b></button>');
       $('rmPills').innerHTML = pil.join('');
       var mb = $('menuBtn'), em = mb.querySelector('em'), tot = (c.nonlues || 0);
@@ -3618,7 +3627,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     }
     $('rmPills').addEventListener('click', function(e){
       var b = e.target.closest('[data-k]'); if(!b) return; var k = b.dataset.k;
-      if(k === 'mine') clic('mineBtn'); else if(k === 'q'){ $('q').value = ''; $('q').dispatchEvent(new Event('input', {bubbles:true})); } else setSel(k, '');
+      if(k === 'mine') clic('mineBtn'); else if(k === 'aFilter') setSel('aFilter', 'open'); else if(k === 'q'){ $('q').value = ''; $('q').dispatchEvent(new Event('input', {bubbles:true})); } else setSel(k, '');
       rendreSide();
     });
     function tiroir(o){ S.classList.toggle('open', !!o); document.body.classList.toggle('drawer', !!o); if(!o) fermer(); }
