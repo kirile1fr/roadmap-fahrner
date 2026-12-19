@@ -62,6 +62,13 @@ body.embed #fpanel{position:fixed;top:10px;left:10px;right:auto;z-index:50;width
 .rtb button{flex:0 0 auto;min-width:32px;height:32px;padding:0 5px}
 .det .rtb select{width:86px!important;max-width:86px;font-size:12.5px!important;padding:0 4px!important}
 </style>
+<style>
+/* ===== défilement de toutes les listes et fenêtres (iPhone compris) ===== */
+.sheet>*{flex-shrink:0}                                   /* le contenu n'est plus « écrasé » : il déborde et défile */
+.sheet>.plist{flex:0 1 auto;min-height:90px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.sheet,.ov,.fpanel,.dsc,.side .sc{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov .sheet{overflow-y:auto}
+</style>
 </head>
 <body data-role="">
 
