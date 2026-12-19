@@ -907,6 +907,16 @@ body.vue-home main{display:none!important}
   .side{background:linear-gradient(185deg,#1c2a44 0%,#2a3858 45%,#4a4150 85%,#6e4a36 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .sback{background:#0b1220d9!important}
 }
+
+/* ===================== v4.23 — accès par module (Road Map / Carnet) ===================== */
+.macc{display:flex;flex-direction:column;gap:4px;font-size:12px;white-space:nowrap}
+.macc label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.macc input{width:16px;height:16px;accent-color:var(--fahrner-red)}
+.macc input:disabled+span{color:var(--fahrner-gray)}
+.minv .macc{flex-direction:row;gap:14px;align-items:center;padding:0 4px}
+.minv{grid-template-columns:2fr 1.5fr 1fr auto auto}
+body.sans-rm .hcard[data-go="rm"],body.sans-ca .hcard[data-go="carnet"]{display:none}
+@media (max-width:899px){.minv{grid-template-columns:1fr}.minv .macc{padding:4px 2px}}
 </style>
 </head>
 <body>
@@ -1079,10 +1089,10 @@ body.vue-home main{display:none!important}
       <form class="minv" id="invForm">
         <input type="email" id="invEmail" placeholder="email professionnel" required>
         <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Cyril de P.)" autocomplete="off">
-        <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select>
+        <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select><div class="macc" title="Modules accessibles"><label><input type="checkbox" id="invRM" checked><span>Road Map</span></label><label><input type="checkbox" id="invCA" checked><span>Carnet</span></label></div>
         <button type="submit" class="btn btn-red">Ajouter</button>
       </form>
-      <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Email</th><th>Nom pilote</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
+      <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Email</th><th>Nom pilote</th><th>Rôle</th><th>Accès</th><th>État</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
 
       <h4 style="margin-top:22px">2. Noms des pilotes</h4>
       <div class="mnote" style="margin-bottom:12px"><b>Renommer</b> : le nouveau nom remplace l'ancien partout (actions, membre, émetteur des projets). S'il existe déjà, les deux pilotes sont <b>fusionnés</b>. Aucun email n'est envoyé. <b>🗑</b> : le nom disparaît, ses actions deviennent « non affectées » (impossible pour un membre : supprime d'abord le membre).</div>
@@ -1109,7 +1119,7 @@ body.vue-home main{display:none!important}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.22 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.23 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -3116,7 +3126,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     var r2 = await sb.from('profils').select('*').order('email');
     if(r1.error || r2.error){ toast('Erreur : ' + errMsg(r1.error || r2.error), 'err'); return; }
     var byEmail = {};
-    r1.data.forEach(function(i){ byEmail[i.email] = {email:i.email, nom_pilote:i.nom_pilote, role:i.role, invite:true, compte:false}; });
+    r1.data.forEach(function(i){ byEmail[i.email] = {email:i.email, nom_pilote:i.nom_pilote, role:i.role, invite:true, compte:false, rm: i.acces_roadmap !== false, ca: i.acces_carnet !== false}; });
     r2.data.forEach(function(p){
       var m = byEmail[p.email] || (byEmail[p.email] = {email:p.email, nom_pilote:p.nom_pilote, role:p.role, invite:false});
       m.compte = true; m.id = p.id; if(!m.invite){ m.role = p.role; m.nom_pilote = p.nom_pilote; }
@@ -3139,6 +3149,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         +   '<option value="admin"'+(m.role==='admin'?' selected':'')+'>Admin</option>'
         +   (m.role==='aucun' ? '<option value="aucun" selected>— à autoriser —</option>' : '')
         + '</select></td>'
+        + '<td>'+accesHTML(m)+'</td>'
         + '<td>'+etat+'</td>'
         + '<td style="white-space:nowrap"><button type="button" class="btn btn-ghost m_save" style="padding:6px 10px">Enregistrer</button> '
         + '<button type="button" class="btn btn-ghost m_link" style="padding:6px 10px" title="Copier son lien d\'accès direct">🔗 Lien</button> '
@@ -3146,7 +3157,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '<button type="button" class="btn btn-ghost m_regen" style="padding:6px 10px" title="Révoquer et régénérer le lien (l\'ancien ne fonctionnera plus)">↻</button> '
         + (self ? '' : '<button type="button" class="btn btn-ghost m_del" style="padding:6px 10px;color:var(--fahrner-red)" title="Supprimer définitivement ce contact (compte, lien, invitation)">🗑 Supprimer</button>')
         + '</td></tr>';
-    }).join('') || '<tr><td colspan="5" style="color:var(--fahrner-gray)">Aucun membre.</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="color:var(--fahrner-gray)">Aucun membre.</td></tr>';
     renderPilotes(rows);
   }
   function renderPilotes(rows){
@@ -3247,14 +3258,38 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   }
   function fdt(ts){ if(!ts) return ''; var d = new Date(ts); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
 
-  async function upsertMember(email, nom, role){
-    var res = await sb.from('invitations').upsert({email: email.toLowerCase(), nom_pilote: nom || null, role: role}, {onConflict:'email'});
+  function accesHTML(m){
+    var adm = m.role === 'admin', rm = adm || m.rm !== false, ca = adm || m.ca !== false;
+    return '<div class="macc"' + (adm ? ' title="Un administrateur a accès aux deux modules"' : '') + '>'
+      + '<label><input type="checkbox" class="m_rm"' + (rm ? ' checked' : '') + (adm ? ' disabled' : '') + '><span>Road Map</span></label>'
+      + '<label><input type="checkbox" class="m_ca"' + (ca ? ' checked' : '') + (adm ? ' disabled' : '') + '><span>Carnet</span></label></div>';
+  }
+  function lireAcces(rmEl, caEl, role){
+    if(role === 'admin') return {acces_roadmap: true, acces_carnet: true};
+    var a = {acces_roadmap: !!rmEl.checked, acces_carnet: !!caEl.checked};
+    if(!a.acces_roadmap && !a.acces_carnet) throw new Error('Coche au moins un module : Road Map ou Carnet.');
+    return a;
+  }
+  $('mlist').addEventListener('change', function(e){
+    if(!e.target.classList.contains('m_role')) return;
+    var tr = e.target.closest('tr'), adm = e.target.value === 'admin';
+    tr.querySelectorAll('.m_rm,.m_ca').forEach(function(c){ if(adm) c.checked = true; c.disabled = adm; });
+  });
+  $('invRole').addEventListener('change', function(){
+    var adm = this.value === 'admin';
+    ['invRM','invCA'].forEach(function(id){ if(adm) $(id).checked = true; $(id).disabled = adm; });
+  });
+  async function upsertMember(email, nom, role, acces){
+    var ligne = {email: email.toLowerCase(), nom_pilote: nom || null, role: role};
+    if(acces){ ligne.acces_roadmap = acces.acces_roadmap; ligne.acces_carnet = acces.acces_carnet; }
+    var res = await sb.from('invitations').upsert(ligne, {onConflict:'email'});
     if(res.error) throw res.error;
   }
   $('invForm').addEventListener('submit', async function(e){
     e.preventDefault();
     try{
-      await upsertMember($('invEmail').value.trim(), $('invPilote').value.trim(), $('invRole').value);
+      await upsertMember($('invEmail').value.trim(), $('invPilote').value.trim(), $('invRole').value, lireAcces($('invRM'), $('invCA'), $('invRole').value));
+      $('invRM').checked = true; $('invCA').checked = true;
       toast("Membre invité. Envoie-lui l'adresse de cette page.", 'ok');
       $('invEmail').value = ''; $('invPilote').value = '';
       loadMembers();
@@ -3283,7 +3318,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(e.target.classList.contains('m_save')){
         var role = tr.querySelector('.m_role').value;
         if(role === 'aucun'){ toast('Choisis un rôle (Contributeur ou Admin) pour autoriser ce membre.', 'err'); return; }
-        await upsertMember(email, tr.querySelector('.m_pilote').value.trim(), role);
+        await upsertMember(email, tr.querySelector('.m_pilote').value.trim(), role, lireAcces(tr.querySelector('.m_rm'), tr.querySelector('.m_ca'), role));
         if(tr.querySelector('.m_role').disabled){
           var r = await sb.from('profils').select('*').eq('id', state.uid).maybeSingle();
           if(r.data) state.profil = r.data;
@@ -3305,7 +3340,10 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   (function(){
     var S = $('side'), dd = document.createElement('div');
     dd.className = 'cb-dd'; dd.setAttribute('role', 'menu'); document.body.appendChild(dd);
-    var cur = null, pile = [], appVue = 'home', C = null, mini = false, sitesOuverts = true, demarre = false, sig = '';
+    var cur = null, pile = [], appVue = 'home', C = null, mini = false, sitesOuverts = true, demarre = false, sig = '', ACC = null;
+    function aRM(){ return !ACC || ACC.roadmap !== false; }
+    function aCA(){ return !ACC || ACC.carnet !== false; }
+    function lesDeux(){ return aRM() && aCA(); }
     try{ mini = localStorage.getItem('rm-mini') === '1'; sitesOuverts = localStorage.getItem('rm-sites') !== '0'; }catch(e){}
     var SITES0 = [['groupe','Groupe','#8a96a6'],['fahrner','Fahrner','#E63329'],['aira','Aira','#3B82C4'],['alfaplex','Alfaplex','#8E5CC9'],['comaplex','Comaplex','#E67E22'],['plastrance','Plastrance','#1FA37A'],['movena','Movena','#D4537E'],['belgique','Belgique','#E8B23A']];
     var SV = {
@@ -3433,8 +3471,9 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(v === 'home') renderHome();
       hauteurEntete(); rendreSide();
     }
-    function allerAccueil(){ fermer(); montrer('home'); }
+    function allerAccueil(){ fermer(); if(!lesDeux()){ if(aRM()) allerRM(); else ouvrirCarnet(); return; } montrer('home'); }
     function allerRM(vm){
+      if(!aRM()){ toast("Tu n'as pas accès à la Road Map.", 'err'); return; }
       fermer(); if(appVue !== 'rm') montrer('rm');
       if(vm){ var b = document.querySelector('#vseg [data-vm="' + vm + '"]'); if(b && !b.classList.contains('on')) b.click(); }
       rendreSide();
@@ -3445,7 +3484,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(!f.getAttribute('src')){ var u = new URL('carnet.html', location.href); f.setAttribute('src', u.pathname + '?embed=1' + (noteId ? '&note=' + encodeURIComponent(noteId) : '')); }
       else if(noteId) cmd('note', {id: noteId});
     }
-    function ouvrirCarnet(noteId){ fermer(); chargerCarnet(noteId); if(appVue !== 'carnet') montrer('carnet'); }
+    function ouvrirCarnet(noteId){ if(!aCA()){ toast("Tu n'as pas accès au Carnet des sites.", 'err'); return; } fermer(); chargerCarnet(noteId); if(appVue !== 'carnet') montrer('carnet'); }
     window.ouvrirCarnet = ouvrirCarnet; window.allerRM = allerRM; window.allerAccueil = allerAccueil;
     var moFen = new MutationObserver(function(){ if(document.body.classList.contains('drawer') && ['overlay','voverlay','moverlay'].some(function(id){ var o = $(id); return o && o.style.display && o.style.display !== 'none'; })) tiroir(false); });
     ['overlay','voverlay','moverlay'].forEach(function(id){ if($(id)) moFen.observe($(id), {attributes:true, attributeFilter:['style']}); });
@@ -3492,25 +3531,25 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '<div class="sh"><span class="lg">F</span><div><b>Fahrner</b><small>Opérations</small></div></div>'
         + '<div class="sc">'
         + it('data-x="find"', svg('search'), ca ? 'Rechercher une note' : 'Rechercher', (!ca && q) || (ca && c.search) ? '<span class="sb2 r">•</span>' : '', false, 'srch')
-        + it('data-x="home"', svg('home'), 'Accueil', '', appVue === 'home')
-        + '<div class="sl">ROAD MAP</div>'
+        + (lesDeux() ? it('data-x="home"', svg('home'), 'Accueil', '', appVue === 'home') : '')
+        + (aRM() ? '<div class="sl">ROAD MAP</div>'
         + it('data-v="group"', svg('proj'), 'Projets', b2(k.projets), rm && vm === 'group')
         + it('data-v="actions"', svg('act'), 'Actions', b2(k.late, true), rm && vm === 'actions')
         + it('data-v="dash"', svg('dash'), 'Tableau de bord', '', rm && vm === 'dash')
         + it('data-x="filt"', svg('filt'), 'Filtres', b2(nf, true), false)
         + it('data-x="mine"', svg('user'), 'Mes actions', '<span class="tgl' + (mine ? ' on' : '') + '"></span>', false)
-        + it('data-x="newp"', svg('plus'), 'Nouveau projet', '', false)
-        + '<div class="sl">CARNET DES SITES</div>'
+        + it('data-x="newp"', svg('plus'), 'Nouveau projet', '', false) : '')
+        + (aCA() ? '<div class="sl">CARNET DES SITES</div>'
         + it('data-c="notes"', svg('notes'), 'Notes', c.nonlues ? b2(c.nonlues, true) : b2(c.ouvertes), ca && c.tab === 'notes' && !c.site)
         + (c.admin ? it('data-c="board"', svg('board'), 'Tableau du Carnet', '', ca && c.tab === 'board') : '')
         + it('data-x="sites"', svg('site'), 'Usines', '<span class="chev' + (sitesOuverts ? ' up' : '') + '">' + svg('chev') + '</span>', false)
         + (sitesOuverts ? '<div class="sub2">' + sites.map(function(x){ return it('data-s="' + x.id + '"', '<span class="sdot" style="background:' + x.c + '"></span>', x.n, x.nu ? b2(x.nu, true) : b2(x.open), ca && c.tab === 'notes' && c.site === x.id); }).join('') + '</div>' : '')
         + it('data-c="filters"', svg('filt'), 'Filtres du Carnet', b2(c.nfiltres, true), ca && c.filt)
-        + (c.role && c.role !== 'none' ? it('data-c="new"', svg('plus'), c.admin ? 'Nouvelle note' : 'Remonter un sujet', '', false) : '')
+        + (c.role && c.role !== 'none' ? it('data-c="new"', svg('plus'), c.admin ? 'Nouvelle note' : 'Remonter un sujet', '', false) : '') : '')
         + '<div class="sl">OUTILS</div>'
-        + it('data-x="excel"', svg('dl'), 'Exporter en Excel', '', false)
+        + (aRM() ? it('data-x="excel"', svg('dl'), 'Exporter en Excel', '', false) : '')
         + it('data-x="reload"', svg('reload'), 'Recharger', '', false)
-        + it('data-x="help"', svg('help'), 'Aide', '', false)
+        + (aRM() ? it('data-x="help"', svg('help'), 'Aide', '', false) : '')
         + (adm ? it('data-x="set"', svg('set'), 'Paramètres', '', false) : '')
         + '</div>'
         + '<button type="button" class="sme" data-x="me" title="Mon compte"><span class="av2">' + escH(initiales(nom)) + '<i></i></span><div><b>' + escH(nom) + '</b><small>' + (state.profil && state.profil.role === 'admin' ? 'Administrateur' : 'Contributeur') + '</small></div></button>';
@@ -3531,7 +3570,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(x === 'mini'){ mini = !mini; try{ localStorage.setItem('rm-mini', mini ? '1' : '0'); }catch(er){} fermer(); rendreSide(); return; }
       if(x === 'sites'){ sitesOuverts = !sitesOuverts; try{ localStorage.setItem('rm-sites', sitesOuverts ? '1' : '0'); }catch(er){} rendreSide(); return; }
       if(x === 'home'){ allerAccueil(); ft(); return; }
-      if(x === 'find'){ if(appVue === 'carnet'){ cmd('search'); ft(); return; } if(appVue !== 'rm') allerRM(); ouvrir(b, 'find'); return; }
+      if(x === 'find'){ if(appVue === 'carnet' || !aRM()){ if(appVue !== 'carnet') ouvrirCarnet(); cmd('search'); ft(); return; } if(appVue !== 'rm') allerRM(); ouvrir(b, 'find'); return; }
       if(x === 'filt'){ if(appVue !== 'rm') allerRM(); ouvrir(b, 'filt'); return; }
       if(x === 'mine'){ if(appVue !== 'rm') allerRM(); clic('mineBtn'); rendreSide(); return; }
       if(x === 'newp'){ allerRM(); clic('newBtn'); ft(); return; }
@@ -3548,7 +3587,19 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     mo.observe($('mineBtn'), {attributes:true, attributeFilter:['class']});
     ['fSite','fDept','fStatut','fPrio','fPilote','q','aFilter'].forEach(function(id){ $(id).addEventListener('change', rendreSide); });
     new MutationObserver(function(){
-      if(!demarre && document.body.classList.contains('cb-on')){ demarre = true; if(deepNote0) ouvrirCarnet(deepNote0); else if(deepAction) allerRM(); else montrer('home'); chargerCarnet(); }
+      if(!demarre && document.body.classList.contains('cb-on')){
+        demarre = true;
+        var go = function(){
+          document.body.classList.toggle('sans-rm', !aRM()); document.body.classList.toggle('sans-ca', !aCA());
+          if(deepNote0 && aCA()) ouvrirCarnet(deepNote0);
+          else if(deepAction && aRM()) allerRM();
+          else if(lesDeux()) montrer('home');
+          else if(aRM()) allerRM();
+          else ouvrirCarnet();
+          if(aCA()) chargerCarnet();
+        };
+        sb.rpc('mes_acces').then(function(r){ ACC = (r && r.data) || null; go(); }, function(){ go(); });
+      }
     }).observe(document.body, {attributes:true, attributeFilter:['class']});
     setInterval(function(){
       if(!demarre) return;
