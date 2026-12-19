@@ -961,6 +961,11 @@ header{z-index:30!important}                 /* le menu (z 40) et ses panneaux p
   body.cb-on.mini header{margin-left:-110px;padding-left:calc(110px + clamp(14px,2.4vw,30px))!important}
   body.cb-on header{min-height:64px;box-shadow:0 6px 18px rgba(16,24,40,.18)}
 }
+
+/* ===================== v4.32 — Carnet : pas de pied de page sous la fenêtre ===================== */
+body.vue-carnet footer{display:none}
+body.cb-on .userbox .who{display:none}      /* l'utilisateur figure déjà en bas du menu : le titre garde toute la place */
+header h1{flex:1 1 auto;min-width:0}
 </style>
 </head>
 <body>
@@ -1164,7 +1169,7 @@ header{z-index:30!important}                 /* le menu (z 40) et ses panneaux p
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.31 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.32 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */

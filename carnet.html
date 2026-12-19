@@ -51,6 +51,17 @@ body.embed #fpanel{position:fixed;top:10px;left:10px;right:auto;z-index:50;width
 .gsc button{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .gsc button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card) inset}
 </style>
+<style>
+/* ===== corrections d'affichage : sélecteurs au-dessus de la fiche, bandeau compact ===== */
+#ov2{z-index:45}                       /* choix du site, de la catégorie, du pilote… : au-dessus de la fiche ouverte (z 30) */
+#ov{z-index:44}
+#ov2 .sheet{max-height:min(80vh,640px);overflow:auto}
+.rtb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:3px}
+.rtb::-webkit-scrollbar{display:none}
+.rtb select{flex:0 0 auto;width:104px!important;max-width:104px}
+.rtb button{flex:0 0 auto;min-width:32px;height:32px;padding:0 5px}
+.det .rtb select{width:86px!important;max-width:86px;font-size:12.5px!important;padding:0 4px!important}
+</style>
 </head>
 <body data-role="">
 
