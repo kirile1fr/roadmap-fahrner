@@ -532,6 +532,7 @@ const initials=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).joi
 
 let notes=[],replies=[],people=[],db=null,U=null,me=null,names={},seenAt={},seenReady=false,ROLE='';
 const notesBy={},repliesBy={};let dbReady;const dbP=new Promise(r=>dbReady=r);
+let VRAI_ADMIN=false;
 const isAdmin=()=>ROLE==='admin';
 const APP_URL='https://claude.ai/artifact/Hdsn2mG8MZqXiAUPQXVkjq';
 const ACC={admin:'Admin',contrib:'Contributeur',lecteur:'Lecteur'};
@@ -563,7 +564,7 @@ function toast(m,undo){const t=$('toast'),b=t.querySelector('button');t.querySel
 function sync(m,c){const s=$('sync');s.className=c||'';s.title=m}
 
 $('c-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-function remplirSites(){const el=$('c-site'),v=el.value;el.innerHTML=SITES.map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join('')+(isAdmin()?'<option value="__new">＋ Nouveau site…</option>':'');if(v&&SITES.some(x=>x.id===v))el.value=v}
+function remplirSites(){const el=$('c-site'),v=el.value;el.innerHTML=SITES.map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join('')+(VRAI_ADMIN?'<option value="__new">＋ Nouveau site…</option>':'');if(v&&SITES.some(x=>x.id===v))el.value=v}
 remplirSites();
 $('c-rte').outerHTML=editeur('c-text','','cbody','Détaillez le sujet, le contexte, ce que vous attendez…');rteInit($('c-text'));
 
@@ -632,7 +633,7 @@ function noteHTML(n){
   const others=n.author&&n.author!==me||replies.some(r=>r.note===n.id&&r.author&&r.author!==me);
   return `<article class="note ${c?'clos':''} ${dId===n.id?'sel':''} ${nu?'unread':''}" data-id="${esc(n.id)}"${swOpen.id===n.id?` data-side="${swOpen.off>0?'l':'r'}"`:''}>
   <div class="swl">${isAdmin()?`<button type="button" class="swa o" data-a="prio">${IC.flag}${n.prio==='haute'?'Normale':'Prioritaire'}</button><button type="button" class="swa b" data-a="pilot">${IC.user}Pilote</button><button type="button" class="swa s" data-a="due">${IC.cal}Échéance</button>`:''}${others&&me&&!nu?`<button type="button" class="swa k" data-a="unread">${IC.dot}Non lu</button>`:''}</div>
-  <div class="swr">${ROLE!=='ro'?`<button type="button" class="swa g" data-a="toggle">${IC.check}${c?'Rouvrir':'Clore'}</button>`:''}${isAdmin()?`<button type="button" class="swa r" data-a="swdel">${IC.trash}Supprimer</button>`:''}</div>
+  <div class="swr">${ROLE!=='ro'?`<button type="button" class="swa g" data-a="toggle">${IC.check}${c?'Rouvrir':'Clore'}</button>`:''}${VRAI_ADMIN?`<button type="button" class="swa r" data-a="swdel">${IC.trash}Supprimer</button>`:''}</div>
   <div class="sw" style="${swOpen.id===n.id?`transform:translateX(${swOpen.off}px)`:''}">
   <div class="head"><button type="button" class="close" data-a="toggle" aria-label="${c?'Rouvrir la note':'Clore la note'}" title="${c?'Rouvrir':'Clore la note'}"><i>${TICK}</i></button>
   <button type="button" class="nh" data-a="open" aria-expanded="${op}"><span class="nt">${nu?`<span class="nu" title="Nouveau">${nu}</span>`:''}${n.prio==='haute'&&!c?'<span class="hi">!</span>':''}${esc(h)}</span>${dl?`<span class="to">${dl.startsWith('↑')?'':'→ '}${esc(dl)}</span>`:''}
@@ -643,7 +644,7 @@ function noteHTML(n){
    ${c&&n.closedAt?`<div class="closedby">✓ Close le ${fmt(n.closedAt)}${n.closedBy?' par '+who(n.closedBy):''}</div>`:''}
    <div class="thread">${reps.length?'<h4>Commentaires</h4>':''}${reps.map(r=>`<div class="rep"><small>${who(r.author)} · ${fmt(r.created)}</small>${esc(r.text)}</div>`).join('')}
     ${ROLE==='ro'?'':`<div class="reply"><textarea id="r-${esc(n.id)}" rows="1" placeholder="Répondre ou commenter…" aria-label="Commentaire">${esc(drafts[n.id]||'')}</textarea><button class="btn" type="button" data-a="send">Envoyer</button></div>`}</div>
-   ${isAdmin()||(n.author===me&&n.toAdmins)?`<div class="acts"><span class="sp"></span>${ed?'':'<button class="ghost" type="button" data-a="edit">Modifier</button>'}${isAdmin()?'<button class="ghost del" type="button" data-a="del">Supprimer</button>':''}</div>`:''}
+   ${isAdmin()||(n.author===me&&n.toAdmins)?`<div class="acts"><span class="sp"></span>${ed?'':'<button class="ghost" type="button" data-a="edit">Modifier</button>'}${VRAI_ADMIN?'<button class="ghost del" type="button" data-a="del">Supprimer</button>':''}</div>`:''}
   </div>`:''}</div></article>`;
 }
 
@@ -793,7 +794,7 @@ async function supprimerSite(nom){
   await chargerSites();render();toast('Usine « '+nom+' » retirée de la liste');signalerSites();return true;
 }
 async function gererSites(){
-  if(!isAdmin()){toast('Réservé aux administrateurs');return}
+  if(!VRAI_ADMIN){toast('Réservé aux administrateurs');return}
   let proj={};try{const r=await sbc.from('projets').select('site');(r.data||[]).forEach(p=>{proj[p.site]=(proj[p.site]||0)+1})}catch{}
   let coul=PALETTE[SITES.length%PALETTE.length];
   const o=$('ov2');
@@ -935,7 +936,7 @@ function renderDetail(){
   D.classList.toggle('dclos',c);
   D.innerHTML=`<div class="dtop"><button type="button" class="dib" data-d="back" aria-label="Retour à la liste"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>${canEdit||(me&&n.author!==me)?`<button type="button" class="dib" data-d="menu" aria-label="Plus d’actions"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>`:''}
    ${ROLE!=='ro'?`<button type="button" class="dcl ${c?'done':''}" data-d="toggle"><i></i>${c?'Close · Rouvrir':'Clore la note'}</button>`:''}
-   ${dMenu?`<div class="dmenu">${canEdit?'<button type="button" data-d="edit">Modifier</button>':''}${me?'<button type="button" data-d="unread">Marquer comme non lue</button>':''}${adm?'<button type="button" class="rd" data-d="del">Supprimer la note</button>':''}</div>`:''}</div>
+   ${dMenu?`<div class="dmenu">${canEdit?'<button type="button" data-d="edit">Modifier</button>':''}${me?'<button type="button" data-d="unread">Marquer comme non lue</button>':''}${VRAI_ADMIN?'<button type="button" class="rd" data-d="del">Supprimer la note</button>':''}</div>`:''}</div>
   <div class="dsc">
    ${dEdit?`<div class="dedit"><input type="text" id="de-t" value="${esc(h)}" aria-label="Titre" maxlength="140">${editeur('de-b',toHtml(rest),'dedb','Texte de la note')}<div class="acts"><button class="btn" type="button" data-d="esave">Enregistrer</button><button class="ghost" type="button" data-d="ecancel">Annuler</button></div></div>`
     :`<h2 class="dttl">${n.prio==='haute'&&!c?'<span class="hi">!</span>':''}${esc(h)}</h2>`}
@@ -1135,7 +1136,7 @@ addEventListener('message',e=>{
   names[me]=(prof?.nom_affiche||prof?.nom_pilote||'Moi').trim();
   dbReady();
   firstSnap=()=>{firstSnap=null;sync('Synchronisé · '+({admin:'administrateur',part:'participant'})[ROLE],'ok')};
-  setRole(prof?.role==='admin'?'admin':prof?.role==='contributeur'?'part':'none');
+  VRAI_ADMIN=prof?.role==='admin';setRole(prof?.role==='admin'||prof?.role==='direction'?'admin':prof?.role==='contributeur'?'part':'none');
   if(ROLE==='none'){sync('Accès en attente','ko');return}
   await recharger();
   sbc.channel('carnet').on('postgres_changes',{event:'*',schema:'public',table:'notes_sites'},aRecharger).on('postgres_changes',{event:'*',schema:'public',table:'notes_reponses'},aRecharger).subscribe();

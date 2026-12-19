@@ -1144,10 +1144,11 @@ header h1{flex:1 1 auto;min-width:0}
       <form class="minv" id="invForm">
         <input type="email" id="invEmail" placeholder="email professionnel" required autocomplete="off" name="nouveau-membre-email">
         <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Cyril de P.)" autocomplete="off">
-        <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select><div class="macc" title="Modules accessibles"><label><input type="checkbox" id="invRM" checked><span>Road Map</span></label><label><input type="checkbox" id="invCA" checked><span>Carnet</span></label></div>
+        <select id="invRole"><option value="contributeur">Contributeur</option><option value="direction">Direction</option><option value="admin">Admin</option></select><div class="macc" title="Modules accessibles"><label><input type="checkbox" id="invRM" checked><span>Road Map</span></label><label><input type="checkbox" id="invCA" checked><span>Carnet</span></label></div>
         <button type="submit" class="btn btn-red">Ajouter</button>
       </form>
       <div style="overflow-x:auto"><table class="mtable"><thead><tr><th>Email</th><th>Nom pilote</th><th>Rôle</th><th>Accès</th><th>État</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
+      <div class="mnote" style="margin:-6px 0 14px;font-size:12px"><b>Contributeur</b> : voit ses projets, ses actions et les notes qui lui sont adressées. <b>Direction</b> : voit <b>tout</b> (Road Map et Carnet, tableaux de bord compris), crée des projets et des notes, adresse les notes aux pilotes ; ne gère ni les membres, ni les usines, ni les emails, et ne supprime rien. <b>Admin</b> : tous les droits.</div>
 
       <h4 style="margin-top:22px">2. Noms des pilotes</h4>
       <div class="mnote" style="margin-bottom:12px"><b>Renommer</b> : le nouveau nom remplace l'ancien partout (actions, membre, émetteur des projets). S'il existe déjà, les deux pilotes sont <b>fusionnés</b>. Aucun email n'est envoyé. <b>🗑</b> : le nom disparaît, ses actions deviennent « non affectées » (impossible pour un membre : supprime d'abord le membre).</div>
@@ -1174,7 +1175,7 @@ header h1{flex:1 1 auto;min-width:0}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.35 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.36 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -1211,7 +1212,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   function canEdit(a){
     if(!state.profil) return false;
     if(state.profil.role === 'admin') return true;
-    return state.profil.role === 'contributeur' && !!state.profil.nom_pilote && !!a && a.pilote === state.profil.nom_pilote;
+    return (state.profil.role === 'contributeur' || state.profil.role === 'direction') && !!state.profil.nom_pilote && !!a && a.pilote === state.profil.nom_pilote;
   }
   function errMsg(e){
     var m = (e && e.message) || String(e);
@@ -1402,7 +1403,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       $('membersBtn').style.display = 'none';
       show('noaccess'); return;
     }
-    $('roleBadge').textContent = p.role === 'admin' ? 'Admin' : 'Contributeur';
+    $('roleBadge').textContent = p.role === 'admin' ? 'Admin' : p.role === 'direction' ? 'Direction' : 'Contributeur';
     $('roleBadge').className = 'role' + (p.role === 'admin' ? '' : ' contrib');
     $('membersBtn').style.display = p.role === 'admin' ? 'inline-block' : 'none';
     show('app');
@@ -2582,7 +2583,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   function projetById(id){ return state.projets.find(function(p){ return p.id === id; }); }
   function pnum(p){ return 'P-' + String(p.num || 0).padStart(4, '0'); }
   function stCls(s){ return {'Ouvert':'o','À planifier':'p','En cours':'c','À vérifier':'v','Clos':'k'}[s] || ''; }
-  function canEditProjet(p){ return isAdmin() || (!!state.profil && state.profil.role === 'contributeur' && p.created_by === state.uid); }
+  function canEditProjet(p){ return isAdmin() || (!!state.profil && (state.profil.role === 'contributeur' || state.profil.role === 'direction') && p.created_by === state.uid); }
   function actsOf(p){ return state.actions.filter(function(a){ return a.projet_id === p.id; }); }
   function isFait(a){ return isDone(a.statut); }
   function delaiOf(a){ return a.dnouv || a.dinit || ''; }
@@ -3252,6 +3253,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '<td><input class="m_pilote" list="pilotes" value="'+escH(m.nom_pilote||'')+'"></td>'
         + '<td><select class="m_role"'+(self?' disabled':'')+'>'
         +   '<option value="contributeur"'+(m.role==='contributeur'?' selected':'')+'>Contributeur</option>'
+        +   '<option value="direction"'+(m.role==='direction'?' selected':'')+'>Direction</option>'
         +   '<option value="admin"'+(m.role==='admin'?' selected':'')+'>Admin</option>'
         +   (m.role==='aucun' ? '<option value="aucun" selected>— à autoriser —</option>' : '')
         + '</select></td>'
@@ -3701,7 +3703,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + (aRM() ? it('data-x="help"', svg('help'), 'Aide', '', false) : '')
         + (adm ? it('data-x="set"', svg('set'), 'Paramètres', '', false) : '')
         + '</div>'
-        + '<button type="button" class="sme" data-x="me" title="Mon compte"><span class="av2">' + escH(initiales(nom)) + '<i></i></span><div><b>' + escH(nom) + '</b><small>' + (state.profil && state.profil.role === 'admin' ? 'Administrateur' : 'Contributeur') + '</small></div></button>';
+        + '<button type="button" class="sme" data-x="me" title="Mon compte"><span class="av2">' + escH(initiales(nom)) + '<i></i></span><div><b>' + escH(nom) + '</b><small>' + ({admin:'Administrateur', direction:'Direction', contributeur:'Contributeur'}[state.profil && state.profil.role] || '') + '</small></div></button>';
       majHTML(S, hS);
       var sc = S.querySelector('.sc'); if(sc) sc.scrollTop = st;
       var pil = [['fSite', ''], ['fDept', ''], ['fStatut', 'Statut '], ['fPrio', ''], ['fPilote', '']].filter(function(x){ return $(x[0]) && $(x[0]).value; }).map(function(x){
