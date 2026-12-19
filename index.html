@@ -1174,7 +1174,7 @@ header h1{flex:1 1 auto;min-width:0}
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.33 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.34 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -3604,7 +3604,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     function cmd(c, extra){ var f = $('carnetFrame'); try{ if(f.contentWindow) f.contentWindow.postMessage(Object.assign({carnetCmd: c}, extra || {}), location.origin); }catch(e){} }
     function chargerCarnet(noteId){
       var f = $('carnetFrame');
-      if(!f.getAttribute('src')){ var u = new URL('carnet.html', location.href); f.setAttribute('src', u.pathname + '?embed=1' + (noteId ? '&note=' + encodeURIComponent(noteId) : '')); }
+      if(!f.getAttribute('src')){ var u = new URL('carnet.html', location.href); f.setAttribute('src', u.pathname + '?embed=1&v=4.34' + (noteId ? '&note=' + encodeURIComponent(noteId) : ''));   /* v= : force le navigateur à charger la dernière version du Carnet */ }
       else if(noteId) cmd('note', {id: noteId});
     }
     function ouvrirCarnet(noteId){ if(!aCA()){ toast("Tu n'as pas accès au Carnet des sites.", 'err'); return; } fermer(); chargerCarnet(noteId); if(appVue !== 'carnet') montrer('carnet'); }
