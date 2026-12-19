@@ -917,6 +917,13 @@ body.vue-home main{display:none!important}
 .minv{grid-template-columns:2fr 1.5fr 1fr auto auto}
 body.sans-rm .hcard[data-go="rm"],body.sans-ca .hcard[data-go="carnet"]{display:none}
 @media (max-width:899px){.minv{grid-template-columns:1fr}.minv .macc{padding:4px 2px}}
+
+/* ===================== v4.24 — usines de la Road Map + filtres actifs en pastilles (comme le Carnet) ===================== */
+.rmpills{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.rmpills:not(:empty){margin:0 0 12px}
+.rmpill{display:inline-flex;align-items:center;gap:6px;background:#1C2B3A;color:#fff;border-radius:20px;padding:4px 6px 4px 12px;font:600 13px 'Montserrat',Arial,sans-serif;border:0;min-height:34px;cursor:pointer}
+.rmpill .sdot{width:9px;height:9px;border-radius:50%}
+.rmpill b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffffff26;font-size:14px}
 </style>
 </head>
 <body>
@@ -970,6 +977,7 @@ body.sans-rm .hcard[data-go="rm"],body.sans-ca .hcard[data-go="carnet"]{display:
 <aside class="side" id="side" aria-label="Menu"></aside>
 <div class="sback" id="sback"></div>
 <main>
+  <div class="rmpills" id="rmPills"></div>
 
   <!-- Connexion par code à usage unique -->
   <div id="login" class="card" style="display:none">
@@ -1087,7 +1095,7 @@ body.sans-rm .hcard[data-go="rm"],body.sans-ca .hcard[data-go="carnet"]{display:
       <div class="mnote" style="margin-bottom:12px">Chaque membre accède à l'outil par son <b>lien personnel</b> : 🔗 copie le lien, ✉ l'envoie par email, ↻ le révoque. Chaque pilote doit aussi avoir un email pour <b>recevoir ses actions</b>. Le nom doit être écrit exactement comme dans la colonne Pilote.</div>
       <div id="pilotesSansEmail"></div>
       <form class="minv" id="invForm">
-        <input type="email" id="invEmail" placeholder="email professionnel" required>
+        <input type="email" id="invEmail" placeholder="email professionnel" required autocomplete="off" name="nouveau-membre-email">
         <input id="invPilote" list="pilotes" placeholder="Nom pilote (ex : Cyril de P.)" autocomplete="off">
         <select id="invRole"><option value="contributeur">Contributeur</option><option value="admin">Admin</option></select><div class="macc" title="Modules accessibles"><label><input type="checkbox" id="invRM" checked><span>Road Map</span></label><label><input type="checkbox" id="invCA" checked><span>Carnet</span></label></div>
         <button type="submit" class="btn btn-red">Ajouter</button>
@@ -1119,7 +1127,7 @@ body.sans-rm .hcard[data-go="rm"],body.sans-ca .hcard[data-go="carnet"]{display:
 <div id="tkovl"></div>
 <aside id="tkpanel" aria-label="Fiche projet"></aside>
 <div id="toast"></div>
-<footer>Fahrner Industries — Road Map Opérations · v4.23 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
+<footer>Fahrner Industries — Road Map Opérations · v4.25 — fiches projet · accès direct · en ligne · Le savoir-faire plastique au service de votre réussite</footer>
 
 <script>
 /* ===================== Configuration Supabase ===================== */
@@ -3288,6 +3296,10 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
   $('invForm').addEventListener('submit', async function(e){
     e.preventDefault();
     try{
+      var emN = $('invEmail').value.trim().toLowerCase();
+      if(state.profil && emN === String(state.profil.email || '').toLowerCase()){ toast("C'est ton adresse : modifie ta ligne dans le tableau des membres, pas le formulaire d'ajout.", 'err'); return; }
+      var dejaLa = Array.prototype.some.call(document.querySelectorAll('#mlist tr[data-email]'), function(t){ return t.getAttribute('data-email').toLowerCase() === emN; });
+      if(dejaLa && !confirm(emN + ' est déjà membre.\nRemplacer son nom pilote, son rôle et ses accès par ceux saisis ?')) return;
       await upsertMember($('invEmail').value.trim(), $('invPilote').value.trim(), $('invRole').value, lireAcces($('invRM'), $('invCA'), $('invRole').value));
       $('invRM').checked = true; $('invCA').checked = true;
       toast("Membre invité. Envoie-lui l'adresse de cette page.", 'ok');
@@ -3344,7 +3356,19 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     function aRM(){ return !ACC || ACC.roadmap !== false; }
     function aCA(){ return !ACC || ACC.carnet !== false; }
     function lesDeux(){ return aRM() && aCA(); }
-    try{ mini = localStorage.getItem('rm-mini') === '1'; sitesOuverts = localStorage.getItem('rm-sites') !== '0'; }catch(e){}
+    var usinesRM = true;
+    try{ mini = localStorage.getItem('rm-mini') === '1'; sitesOuverts = localStorage.getItem('rm-sites') !== '0'; usinesRM = localStorage.getItem('rm-usines') !== '0'; }catch(e){}
+    /* Usines de la Road Map : mêmes pastilles de couleur que le Carnet */
+    function couleurSite(n){ var k = String(n || '').trim().toLowerCase(); for(var i = 0; i < SITES0.length; i++){ if(SITES0[i][0] === k || SITES0[i][1].toLowerCase() === k) return SITES0[i][2]; } return '#8a96a6'; }
+    function usinesRoadMap(){
+      var t = todayISO(), el = $('fSite'), noms = el ? Array.prototype.map.call(el.options, function(o){ return o.value; }).filter(Boolean) : [];
+      return noms.map(function(n){
+        var k = n.trim().toLowerCase(), meme = function(v){ return String(v || '').trim().toLowerCase() === k; };
+        var proj = (state.projets || []).filter(function(p){ return meme(p.site) && p.statut !== 'Clos'; }).length;
+        var late = (state.actions || []).filter(function(a){ var d = delaiOf(a); return meme(a.site) && !isFait(a) && d && String(d).slice(0, 10) < t; }).length;
+        return {n: n, c: couleurSite(n), open: proj, late: late};
+      });
+    }
     var SITES0 = [['groupe','Groupe','#8a96a6'],['fahrner','Fahrner','#E63329'],['aira','Aira','#3B82C4'],['alfaplex','Alfaplex','#8E5CC9'],['comaplex','Comaplex','#E67E22'],['plastrance','Plastrance','#1FA37A'],['movena','Movena','#D4537E'],['belgique','Belgique','#E8B23A']];
     var SV = {
       search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
@@ -3536,6 +3560,8 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + it('data-v="group"', svg('proj'), 'Projets', b2(k.projets), rm && vm === 'group')
         + it('data-v="actions"', svg('act'), 'Actions', b2(k.late, true), rm && vm === 'actions')
         + it('data-v="dash"', svg('dash'), 'Tableau de bord', '', rm && vm === 'dash')
+        + it('data-x="usinesRM"', svg('site'), 'Usines', '<span class="chev' + (usinesRM ? ' up' : '') + '">' + svg('chev') + '</span>', false)
+        + (usinesRM ? '<div class="sub2">' + usinesRoadMap().map(function(x){ return it('data-rs="' + escH(x.n) + '"', '<span class="sdot" style="background:' + x.c + '"></span>', x.n, x.late ? b2(x.late, true) : b2(x.open), rm && $('fSite').value === x.n); }).join('') + '</div>' : '')
         + it('data-x="filt"', svg('filt'), 'Filtres', b2(nf, true), false)
         + it('data-x="mine"', svg('user'), 'Mes actions', '<span class="tgl' + (mine ? ' on' : '') + '"></span>', false)
         + it('data-x="newp"', svg('plus'), 'Nouveau projet', '', false) : '')
@@ -3554,9 +3580,19 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
         + '</div>'
         + '<button type="button" class="sme" data-x="me" title="Mon compte"><span class="av2">' + escH(initiales(nom)) + '<i></i></span><div><b>' + escH(nom) + '</b><small>' + (state.profil && state.profil.role === 'admin' ? 'Administrateur' : 'Contributeur') + '</small></div></button>';
       var sc = S.querySelector('.sc'); if(sc) sc.scrollTop = st;
+      var pil = [['fSite', ''], ['fDept', ''], ['fStatut', 'Statut '], ['fPrio', ''], ['fPilote', '']].filter(function(x){ return $(x[0]) && $(x[0]).value; }).map(function(x){
+        var v = $(x[0]).value; return '<button type="button" class="rmpill" data-k="' + x[0] + '">' + (x[0] === 'fSite' ? '<span class="sdot" style="background:' + couleurSite(v) + '"></span>' : '') + escH(x[1] + v) + '<b>×</b></button>'; });
+      if($('q').value.trim()) pil.push('<button type="button" class="rmpill" data-k="q">« ' + escH($('q').value.trim()) + ' »<b>×</b></button>');
+      if($('mineBtn').classList.contains('on')) pil.push('<button type="button" class="rmpill" data-k="mine">Mes actions<b>×</b></button>');
+      $('rmPills').innerHTML = pil.join('');
       var mb = $('menuBtn'), em = mb.querySelector('em'), tot = (c.nonlues || 0);
       if(tot){ if(!em){ em = document.createElement('em'); mb.appendChild(em); } em.textContent = tot > 99 ? '99+' : tot; } else if(em) em.remove();
     }
+    $('rmPills').addEventListener('click', function(e){
+      var b = e.target.closest('[data-k]'); if(!b) return; var k = b.dataset.k;
+      if(k === 'mine') clic('mineBtn'); else if(k === 'q'){ $('q').value = ''; $('q').dispatchEvent(new Event('input', {bubbles:true})); } else setSel(k, '');
+      rendreSide();
+    });
     function tiroir(o){ S.classList.toggle('open', !!o); document.body.classList.toggle('drawer', !!o); if(!o) fermer(); }
     $('menuBtn').addEventListener('click', function(){ tiroir(true); });
     $('sback').addEventListener('click', function(){ tiroir(false); });
@@ -3566,8 +3602,10 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
       if(b.dataset.v){ allerRM(b.dataset.v); ft(); return; }
       if(b.dataset.c){ ouvrirCarnet(); cmd(b.dataset.c); ft(); return; }
       if(b.dataset.s){ ouvrirCarnet(); cmd('site', {s: b.dataset.s}); ft(); return; }
+      if(b.dataset.rs !== undefined){ var actif = appVue === 'rm' && $('fSite').value === b.dataset.rs; allerRM(); setSel('fSite', actif ? '' : b.dataset.rs); rendreSide(); ft(); return; }
       var x = b.dataset.x;
       if(x === 'mini'){ mini = !mini; try{ localStorage.setItem('rm-mini', mini ? '1' : '0'); }catch(er){} fermer(); rendreSide(); return; }
+      if(x === 'usinesRM'){ usinesRM = !usinesRM; try{ localStorage.setItem('rm-usines', usinesRM ? '1' : '0'); }catch(er){} rendreSide(); return; }
       if(x === 'sites'){ sitesOuverts = !sitesOuverts; try{ localStorage.setItem('rm-sites', sitesOuverts ? '1' : '0'); }catch(er){} rendreSide(); return; }
       if(x === 'home'){ allerAccueil(); ft(); return; }
       if(x === 'find'){ if(appVue === 'carnet' || !aRM()){ if(appVue !== 'carnet') ouvrirCarnet(); cmd('search'); ft(); return; } if(appVue !== 'rm') allerRM(); ouvrir(b, 'find'); return; }
@@ -3603,7 +3641,7 @@ var SUPABASE_KEY = 'sb_publishable_qvUh3wRHQdLNEZNJmJ_R1g_EaZq4QYu'; // clé pub
     }).observe(document.body, {attributes:true, attributeFilter:['class']});
     setInterval(function(){
       if(!demarre) return;
-      var s2 = JSON.stringify([compterRM(), nbFiltres(), (state.profil || {}).nom_affiche]);
+      var s2 = JSON.stringify([compterRM(), nbFiltres(), (state.profil || {}).nom_affiche, $('fSite').value, ($('fSite').options || []).length, $('q').value]);
       if(s2 !== sig){ sig = s2; if(!cur) rendreSide(); if(appVue === 'home') renderHome(); }
     }, 1500);
     rendreSide();
