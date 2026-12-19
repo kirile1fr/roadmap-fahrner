@@ -71,6 +71,19 @@ body.embed #fpanel{position:fixed;top:10px;left:10px;right:auto;z-index:50;width
 #ov2 .sheet>.plist{max-height:calc(min(80vh,640px) - 100px)}   /* hauteur bornée : la liste défile toujours */
 @media(max-width:899px){#ov2 .sheet>.plist{max-height:calc(80vh - 100px)}}
 </style>
+<style>
+/* ===== commentaires : modifier / supprimer ===== */
+.dbub small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.racts{display:inline-flex;gap:10px;margin-left:12px}
+.dbub.edt>.racts{margin-left:0}
+.racts button{border:0;background:none;padding:2px 0;font:600 11.5px 'Montserrat',Arial,sans-serif;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.racts button:hover{color:var(--ink)}
+.racts .rdel:hover,.racts .rdel.arm{color:var(--red)}
+.dbub.edt{width:100%}
+.retxt{width:100%;min-height:70px;border:1px solid var(--red);border-radius:10px;padding:8px 10px;font:15px/1.45 'Montserrat',Arial,sans-serif;background:var(--card);color:var(--ink);resize:vertical}
+.dbub .racts .rok{color:#fff;background:var(--red);text-decoration:none;border-radius:8px;padding:5px 12px}
+.dbub.edt>.racts{margin-top:6px}
+</style>
 </head>
 <body data-role="">
 
@@ -900,13 +913,13 @@ async function toggleClose(id){
   if(await put(NP(id),{status:'clos',closedAt:Date.now(),closedBy:me||'',updated:Date.now()},true))toast('Note close',()=>put(NP(id),{...was,updated:Date.now()},true));
   else art?.classList.remove('clos');
 }
-let dId=null,dEdit=false,dMenu=false;
+let dId=null,dEdit=false,dMenu=false,repEdit=null;
 const TAG='<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg>';
 function pickDue(id){const n=notes.find(x=>x.id===id);if(!n)return;const d=k=>{const x=new Date(td.getFullYear(),td.getMonth(),td.getDate()+k);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
   const m1=new Date(td.getFullYear(),td.getMonth()+1,td.getDate()),dm=`${m1.getFullYear()}-${pad(m1.getMonth()+1)}-${pad(m1.getDate())}`;
   pick('Échéance',[[d(0),'Aujourd’hui'],[d(1),'Demain'],[d(7),'Dans 7 jours'],[dm,'Dans 1 mois'],['','Sans échéance']],n.due||'',v=>put(NP(id),{due:v,updated:Date.now()},true),true)}
 function openDetail(id){dId=id;dEdit=false;dMenu=false;closeSwipe(true);markSeen(id);$('det').hidden=false;document.body.classList.add('dopen');render();setTimeout(()=>$('det').querySelector('.dsc')?.scrollTo(0,0),0)}
-function closeDetail(){dId=null;dEdit=false;dMenu=false;$('det').hidden=true;document.body.classList.remove('dopen');render()}
+function closeDetail(){repEdit=null;dId=null;dEdit=false;dMenu=false;$('det').hidden=true;document.body.classList.remove('dopen');render()}
 function renderDetail(){
   const D=$('det');if(!dId){D.innerHTML='';return}
   const n=notes.find(x=>x.id===dId);if(!n){closeDetail();return}
@@ -931,7 +944,7 @@ function renderDetail(){
    ${dEdit?'':`<div class="dbody rich ${rest?'':'nob'}">${rest?toHtml(rest):'Pas de détail pour cette note.'}</div>`}
    ${c&&n.closedAt?`<p class="dclosed">✓ Close le ${fmt(n.closedAt)}${n.closedBy?' par '+esc(names[n.closedBy]||'…'):''}</p>`:''}
    <div class="dlab">Commentaires${reps.length?' · '+reps.length:''}</div>
-   ${reps.length?reps.map(r=>{const mine=r.author===me,nm=names[r.author]||'…';return `<div class="dmsg ${mine?'mine':''}"><span class="av ${mine?'a2':''}">${esc(initials(mine?(names[me]||'Moi'):nm))}</span><div class="dbub">${mine?'':`<b>${esc(nm)}</b>`}${esc(r.text)}<small>${fmt(r.created)}</small></div></div>`}).join(''):'<p class="dnone">Aucun commentaire pour l’instant.</p>'}
+   ${reps.length?reps.map(r=>{const mine=r.author===me,nm=names[r.author]||'…',edt=repEdit===r.id,peut=mine||adm;return `<div class="dmsg ${mine?'mine':''}" data-rid="${esc(r.id)}"><span class="av ${mine?'a2':''}">${esc(initials(mine?(names[me]||'Moi'):nm))}</span><div class="dbub ${edt?'edt':''}">${mine?'':`<b>${esc(nm)}</b>`}${edt?`<textarea id="re-${esc(r.id)}" class="retxt" rows="3" aria-label="Modifier le commentaire">${esc(r.text)}</textarea><span class="racts"><button type="button" class="rok" data-d="rsave">Enregistrer</button><button type="button" data-d="rcancel">Annuler</button></span>`:esc(r.text)}<small>${fmt(r.created)}${r.edited?' · modifié':''}${!edt&&peut?`<span class="racts">${mine?'<button type="button" data-d="redit">Modifier</button>':''}<button type="button" class="rdel" data-d="rdel">Supprimer</button></span>`:''}</small></div></div>`}).join(''):'<p class="dnone">Aucun commentaire pour l’instant.</p>'}
   </div>
   ${ROLE==='ro'||ROLE==='none'?'':`<div class="dcmp"><textarea id="r-${esc(n.id)}" rows="1" placeholder="Répondre…" aria-label="Votre commentaire">${esc(drafts[n.id]||'')}</textarea><button type="button" class="dsend" data-d="send" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`}`;
   rteInitAll();
@@ -953,6 +966,13 @@ $('det').addEventListener('click',async e=>{
   else if(k==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmer la suppression';return}
     for(const r of replies.filter(r=>r.note===id))await put(rPath(r._loc,r.id),null);if(await put(NP(id),null)){closeDetail();toast('Note supprimée')}}
   else if(k==='send')sendReply(id);
+  else if(k==='redit'){repEdit=b.closest('[data-rid]').dataset.rid;renderDetail();const t=$('re-'+repEdit);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+  else if(k==='rcancel'){repEdit=null;renderDetail()}
+  else if(k==='rsave'){const rid=b.closest('[data-rid]').dataset.rid,t=$('re-'+rid),v=t?t.value.trim():'';if(!v){toast('Le commentaire est vide : utilisez « Supprimer »');return}
+    const r=replies.find(x=>x.id===rid);if(r&&await put(rPath(r._loc,rid),{text:v},true)){r.text=v;r.edited=Date.now();repEdit=null;renderDetail();toast('Commentaire modifié')}}
+  else if(k==='rdel'){const rid=b.closest('[data-rid]').dataset.rid;
+    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Supprimer'}},4000);return}
+    const r=replies.find(x=>x.id===rid);if(r&&await put(rPath(r._loc,rid),null)){replies=replies.filter(x=>x.id!==rid);renderDetail();toast('Commentaire supprimé')}}
   else if(k==='site')pick('Site',SITES.map(x=>[x.id,x.n]),n.site,v=>put(NP(id),{site:v,updated:Date.now()},true));
   else if(k==='cat')pick('Catégorie',CATS.map(c=>[c,c]),n.cat,v=>put(NP(id),{cat:v,updated:Date.now()},true));
   else if(k==='prio')pick('Priorité',[['haute','Haute'],['normale','Normale'],['basse','Basse']],n.prio,v=>put(NP(id),{prio:v,updated:Date.now()},true));
@@ -960,7 +980,7 @@ $('det').addEventListener('click',async e=>{
   else if(k==='pilot')pick('Adresser à',[...sortedPeople().map(p=>[p.id,p.name]),['','Non adressée']],n.toAdmins?'':(n.dest||''),v=>setDest(id,v));
 });
 $('det').addEventListener('input',e=>{const id=e.target.id||'';if(id.startsWith('r-')){drafts[id.slice(2)]=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'}});
-$('det').addEventListener('keydown',e=>{const id=e.target.id||'';if(id.startsWith('r-')&&e.key==='Enter'&&!e.shiftKey&&!/Mobi|iPhone|Android/.test(navigator.userAgent)){e.preventDefault();sendReply(id.slice(2))}});
+$('det').addEventListener('keydown',e=>{const id=e.target.id||'';if(id.startsWith('re-')){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.closest('.dbub').querySelector('[data-d=rsave]').click()}else if(e.key==='Escape'){e.stopPropagation();repEdit=null;renderDetail()}return}if(id.startsWith('r-')&&e.key==='Enter'&&!e.shiftKey&&!/Mobi|iPhone|Android/.test(navigator.userAgent)){e.preventDefault();sendReply(id.slice(2))}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&dId&&$('ov2').hidden&&$('ov').hidden){if(dMenu){dMenu=false;renderDetail()}else closeDetail()}});
 function closeSwipe(now){if(!swOpen.id)return;const art=document.querySelector(`.note[data-id="${CSS.escape(swOpen.id)}"]`),sw=art?.querySelector('.sw');if(art)setTimeout(()=>{if(swOpen.id!==art.dataset.id)delete art.dataset.side},250);swOpen={id:null,off:0};if(sw){if(now)sw.classList.add('dragging');sw.style.transform='';if(now)requestAnimationFrame(()=>sw.classList.remove('dragging'))}}
 $('list').addEventListener('pointerdown',e=>{
@@ -1058,14 +1078,14 @@ const COLS={title:'titre',text:'texte',site:'site',cat:'cat',prio:'prio',status:
 function versBase(d,ins){const o={};for(const k in COLS)if(k in d)o[COLS[k]]=d[k];if('due' in d)o.due=d.due||null;if('dest' in o)o.dest=o.dest||null;if(ins&&d.id)o.id=d.id;return o}
 const ms=t=>t?Date.parse(t):0;
 function noteDe(r){return{id:r.id,title:r.titre||'',text:r.texte||'',site:r.site,cat:r.cat,prio:r.prio,status:r.statut,due:r.due||'',dest:r.dest||'',destName:r.dest||'',toAdmins:!!r.to_admins,author:r.created_by||'',created:ms(r.created_at),updated:ms(r.updated_at),closedAt:ms(r.closed_at),closedBy:r.closed_by||'',_loc:'notes'}}
-function repDe(r){return{id:r.id,note:r.note_id,text:r.texte,author:r.created_by||'',created:ms(r.created_at),_loc:'notes'}}
+function repDe(r){return{id:r.id,note:r.note_id,text:r.texte,author:r.created_by||'',created:ms(r.created_at),edited:ms(r.edited_at),_loc:'notes'}}
 function aRecharger(){clearTimeout(rlT);rlT=setTimeout(recharger,120)}
 async function chk(p){const r=await p;if(r.error)throw r.error;aRecharger();return r}
 /* même interface que le stockage d'origine : doc(chemin).set / update / delete */
 const shim={doc(path){
   const seg=path.split('/'),id=seg[seg.length-1];
   if(/^data\/users\//.test(path))return{set:d=>chk(sbc.from('notes_vues').upsert({user_id:me,note_id:id,seen_at:new Date(d?.t||Date.now()).toISOString()})),delete:()=>chk(sbc.from('notes_vues').delete().eq('user_id',me).eq('note_id',id)),update:()=>Promise.resolve()};
-  if(/(^|\/)replies\//.test(path))return{set:d=>chk(sbc.from('notes_reponses').insert({id,note_id:d.note,texte:d.text})),update:()=>Promise.resolve(),delete:()=>chk(sbc.from('notes_reponses').delete().eq('id',id))};
+  if(/(^|\/)replies\//.test(path))return{set:d=>chk(sbc.from('notes_reponses').insert({id,note_id:d.note,texte:d.text})),update:d=>('text' in d)?chk(sbc.from('notes_reponses').update({texte:d.text}).eq('id',id)):Promise.resolve(),delete:()=>chk(sbc.from('notes_reponses').delete().eq('id',id))};
   if(/(^|\/)notes\//.test(path))return{set:d=>chk(sbc.from('notes_sites').insert(versBase(d,true))),update:d=>{const o=versBase(d);return Object.keys(o).length?chk(sbc.from('notes_sites').update(o).eq('id',id)):Promise.resolve(aRecharger())},delete:()=>chk(sbc.from('notes_sites').delete().eq('id',id))};
   return{set:()=>Promise.resolve(),update:()=>Promise.resolve(),delete:()=>Promise.resolve()};
 }};
